@@ -36,7 +36,16 @@ namespace RenkYolu.Mobile
         private RectTransform modal;
         private Rect lastSafeArea;
         private Vector2Int lastResolution;
-        private RoadLevel level;
+        internal RoadRound CurrentRound { get; private set; }
+        private RoadLevel Level => CurrentRound.Level;
+        private bool IsPractice => CurrentRound.Mode == RoadMode.Practice;
+        private bool tutorialShown;
+        private bool peeked;
+        private float peekRemaining;
+        private bool peeking => peekRemaining > 0;
+        private Button peekButton;
+        private Button skipButton;
+        private Image[] scoreStars;
         private RoadBoardView boardView;
         private Phase phase;
         private float clock;
@@ -60,8 +69,8 @@ namespace RenkYolu.Mobile
         private RoadCube menuCube;
         private bool suspended;
 
-        private RoadBoard Board => level.Board;
-        private RoadDifficulty Difficulty => level.Difficulty;
+        private RoadBoard Board => Level.Board;
+        private RoadDifficulty Difficulty => Level.Difficulty;
         private int ContinueAt => progress.unlocked;
 
         private void Awake()
@@ -97,14 +106,27 @@ namespace RenkYolu.Mobile
 
             if (phase == Phase.Home && menuCube != null)
             {
-                float wave = Mathf.Sin(Time.unscaledTime * 2.65f);
-                menuCube.Draw(new Vector2(238, 143), 8 + Mathf.Abs(wave) * 13, -.035f * wave,
-                    wave * 5, CubeColors[progress.cube]);
+                AnimateHome();
+                if (Time.unscaledTime >= nextDayCheck)
+                {
+                    nextDayCheck = Time.unscaledTime + 2;
+                    if (RoadJournal.Today > progress.journal.day)
+                        ShowHome();
+                }
+                return;
             }
 
             if (phase != Phase.Memorizing && phase != Phase.Drawing)
                 return;
 
+            if (IsPractice)
+                return;
+            if (peeking)
+            {
+                peekRemaining -= Time.unscaledDeltaTime;
+                if (!peeking)
+                    EndPeek();
+            }
             clock = Mathf.Max(0, clock - Time.unscaledDeltaTime);
             UpdateTimer();
             if (clock > 0)
@@ -115,7 +137,7 @@ namespace RenkYolu.Mobile
             else if (route.Count >= 2)
                 ConfirmRoute();
             else
-                ShowResult(RoadFailure.InvalidPath, 0);
+                ShowResult(CurrentRound.Play(Array.Empty<int>()));
         }
 
         private void OnApplicationPause(bool isPaused)
@@ -156,6 +178,13 @@ namespace RenkYolu.Mobile
             safeRoot.offsetMin = safeRoot.offsetMax = Vector2.zero;
             float scale = Mathf.Min(area.width / Width, area.height / Height);
             canvas.scaleFactor = scale;
+            float padding = Mathf.Clamp((area.height / scale - Height) / 2, 0, 148);
+            if (Mathf.Abs(padding - extraHeight) > .5f)
+            {
+                extraHeight = padding;
+                if (phase == Phase.Home && page != null && modal == null)
+                    ShowHome();
+            }
         }
 
         private static void Stretch(RectTransform rect)
@@ -190,72 +219,153 @@ namespace RenkYolu.Mobile
             if (number < 1 || number > progress.unlocked)
                 return;
 
-            if (level == null || level.Difficulty.Level != number)
-                level = RoadGenerator.Generate(progress.seed, number);
+            RefreshDay();
+            StartRound(RoadRound.Campaign(progress.seed, number));
+        }
 
-            NewPage("Bölüm " + number);
+        private void StartPractice(int size) => StartRound(RoadRound.Practice(Guid.NewGuid().GetHashCode(), size));
+
+        private void Restart()
+        {
+            if (CurrentRound.Mode == RoadMode.Daily && RoadJournal.Today > CurrentRound.Day)
+            {
+                ShowHome();
+                ShowDaily();
+                return;
+            }
+
+            RefreshDay();
+            StartRound(CurrentRound);
+        }
+
+        private void StartRound(RoadRound next)
+        {
+            CurrentRound = next;
+            NewPage(RoundTitle);
             route.Clear();
+            peeked = false;
+            peekRemaining = 0;
             currentCell = RoadBoard.Start;
             cubePaint = RoadTheme.ColorOf(Board.StartColor);
             phase = Phase.Memorizing;
             CreateStage();
-            if (number == 1 && progress.Find(1) == null)
+            if (IsPractice)
+                StartDrawing();
+            else if (CurrentRound.Mode == RoadMode.Campaign && Difficulty.Level == 1 && progress.Find(1) == null && !tutorialShown)
+            {
+                tutorialShown = true;
                 ShowTutorial();
+            }
         }
 
         private void CreateStage()
         {
-            Label(page, Application.productName.ToUpperInvariant(), 32, 28, 220, 22, 18, RoadTheme.Muted, theme.Bold);
-            Label(page, LevelTitle(Difficulty.Level), 32, 50, 280, 49, 36, RoadTheme.Cream, theme.Display);
-            Image size = theme.Box(page, "Tahta boyutu", 342, 52, 86, 44, RoadTheme.Panel, 14);
-            Label(size.rectTransform, Board.Size + " × " + Board.Size, 0, 0, 86, 44, 21,
-                RoadTheme.Muted, theme.Bold, TextAnchor.MiddleCenter);
-            theme.Button(page, "", 452, 48, 56, 50, RoadTheme.Panel, RoadTheme.Cream, ShowPause, "pause");
+            float shift = extraHeight * .58f;
+            theme.Scenery(page, -extraHeight - 40, 620 + 2 * extraHeight, true);
+            float top = 18 - shift;
+            string header = CurrentRound.Mode == RoadMode.Campaign ? ChapterTitle((Difficulty.Level - 1) / 12) : Application.productName;
+            Label(page, header.ToUpper(numberCulture), 30, top, 354, 23, 16, RoadTheme.Sky, theme.Bold);
+            FitNumber(Label(page, RoundTitle, 29, top + 22, 304, 52, 37, RoadTheme.Cream, theme.Display), 20);
+            Label(page, Board.Size + " × " + Board.Size, 335, top + 23, 100, 48, 22, RoadTheme.Muted,
+                theme.Bold, TextAnchor.MiddleCenter);
+            theme.Button(page, "", 449, top + 18, 60, 54, RoadTheme.Raised, RoadTheme.Cream, ShowPause, "pause");
 
-            Image dark = theme.Box(page, "Puan kartı", 32, 115, 476, 69, RoadTheme.Panel, 20);
-            Label(dark.rectTransform, T("SCORE", "ОЧКИ"), 17, 11, 140, 17, 14, RoadTheme.Muted, theme.Bold);
-            scoreValue = Label(dark.rectTransform, "0", 17, 27, 147, 32, 27, RoadTheme.Cream, theme.Display);
-            FitNumber(scoreValue, 16);
-            theme.Box(dark.rectTransform, "Ayraç", 169, 16, 1, 36, RoadTheme.Rim, 1);
-            Label(dark.rectTransform, T("MAXIMUM", "МАКСИМУМ"), 185, 11, 170, 17, 14, RoadTheme.Muted, theme.Bold);
-            Text maximum = Label(dark.rectTransform, Format(level.Solution.Maximum), 185, 27, 154, 32, 27,
-                RoadTheme.Cream, theme.Display);
-            FitNumber(maximum, 16);
-            theme.Box(dark.rectTransform, "Ayraç", 349, 16, 1, 36, RoadTheme.Rim, 1);
-            theme.Icon(dark.rectTransform, "diamond", 367, 24, 25, RoadTheme.Mint);
-            shardValue = Label(dark.rectTransform, "0", 401, 14, 63, 40, 24, RoadTheme.Mint, theme.Display);
+            float statsY = 104 - shift * .72f;
+            RectTransform stats = theme.Box(page, "Score", 28, statsY, 484, 79, RoadTheme.Panel, 21).rectTransform;
+            Label(stats, T("SCORE", "ОЧКИ"), 17, 9, 140, 20, 14, RoadTheme.Muted, theme.Bold);
+            scoreValue = Label(stats, "0", 17, 28, 152, 40, 29, RoadTheme.Cream, theme.Display);
+            FitNumber(scoreValue, 14);
+            Label(stats, T("MAXIMUM", "МАКСИМУМ"), 182, 9, 169, 20, 14, RoadTheme.Muted, theme.Bold);
+            FitNumber(Label(stats, Format(Level.Solution.Maximum), 182, 28, 174, 40, 29,
+                RoadTheme.Cream, theme.Display), 14);
+            scoreStars = new Image[3];
+            if (!IsPractice)
+            {
+                for (int i = 0; i < 3; i++)
+                    scoreStars[i] = theme.Icon(stats, "star", 367 + 31 * i, 8, 28, RoadTheme.Rim);
+                theme.Icon(stats, "gem", 381, 44, 21, RoadTheme.Mint);
+                shardValue = Label(stats, "0", 411, 35, 63, 37, 21, RoadTheme.Mint, theme.Display);
+            }
+            else
+                theme.Icon(stats, "infinity", 395, 14, 48, RoadTheme.Sky);
 
-            theme.Box(page, "Aşama", 32, 201, 476, 82, RoadTheme.Raised, 18);
-            phaseTitle = Label(page, "", 49, 208, 368, 31, 27, RoadTheme.Cream, theme.Display);
-            phaseNote = Label(page, "", 49, 238, 369, 28, 16, RoadTheme.Muted, theme.Body);
-            countdown = Label(page, "", 444, 211, 48, 48, 30, RoadTheme.Amber, theme.Display, TextAnchor.MiddleCenter);
-            theme.Box(page, "Sayaç çizgisi", 49, 269, 442, 4, RoadTheme.Rim, 2);
-            timerFill = theme.Box(page, "Kalan süre", 49, 269, 442, 4, RoadTheme.Amber, 2);
+            float statusY = 194 - shift * .34f;
+            phaseTitle = Label(page, "", 31, statusY, 390, 36, 27, RoadTheme.Cream, theme.Display);
+            phaseNote = Label(page, "", 32, statusY + 37, 407, 28, 17, RoadTheme.Muted, theme.Body);
+            countdown = Label(page, "", 442, statusY + 6, 64, 48, 32, RoadTheme.Amber, theme.Display, TextAnchor.MiddleCenter);
+            theme.Box(page, "Time", 32, statusY + 76, 476, 6, RoadTheme.Rim, 3);
+            timerFill = theme.Box(page, "Time remaining", 32, statusY + 76, 476, 6, RoadTheme.Amber, 3);
             timerFill.type = Image.Type.Filled;
             timerFill.fillMethod = Image.FillMethod.Horizontal;
-
-            boardView = new RoadBoardView(theme, Board, page, 32, 299, BoardExtent, progress.cube, T("START", "СТАРТ"), HandleGesture);
-            drawNote = Label(page, "", 32, 779, 476, 34, 18, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
-            undoButton = theme.Button(page, "", 32, 820, 74, 60, RoadTheme.Raised, RoadTheme.Cream, Undo, "undo");
-            confirmButton = theme.Button(page, T("Confirm Route", "Подтвердить маршрут"), 120, 820, 388, 60, RoadTheme.Mint, RoadTheme.Ink, ConfirmRoute, "right");
+            boardView = new RoadBoardView(theme, Board, page, 32, 294, BoardExtent, progress.cube, T("START", "СТАРТ"), HandleGesture, CurrentRound.Beacons, IsPractice);
+            float actions = 819 + shift;
+            drawNote = Label(page, "", 24, 772 + shift * .26f, 492, 40, 17, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
+            FitNumber(drawNote, 13);
+            undoButton = theme.Button(page, "", 32, actions, 66, 61, RoadTheme.Raised, RoadTheme.Cream, Undo, "undo");
+            peekButton = theme.Button(page, "", 108, actions, 66, 61, RoadTheme.Raised, RoadTheme.Sky, Peek, "eye");
+            peekButton.name = T("Peek", "Подсказка");
+            float confirmX = IsPractice ? 108 : 184;
+            confirmButton = theme.Button(page, T("Confirm Route", "Подтвердить маршрут"), confirmX, actions, 508 - confirmX, 61,
+                RoadTheme.Mint, RoadTheme.Ink, ConfirmRoute);
+            skipButton = theme.Button(page, T("Draw now", "Рисовать"), 32, actions, 476, 61, RoadTheme.Mint, RoadTheme.Ink, StartDrawing, "right");
             SetPhase(Phase.Memorizing, Difficulty.MemorySeconds, T("Memorize the board", "Запомни поле"),
-                T("Remember your starting color and the tile values.", "Запомни цвет старта и значения клеток."),
-                T("Colors and values will disappear soon.", "Скоро цвета и значения исчезнут."), RoadTheme.Amber);
+                T("Remember the starting color and values.", "Запомни цвет старта и числа."),
+                T("Aim for 3 stars", "Цель на 3 звезды") + "   " + Format(Level.ThreeStarScore), RoadTheme.Amber);
+            UpdateGoal();
         }
 
         private void StartDrawing()
         {
-            boardView.Hide();
+            if (phase != Phase.Memorizing || modal != null)
+                return;
+            if (!IsPractice)
+                boardView.Hide();
             string note = Difficulty.Level switch
             {
-                1 => T("Drag from Start to a tile of the same color.", "Проведи путь от старта до клетки того же цвета."),
+                1 => T("Drag from Start to a tile of the same color.", "Веди от старта до такого же цвета."),
                 6 => T("Striped walls block your route.", "Полосатые стены перекрывают путь."),
-                8 => T("Arrows launch the cube one tile in their direction.", "Стрелка перебрасывает куб на соседнюю клетку."),
+                8 => T("Arrows launch the cube one tile ahead.", "Стрелка сдвигает куб на одну клетку."),
                 12 => T("Spikes cost 50 points and break your combo.", "Шипы отнимают 50 очков и сбрасывают комбо."),
-                _ => T("Start at the bottom left and finish on your color.", "Начни снизу слева и финишируй на своём цвете.")
+                _ => T("Tap the eye for one quick peek.", "Нажми на глаз, чтобы подсмотреть.")
             };
             SetPhase(Phase.Drawing, Difficulty.DrawingSeconds, T("Draw your route", "Нарисуй маршрут"),
-                T("Connect tiles horizontally or vertically.", "Соединяй клетки по горизонтали или вертикали."), note, RoadTheme.Mint);
+                T("Move up, down, left or right.", "Ходи вверх, вниз, влево или вправо."),
+                IsPractice ? T("Finish on the starting color.", "Финишируй на цвете старта.") : note, RoadTheme.Mint);
+            UpdateGoal();
+        }
+
+        private void Peek()
+        {
+            if (phase != Phase.Drawing || peeked || IsPractice || modal != null)
+                return;
+            pointer = NoPointer;
+            peeked = true;
+            peekRemaining = 1.8f;
+            boardView.RevealAll();
+            boardView.DrawPath(route);
+            sounds.Shard();
+            UpdateButtons();
+        }
+
+        private void EndPeek()
+        {
+            peekRemaining = 0;
+            boardView.Hide();
+            boardView.DrawPath(route);
+        }
+
+        private void UpdateGoal()
+        {
+            if (CurrentRound.Beacons == 0)
+                return;
+            int count = 0;
+            foreach (int cell in route)
+                if ((CurrentRound.Beacons & (1UL << cell)) != 0)
+                    count++;
+            string message = CurrentRound.Mode == RoadMode.Daily ? T("Light every sun", "Зажги все солнца") :
+                T("Bonus suns", "Бонусные солнца");
+            drawNote.text = message + "   " + count + " / " + CurrentRound.BeaconCount;
+            drawNote.color = count == CurrentRound.BeaconCount ? RoadTheme.Mint : RoadTheme.Amber;
         }
 
         private void SetPhase(Phase next, float time, string title, string note, string tip, Color accent)
@@ -275,7 +385,7 @@ namespace RenkYolu.Mobile
 
         private void UpdateTimer()
         {
-            bool timed = phase == Phase.Memorizing || phase == Phase.Drawing;
+            bool timed = !IsPractice && (phase == Phase.Memorizing || phase == Phase.Drawing);
             timerFill.gameObject.SetActive(timed);
             if (!timed)
             {
@@ -298,13 +408,19 @@ namespace RenkYolu.Mobile
 
         private void UpdateButtons()
         {
+            bool drawing = phase == Phase.Drawing;
+            skipButton.gameObject.SetActive(phase == Phase.Memorizing);
+            peekButton.gameObject.SetActive(drawing && !IsPractice);
+            undoButton.gameObject.SetActive(drawing);
+            confirmButton.gameObject.SetActive(drawing);
+            peekButton.interactable = drawing && !peeked;
             confirmButton.interactable = phase == Phase.Drawing && route.Count >= 2;
             undoButton.interactable = phase == Phase.Drawing && route.Count > 0;
         }
 
         private void HandleGesture(int id, Vector2 screen, GesturePhase gesture)
         {
-            if (phase != Phase.Drawing || modal != null)
+            if (phase != Phase.Drawing || modal != null || peeking)
                 return;
 
             Vector2 point = boardView.LocalPoint(screen);
@@ -322,7 +438,14 @@ namespace RenkYolu.Mobile
                     return;
                 }
                 if (route.Count == 0 && cell != RoadBoard.Start)
-                    return;
+                {
+                    if (!Board.Adjacent(RoadBoard.Start, cell))
+                    {
+                        SpawnFeedback(RoadBoard.Start, T("START HERE", "НАЧНИ ЗДЕСЬ"), RoadTheme.Amber, false);
+                        return;
+                    }
+                    route.Add(RoadBoard.Start);
+                }
 
                 pointer = id;
                 lastPointer = point;
@@ -388,6 +511,9 @@ namespace RenkYolu.Mobile
         private void PaintRoute()
         {
             boardView.DrawPath(route);
+            UpdateGoal();
+            if (IsPractice)
+                scoreValue.text = Format(route.Count > 1 ? CurrentRound.Play(route).Score : 0);
             UpdateButtons();
         }
 
@@ -396,7 +522,10 @@ namespace RenkYolu.Mobile
             if (phase != Phase.Drawing || route.Count < 2 || modal != null)
                 return;
 
-            RoadRun result = RoadRules.Play(Board, route);
+            if (peeking)
+                EndPeek();
+            scoreValue.text = "0";
+            RoadRun result = CurrentRound.Play(route);
             SetPhase(Phase.Walking, 0, T("Cube on the move", "Куб в пути"),
                 T("Your score changes as tiles are revealed.", "Очки меняются по мере открытия клеток."),
                 T("Tile values apply in route order.", "Значения клеток применяются по порядку."), RoadTheme.Mint);
@@ -420,7 +549,7 @@ namespace RenkYolu.Mobile
 
                 if (step.Kind == RoadStepKind.ShortcutBonus)
                 {
-                    scoreValue.text = Format(step.Score);
+                    ShowScore(step.Score);
                     lastScore = step.Score;
                     SpawnFeedback(step.Cell, T("+50 SHORTCUT", "+50 ЗА ПРЫЖОК"), RoadTheme.Mint, true);
                     continue;
@@ -441,7 +570,7 @@ namespace RenkYolu.Mobile
                 }
 
                 boardView.Reveal(step.Cell, step.PickedShard);
-                if (step.PickedShard)
+                if (step.PickedShard && !IsPractice)
                 {
                     shardValue.text = Format(++shards);
                     sounds.Shard();
@@ -460,7 +589,7 @@ namespace RenkYolu.Mobile
                         step.PickedShard || step.ColorBonus || tile.Kind == TileSpecialType.Spike);
                 }
 
-                scoreValue.text = Format(step.Score);
+                ShowScore(step.Score);
                 lastScore = step.Score;
                 if (walked < route.Count && step.Cell == route[walked])
                     walked++;
@@ -471,7 +600,18 @@ namespace RenkYolu.Mobile
             boardView.RevealAll();
             yield return PauseableDelay(.42f);
             walking = null;
-            ShowResult(run.Failure, run.Score, run.ShardMask);
+            ShowResult(run);
+        }
+
+        private void ShowScore(long score)
+        {
+            scoreValue.text = Format(score);
+            if (!IsPractice)
+            {
+                int stars = score > 0 ? Level.Stars(score) : 0;
+                for (int i = 0; i < 3; i++)
+                    scoreStars[i].color = stars > i ? RoadTheme.Amber : RoadTheme.Rim;
+            }
         }
 
         private Vector2 FallDirection()

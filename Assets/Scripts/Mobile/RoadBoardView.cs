@@ -17,6 +17,8 @@ namespace RenkYolu.Mobile
             public Image Surface;
             public Image Marker;
             public Image Shard;
+            public Image Glyph;
+            public Image Beacon;
             public Text Label;
             public bool Revealed;
             public bool Collected;
@@ -24,6 +26,9 @@ namespace RenkYolu.Mobile
 
         private readonly RoadTheme theme;
         private readonly RoadBoard board;
+        private readonly ulong beacons;
+        private readonly bool practice;
+        private readonly Image end;
         private readonly RectTransform root;
         private readonly RectTransform pathLayer;
         private readonly RectTransform effects;
@@ -36,16 +41,18 @@ namespace RenkYolu.Mobile
         private readonly float extent;
 
         internal RoadBoardView(RoadTheme theme, RoadBoard board, RectTransform parent, float x, float y,
-            float extent, int skin, string startLabel, RoadGesture.OnGesture callback)
+            float extent, int skin, string startLabel, RoadGesture.OnGesture callback, ulong beacons, bool practice)
         {
             this.theme = theme;
             this.board = board;
+            this.beacons = beacons;
+            this.practice = practice;
             this.extent = extent;
-            Image background = theme.Box(parent, "Tahta", x, y, extent, extent, RoadTheme.Hex(0x17142B), 24);
+            Image background = theme.Box(parent, "Tahta", x, y, extent, extent, RoadTheme.Hex(0x0A102B), 26);
             background.raycastTarget = true;
             root = background.rectTransform;
             Image rim = theme.Box(root, "Çerçeve", 1, 1, extent - 2, extent - 2, RoadTheme.Rim, 23);
-            theme.Box(rim.rectTransform, "Zemin", 1, 1, extent - 4, extent - 4, RoadTheme.Hex(0x211B37), 22);
+            theme.Box(rim.rectTransform, "Zemin", 1, 1, extent - 4, extent - 4, RoadTheme.Hex(0x141B3A), 22);
             RoadGesture gesture = root.gameObject.AddComponent<RoadGesture>();
             gesture.Callback = callback;
 
@@ -56,6 +63,8 @@ namespace RenkYolu.Mobile
                 cells[cell] = AddCell(cell, startLabel);
 
             pathLayer = RoadTheme.Place(root, "Çizilen rota", 0, 0, extent, extent);
+            end = theme.Icon(root, "ring", 0, 0, 1, RoadTheme.Cream);
+            end.gameObject.SetActive(false);
             cube = new RoadCube(theme, root, tileSize * .70f, skin);
             effects = RoadTheme.Place(root, "Efektler", 0, 0, extent, extent);
             for (int cell = 0; cell < cells.Length; cell++)
@@ -119,9 +128,18 @@ namespace RenkYolu.Mobile
             for (int i = offset; i < path.Count; i++)
                 Paint(path[i], true);
 
+            end.gameObject.SetActive(lineCount > 0);
+            if (lineCount > 0)
+            {
+                Vector2 tip = Center(path[path.Count - 1]);
+                float size = tileSize * .35f;
+                RoadTheme.Move(end.rectTransform, tip.x - size / 2, tip.y - size / 2, size, size);
+            }
+
             while (lines.Count < lineCount)
             {
-                Image segment = theme.Box(pathLayer, "Adım", 0, 0, 0, 0, RoadTheme.Mint, 4);
+                Color lineColor = practice ? new Color(.08f, .11f, .24f, .34f) : RoadTheme.Mint;
+                Image segment = theme.Box(pathLayer, "Adım", 0, 0, 0, 0, lineColor, 4);
                 segment.rectTransform.pivot = new Vector2(.5f, .5f);
                 lines.Add(segment.rectTransform);
             }
@@ -136,7 +154,7 @@ namespace RenkYolu.Mobile
                 Vector2 from = Center(path[offset + i]);
                 Vector2 to = Center(path[offset + i + 1]);
                 Vector2 center = (from + to) / 2;
-                float thickness = Mathf.Max(4, tileSize * .065f);
+                float thickness = Mathf.Max(4, tileSize * (practice ? .046f : .09f));
                 float width = (to - from).magnitude + thickness;
                 RoadTheme.Move(line, center.x, center.y, width, thickness);
                 line.localRotation = Quaternion.Euler(0, 0, from.x == to.x ? 90 : 0);
@@ -190,12 +208,29 @@ namespace RenkYolu.Mobile
                 TileSpecialType.Wall => "wall",
                 TileSpecialType.Spike => "spike",
                 TileSpecialType.Launcher => view.Tile.Direction.ToString().ToLowerInvariant(),
-                _ => view.Tile.HasShard ? "diamond" : "dot"
+                _ => view.Tile.HasShard && !practice ? "gem" : "dot"
             };
             view.Marker = theme.Icon(face, icon, (tileSize - mark) * .5f - 1, (tileSize - mark) * .5f - 1,
                 mark, RoadTheme.Cream);
             float shard = tileSize * .25f;
-            view.Shard = theme.Icon(face, "diamond", tileSize - shard - 6, 5, shard, RoadTheme.Cream);
+            view.Shard = theme.Icon(face, "gem", tileSize - shard - 6, 5, shard, RoadTheme.Cream);
+            string glyph = view.Tile.Color switch
+            {
+                TileColorType.Red => "triangle",
+                TileColorType.Blue => "ring",
+                TileColorType.Green => "plus",
+                TileColorType.Yellow => "star",
+                TileColorType.Purple => "diamond",
+                _ => "hex"
+            };
+            view.Glyph = theme.Icon(face, glyph, 5, 5, tileSize * .19f, new Color(.07f, .10f, .22f, .6f));
+            if ((beacons & (1UL << cell)) != 0)
+            {
+                float diameter = tileSize * .35f;
+                Image baseDisc = theme.Box(face, "Sun", (tileSize - diameter) / 2 - 1, tileSize - diameter * .87f,
+                    diameter, diameter, RoadTheme.Ink, Mathf.CeilToInt(diameter / 2));
+                view.Beacon = theme.Icon(baseDisc.rectTransform, "sun", 0, 0, diameter, RoadTheme.Amber);
+            }
             view.Label = theme.Text(face, cell == RoadBoard.Start ? startLabel : OperationText(view.Tile.Operation),
                 0, cell == RoadBoard.Start ? tileSize * .76f : 0, tileSize - 2, cell == RoadBoard.Start ? tileSize * .18f : tileSize - 2,
                 Mathf.RoundToInt(tileSize * (cell == RoadBoard.Start ? .13f : .34f)),
@@ -209,14 +244,17 @@ namespace RenkYolu.Mobile
             bool regular = view.Tile.IsRegular;
             bool hidden = regular && !view.Revealed;
             view.Label.gameObject.SetActive(regular && !hidden);
-            view.Marker.gameObject.SetActive(!regular || hidden);
-            view.Shard.gameObject.SetActive(view.Tile.HasShard && !hidden && !view.Collected);
+            view.Marker.gameObject.SetActive(!regular || (hidden && !selected));
+            view.Glyph.gameObject.SetActive(regular && !hidden);
+            if (view.Beacon != null)
+                view.Beacon.color = selected ? RoadTheme.Mint : RoadTheme.Amber;
+            view.Shard.gameObject.SetActive(!practice && view.Tile.HasShard && !hidden && !view.Collected);
             view.Shard.color = new Color(.15f, .08f, .26f, .70f);
 
             if (regular && !hidden)
                 view.Surface.color = RoadTheme.ColorOf(view.Tile.Color);
             else if (hidden)
-                view.Surface.color = selected ? RoadTheme.Hex(0x42675F) : RoadTheme.Hex(0x352D51);
+                view.Surface.color = selected ? RoadTheme.Hex(0x275976) : RoadTheme.Hex(0x303E6B);
             else
                 view.Surface.color = view.Tile.Kind switch
                 {
@@ -231,7 +269,7 @@ namespace RenkYolu.Mobile
                 TileSpecialType.Spike => RoadTheme.Pink,
                 TileSpecialType.Launcher => RoadTheme.Hex(0xDDBAFF),
                 TileSpecialType.Wall => RoadTheme.Hex(0x716388),
-                _ => selected ? RoadTheme.Mint : view.Tile.HasShard ? RoadTheme.Hex(0x869D95) : RoadTheme.Hex(0x62557E)
+                _ => view.Tile.HasShard ? RoadTheme.Mint : RoadTheme.Hex(0x6176A8)
             };
         }
     }

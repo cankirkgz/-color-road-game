@@ -1,0 +1,143 @@
+using System;
+using RenkYolu.Campaign;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace RenkYolu.Mobile
+{
+    public sealed partial class RoadApp
+    {
+        private Vector2 perch;
+        private float bounce;
+        private float extraHeight;
+        private float nextDayCheck;
+
+        private void ShowHome()
+        {
+            NewPage("Home");
+            phase = Phase.Home;
+            RefreshDay();
+            float top = -extraHeight;
+            float art = 548 + extraHeight * 1.67f;
+            float y = 460 + extraHeight * .68f;
+            theme.Scenery(page, top - 8, art, false);
+            Color glass = new Color(.04f, .07f, .22f, .73f);
+            Counter(24, 125, "star", RoadTheme.Amber, progress.TotalStars);
+            Counter(158, 125, "gem", RoadTheme.Mint, progress.TotalShards);
+            Button help = theme.Button(page, "?", 395, top + 15, 54, 52, glass, RoadTheme.Cream, ShowTutorial);
+            help.name = T("How to Play", "Как играть");
+            Button settings = theme.Button(page, "", 460, top + 15, 54, 52, glass, RoadTheme.Cream, ShowSettings, "gear");
+            settings.name = T("Settings", "Настройки");
+
+            float titleY = top + 74 + extraHeight * .22f;
+            Logo("Huehop", titleY, 75, 94, RoadTheme.Cream);
+            Logo("A T L A S", titleY + 92, 30, 37, RoadTheme.Amber);
+            theme.Icon(page, "spark", 164, titleY + 101, 18, RoadTheme.Amber);
+            theme.Icon(page, "spark", 358, titleY + 101, 18, RoadTheme.Amber);
+            float cubeSize = 105 + extraHeight * .13f;
+            perch = new Vector2(270 - art * .011f, top - 8 + art * .688f - cubeSize * .38f);
+            menuCube = new RoadCube(theme, page, cubeSize, progress.cube);
+            bounce = 0;
+            AnimateHome();
+            Button pet = theme.Button(page, "", perch.x - 68, perch.y - 100, 136, 150,
+                Color.clear, Color.clear, () => { bounce = .52f; sounds.Hop(); });
+            pet.name = "Hop";
+
+            int chapter = (ContinueAt - 1) / 12;
+            int completed = (ContinueAt - 1) % 12;
+            RectTransform panel = theme.Box(page, "Journey", 27, y, 486, 153, RoadTheme.Panel, 28).rectTransform;
+            Label(panel, ChapterTitle(chapter), 23, 11, 346, 29, 20, RoadTheme.Cream, theme.Bold);
+            Label(panel, completed + " / 12", 365, 11, 98, 29, 18, RoadTheme.Muted, theme.Bold, TextAnchor.MiddleRight);
+            for (int i = 0; i < 12; i++)
+                theme.Box(panel, "Progress", 24 + i * 36.9f, 47, 32, 6,
+                    i < completed ? RoadTheme.Mint : i == completed ? RoadTheme.Amber : RoadTheme.Rim, 3);
+
+            string action = ContinueAt == 1 ? T("Play", "Играть") : T("Continue to Level ", "Продолжить с уровня ") + Format(ContinueAt);
+            Button play = theme.Primary(panel, action, 14, 68, 458, 66, () => StartLevel(ContinueAt), "play");
+            if (ContinueAt == 1)
+                play.GetComponentInChildren<Text>().resizeTextMaxSize = 29;
+
+            float modeY = y + 170 + extraHeight * .08f;
+            ModeButton(27, modeY, T("Daily Trail", "Тропа дня"), "sun", RoadTheme.Amber,
+                progress.journal.stars > 0 ? T("Best  ", "Рекорд  ") + Format(progress.journal.best) :
+                T("New puzzle", "Новая задача"), ShowDaily);
+            ModeButton(277, modeY, T("Practice", "Тренировка"), "infinity", RoadTheme.Sky,
+                T("No timer", "Без таймера"), ShowPractice);
+
+            float bottom = 772 + extraHeight;
+            theme.Box(page, "Divider", 36, bottom - 7, 468, 1, RoadTheme.Rim, 0);
+            Navigation(19, T("Levels", "Уровни"), "flag", RoadTheme.Mint, () => ShowLevels(-1));
+            Navigation(192, T("Quests", "Задания"), "list", RoadTheme.Amber, ShowQuests);
+            Navigation(365, T("Cubes", "Кубы"), "cube", RoadTheme.Lilac, ShowCubes);
+            if (progress.journal.Completed < 3)
+                theme.Box(page, "Quest status", 289, bottom + 14, 10, 10, RoadTheme.Pink, 5);
+
+            void Counter(int x, int w, string icon, Color accent, long value)
+            {
+                theme.Box(page, icon, x, top + 18, w, 46, glass, 23);
+                theme.Icon(page, icon, x + 12, top + 27, 28, accent);
+                FitNumber(Label(page, Format(value), x + 47, top + 20, w - 57, 42, 21,
+                    RoadTheme.Cream, theme.Display), 13);
+            }
+
+            void Logo(string text, float position, int size, float height, Color color)
+            {
+                Text word = Label(page, text, 16, position, 508, height, size, color, theme.Display, TextAnchor.MiddleCenter);
+                var shadow = word.gameObject.AddComponent<Shadow>();
+                shadow.effectDistance = new Vector2(0, -size * .07f);
+                shadow.effectColor = new Color(.07f, .09f, .28f, .88f);
+                var outline = word.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color(.09f, .10f, .32f, .8f);
+                outline.effectDistance = new Vector2(1.6f, 1.6f);
+            }
+
+            void Navigation(int x, string title, string icon, Color accent, Action show)
+            {
+                Button button = theme.Button(page, "", x, bottom + 3, 156, 102, Color.clear, RoadTheme.Cream, show);
+                button.name = title;
+                RectTransform box = (RectTransform)button.transform;
+                if (icon == "cube")
+                    new RoadCube(theme, box, 31, progress.cube).Draw(new Vector2(78, 41), 0, 0, -5, CubeColors[progress.cube]);
+                else
+                    theme.Icon(box, icon, 57, 14, 42, accent);
+                Label(box, title, 0, 60, 156, 30, 20, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
+            }
+        }
+
+        private void AnimateHome()
+        {
+            bounce = Mathf.Max(0, bounce - Time.unscaledDeltaTime);
+            float wave = Mathf.Sin(Time.unscaledTime * 2.8f);
+            float hop = Mathf.Sin(bounce * Mathf.PI / .52f);
+            menuCube.Draw(perch, 7 + Mathf.Abs(wave) * 12 + hop * 47, -.028f * wave - .08f * hop,
+                wave * 5 + hop * 17, CubeColors[progress.cube], hop > .35f);
+        }
+
+        private void ModeButton(float x, float y, string title, string icon, Color accent, string note, Action open)
+        {
+            Button button = theme.Button(page, "", x, y, 236, 115, RoadTheme.Raised, accent, open);
+            button.name = title;
+            RectTransform card = (RectTransform)button.transform;
+            theme.Icon(card, icon, 15, 18, 38, accent);
+            FitNumber(Label(card, title, 61, 15, 166, 43, 23, RoadTheme.Cream, theme.Display), 17);
+            FitNumber(Label(card, note, 22, 66, 192, 28, 18, accent, theme.Bold), 14);
+        }
+
+        private string ChapterTitle(int chapter) => (chapter % 6) switch
+        {
+            0 => T("Moonlit Grove", "Лунная роща"),
+            1 => T("Crystal Coast", "Хрустальный берег"),
+            2 => T("Cloud Gardens", "Облачные сады"),
+            3 => T("Ember Peaks", "Огненные пики"),
+            4 => T("Aurora Falls", "Сияющий водопад"),
+            _ => T("Star Observatory", "Обсерватория")
+        };
+
+        private void RefreshDay()
+        {
+            if (progress.OpenDay(RoadJournal.Today))
+                SaveProgress();
+            nextDayCheck = Time.unscaledTime + 2;
+        }
+    }
+}

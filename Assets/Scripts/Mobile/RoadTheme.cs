@@ -8,16 +8,18 @@ namespace RenkYolu.Mobile
 {
     internal sealed class RoadTheme
     {
-        internal static readonly Color32 Background = Hex(0x131126);
-        internal static readonly Color32 Panel = Hex(0x201D38);
-        internal static readonly Color32 Rim = Hex(0x42395E);
-        internal static readonly Color32 Raised = Hex(0x2C2548);
-        internal static readonly Color32 Cream = Hex(0xFFF0D6);
-        internal static readonly Color32 Muted = Hex(0xB4AACB);
-        internal static readonly Color32 Amber = Hex(0xFFC670);
-        internal static readonly Color32 Mint = Hex(0x89EBC8);
-        internal static readonly Color32 Pink = Hex(0xFFA5BD);
-        internal static readonly Color32 Ink = Hex(0x26213C);
+        internal static readonly Color32 Background = Hex(0x101632);
+        internal static readonly Color32 Panel = Hex(0x1B2349);
+        internal static readonly Color32 Rim = Hex(0x414E80);
+        internal static readonly Color32 Raised = Hex(0x2B3665);
+        internal static readonly Color32 Cream = Hex(0xFFFAED);
+        internal static readonly Color32 Muted = Hex(0xBAC5EB);
+        internal static readonly Color32 Amber = Hex(0xFFCF57);
+        internal static readonly Color32 Mint = Hex(0x61F0CA);
+        internal static readonly Color32 Pink = Hex(0xFF96BA);
+        internal static readonly Color32 Ink = Hex(0x171C3D);
+        internal static readonly Color32 Lilac = Hex(0xC5AEFF);
+        internal static readonly Color32 Sky = Hex(0x91D9FF);
 
         private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
 
@@ -49,6 +51,25 @@ namespace RenkYolu.Mobile
         internal Image Icon(RectTransform parent, string icon, float x, float y, float size, Color color) =>
             Picture(parent, icon, x, y, size, size, color, Symbol(icon), Image.Type.Simple);
 
+        private readonly Texture2D islands = Resources.Load<Texture2D>("RenkYolu/Islands");
+
+        internal void Scenery(RectTransform parent, float top, float size, bool dim)
+        {
+            var sky = Place(parent, "Islands", (540 - size) / 2, top, size, size).gameObject.AddComponent<RawImage>();
+            sky.texture = islands;
+            sky.raycastTarget = false;
+            if (dim)
+                Box(parent, "Twilight", (540 - size) / 2, top, size, size, new Color(.04f, .06f, .19f, .78f), 0);
+            if (!sprites.TryGetValue("fade", out Sprite fade))
+            {
+                fade = Raster(2, 128, (x, y) => Mathf.SmoothStep(1, 0, y / 126));
+                sprites.Add("fade", fade);
+            }
+            float depth = size * (dim ? .65f : .24f);
+            Picture(parent, "Horizon", (540 - size) / 2, top + size - depth, size, depth + 1,
+                Background, fade, Image.Type.Simple);
+        }
+
         internal Text Text(RectTransform parent, string value, float x, float y, float w, float h,
             int size, Color color, Font font, TextAnchor anchor = TextAnchor.MiddleLeft)
         {
@@ -68,7 +89,8 @@ namespace RenkYolu.Mobile
         internal Button Button(RectTransform parent, string label, float x, float y, float w, float h,
             Color fill, Color ink, Action click, string icon = null)
         {
-            Image background = Box(parent, label, x, y, w, h, fill, 18);
+            int radius = Mathf.Min(22, (int)(h / 2));
+            Image background = Box(parent, label, x, y, w, h, fill, radius);
             background.raycastTarget = true;
             Button button = background.gameObject.AddComponent<Button>();
             button.targetGraphic = background;
@@ -89,14 +111,24 @@ namespace RenkYolu.Mobile
                 Icon(background.rectTransform, icon, label.Length == 0 ? (w - 26) / 2 : 19, (h - 26) / 2, 26, ink);
             if (label.Length > 0)
             {
-                float offset = icon == null ? 0 : 25;
-                Text title = Text(background.rectTransform, label, offset, 0, w - offset, h,
-                    h >= 58 ? 25 : 21, ink, Bold, TextAnchor.MiddleCenter);
+                float offset = icon == null ? 10 : 48;
+                Text title = Text(background.rectTransform, label, offset, 0, w - offset - 10, h,
+                    h >= 58 ? 24 : 20, ink, Bold, TextAnchor.MiddleCenter);
                 title.resizeTextForBestFit = true;
                 title.resizeTextMinSize = 16;
                 title.resizeTextMaxSize = title.fontSize;
             }
 
+            return button;
+        }
+
+        internal Button Primary(RectTransform parent, string label, float x, float y, float w, float h,
+            Action click, string icon = "right")
+        {
+            Box(parent, "Depth", x, y + 6, w, h, Hex(0xC77531), 22);
+            Button button = Button(parent, label, x, y, w, h, Amber, Ink, click, icon);
+            Box((RectTransform)button.transform, "Highlight", 22, 3, w - 44, 2,
+                new Color(1, 1, 1, .36f), 1);
             return button;
         }
 
@@ -144,6 +176,12 @@ namespace RenkYolu.Mobile
             Vector2[] points = name switch
             {
                 "star" => StarPoints(),
+                "play" => new[] { P(-.26f, .38f), P(.38f, 0), P(-.26f, -.38f) },
+                "triangle" => new[] { P(0, .43f), P(.44f, -.35f), P(-.44f, -.35f) },
+                "hex" => new[] { P(-.39f, .21f), P(0, .45f), P(.39f, .21f), P(.39f, -.21f), P(0, -.45f), P(-.39f, -.21f) },
+                "gem" => new[] { P(-.47f,.12f), P(-.25f,.37f), P(.25f,.37f), P(.47f,.12f), P(0,-.43f) },
+                "flag" => new[] { P(-.32f,-.41f), P(-.32f,.40f), P(.39f,.40f), P(.20f,.14f),
+                    P(.39f,-.10f), P(-.20f,-.10f), P(-.20f,-.41f) },
                 "crown" => new[] { P(-.48f, .29f), P(-.22f, .03f), P(0, .44f), P(.22f, .03f),
                     P(.48f, .29f), P(.37f, -.32f), P(-.37f, -.32f) },
                 "diamond" => new[] { P(0, 0.45f), P(0.34f, 0), P(0, -0.45f), P(-0.34f, 0) },
@@ -213,6 +251,24 @@ namespace RenkYolu.Mobile
             switch (icon)
             {
                 case "right": return Arrow(p);
+                case "check": return Mathf.Min(Line(-.32f, .01f, -.10f, -.22f), Line(-.10f, -.22f, .34f, .26f));
+                case "ring": return Mathf.Abs(p.magnitude - .30f) - .084f;
+                case "plus": return Mathf.Min(Line(0, -.32f, 0, .32f), Line(-.32f, 0, .32f, 0)) - .04f;
+                case "sun":
+                    float rays = Mathf.Cos(8 * Mathf.Atan2(p.y, p.x));
+                    return Mathf.Min(p.magnitude - .22f, Mathf.Max(Mathf.Abs(p.magnitude - .36f) - .072f, .54f - rays));
+                case "gear":
+                    float teeth = Mathf.Cos(8 * Mathf.Atan2(p.y, p.x));
+                    return Mathf.Max(.14f - p.magnitude, p.magnitude - (teeth > 0 ? .43f : .33f));
+                case "eye":
+                    float lid = Mathf.Max((p - P(0, .21f)).magnitude, (p + P(0, .21f)).magnitude);
+                    return Mathf.Min(Mathf.Abs(lid - .46f) - .041f, p.magnitude - .115f);
+                case "infinity":
+                    float loop = (P(Mathf.Abs(p.x), p.y) - P(.20f, 0)).magnitude;
+                    return Mathf.Abs(loop - .19f) - .055f;
+                case "list":
+                    return Mathf.Min(Mathf.Min(Line(-.10f, .26f, .34f, .26f), Line(-.10f, 0, .34f, 0)),
+                        Mathf.Min(Line(-.10f, -.26f, .34f, -.26f), (P(p.x + .32f, Mathf.Repeat(p.y + .13f, .26f) - .13f)).magnitude - .065f));
                 case "left": return Arrow(-p);
                 case "up": return Arrow(P(p.y, -p.x));
                 case "down": return Arrow(P(-p.y, p.x));

@@ -121,6 +121,63 @@ namespace RenkYolu.Tests
             Assert.That(Exists("Memorize the board"), Is.True);
         }
 
+        [UnityTest]
+        public IEnumerator DailyTrailSupportsPeekReviewAndReplayWithoutAdvancingCampaign()
+        {
+            Click("Daily Trail");
+            Click("Start Trail");
+            Click("Draw now");
+            Click("Peek");
+            Assert.That(ButtonNamed("Peek").interactable, Is.False);
+            yield return new WaitForSecondsRealtime(2);
+            RoadRound daily = RoadRound.Daily(RoadJournal.Today);
+            foreach (int cell in daily.Level.Solution.BestRoute)
+                Drag(cell, cell, daily.Level.Board.Size);
+            Click("Confirm Route");
+            yield return WaitForResult("Trail complete!");
+            RoadProgress save = JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key));
+            Assert.That(save.journal.best, Is.EqualTo(daily.Level.Solution.Maximum));
+            Assert.That(save.journal.stars, Is.EqualTo(3));
+            Assert.That(save.journal.noPeekWins, Is.Zero);
+            Assert.That(save.unlocked, Is.EqualTo(1));
+            Click("Review route");
+            Click("Back to results");
+            Click("Replay");
+            Assert.That(Exists("Daily Trail"), Is.True);
+            Click("Draw now");
+            Assert.That(ButtonNamed("Peek").interactable, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator PracticeKeepsValuesVisibleAndLeavesTheCampaignAlone()
+        {
+            Click("Practice");
+            Click("7 × 7");
+            yield return null;
+            Assert.That(Exists("+10"), Is.True);
+            Assert.That(Exists("Draw your route"), Is.True);
+            Assert.That(Exists("Draw now"), Is.False);
+            RoadRound round = Object.FindFirstObjectByType<RoadApp>().CurrentRound;
+            foreach (int cell in round.Level.Solution.ShortRoute)
+                Drag(cell, cell, 7);
+            Click("Confirm Route");
+            yield return WaitForResult("Nice route!");
+            Click("New board");
+            Assert.That(Exists("7 × 7"), Is.True);
+            var save = JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key));
+            Assert.That(save.unlocked, Is.EqualTo(1));
+            Assert.That(save.TotalShards, Is.Zero);
+            Assert.That(save.journal.wins, Is.Zero);
+        }
+
+        private static IEnumerator WaitForResult(string title)
+        {
+            float timeout = Time.realtimeSinceStartup + 14;
+            while (!Exists(title) && Time.realtimeSinceStartup < timeout)
+                yield return new WaitForSecondsRealtime(.1f);
+            Assert.That(Exists(title), Is.True);
+        }
+
         [TestCase("ru", "US", true)]
         [TestCase("DE", "RU", false)]
         [TestCase("", "RU", true)]
@@ -144,11 +201,11 @@ namespace RenkYolu.Tests
             }
         }
 
-        private static void Drag(int start, int finish)
+        private static void Drag(int start, int finish, int size = 4)
         {
             Canvas.ForceUpdateCanvases();
             GameObject board = GameObject.Find("Tahta");
-            const float pitch = (476 - 26) / 4f;
+            float pitch = (476 - 26) / (float)size;
             PointerEventData data = new PointerEventData(EventSystem.current)
             {
                 pointerId = 1,
@@ -161,8 +218,8 @@ namespace RenkYolu.Tests
             ExecuteEvents.Execute(board, data, ExecuteEvents.pointerUpHandler);
 
             Vector2 Point(int cell) => RectTransformUtility.WorldToScreenPoint(null,
-                board.transform.TransformPoint(new Vector3(13 + (cell % 4 + .5f) * pitch,
-                    -13 - (4 - cell / 4 - .5f) * pitch)));
+                board.transform.TransformPoint(new Vector3(13 + (cell % size + .5f) * pitch,
+                    -13 - (size - cell / size - .5f) * pitch)));
         }
 
         private static bool Exists(string text) =>
