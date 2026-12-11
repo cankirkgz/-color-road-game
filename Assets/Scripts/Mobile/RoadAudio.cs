@@ -6,7 +6,7 @@ namespace RenkYolu.Mobile
     {
         private readonly AudioSource source;
         private readonly AudioClip tick;
-        private readonly AudioClip hop;
+        private readonly AudioClip[] hops;
         private readonly AudioClip shard;
         private readonly AudioClip clear;
         private readonly AudioClip fail;
@@ -17,7 +17,10 @@ namespace RenkYolu.Mobile
             source.playOnAwake = false;
             source.volume = .36f;
             tick = Tone("Seçim", .065f, 420);
-            hop = Tone("Zıplama", .10f, 470);
+            float[] notes = { 392, 440, 523.25f, 587.33f, 659.25f, 784, 659.25f, 523.25f };
+            hops = new AudioClip[notes.Length];
+            for (int i = 0; i < notes.Length; i++)
+                hops[i] = Tone("Zıplama " + i, .145f, notes[i]);
             shard = Tone("Kristal", .20f, 630, 880);
             clear = Tone("Başarı", .40f, 440, 550, 660, 880);
             fail = Tone("Tekrar", .26f, 310, 210);
@@ -25,7 +28,7 @@ namespace RenkYolu.Mobile
 
         internal bool Muted { set => source.mute = value; }
         internal void Select() => source.PlayOneShot(tick, .65f);
-        internal void Hop() => source.PlayOneShot(hop, .67f);
+        internal void Hop(int step = 0) => source.PlayOneShot(hops[step % hops.Length], .67f);
         internal void Shard() => source.PlayOneShot(shard);
         internal void Result(bool won) => source.PlayOneShot(won ? clear : fail);
 

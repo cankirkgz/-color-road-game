@@ -54,7 +54,7 @@ namespace RenkYolu.Campaign
             {
                 0 => 4, 1 => 9, 2 => 17, 3 => 6, 4 => 14, 5 => 26, _ => 38
             };
-            RoadLevel daily = RoadGenerator.Generate(unchecked(day * 486187739), level);
+            RoadLevel daily = RoadGenerator.Generate(unchecked(day * 486187739), level, daily: true);
             return new RoadRound(daily, RoadMode.Daily, level < 17 ? 2 : 3, day);
         }
 

@@ -78,11 +78,16 @@ namespace RenkYolu.Mobile
                     Box(66, -12, 24, 25, RoadTheme.Ink, 10);
                     Box(15, -6, 14, 14, RoadTheme.Pink, 7);
                     Box(71, -6, 14, 14, RoadTheme.Pink, 7);
+                    Box(16, 28, 28, 31, RoadTheme.Ink, 14);
+                    Box(56, 28, 28, 31, RoadTheme.Ink, 14);
+                    Box(24, 34, 9, 12, RoadTheme.Cream, 5);
+                    Box(64, 34, 9, 12, RoadTheme.Cream, 5);
                     break;
                 case 9:
-                    Box(14, -15, 72, 31, RoadTheme.Ink, 9);
-                    Box(14, 3, 72, 9, RoadTheme.Pink, 3);
-                    Box(3, 11, 94, 8, RoadTheme.Ink, 4);
+                    Box(15, -22, 70, 34, RoadTheme.Hex(0x483567), 7);
+                    Box(15, 2, 70, 10, RoadTheme.Pink, 3);
+                    Box(3, 11, 94, 8, RoadTheme.Hex(0x483567), 4);
+                    Icon("star", 39, -20, 21, RoadTheme.Amber);
                     break;
                 case 10:
                     Box(24, -5, 52, 12, RoadTheme.Cream, 6);

@@ -59,7 +59,7 @@ namespace RenkYolu.Mobile
             sky.texture = islands;
             sky.raycastTarget = false;
             if (dim)
-                Box(parent, "Twilight", (540 - size) / 2, top, size, size, new Color(.04f, .06f, .19f, .78f), 0);
+                Box(parent, "Twilight", (540 - size) / 2, top, size, size, new Color(.04f, .06f, .19f, .90f), 0);
             if (!sprites.TryGetValue("fade", out Sprite fade))
             {
                 fade = Raster(2, 128, (x, y) => Mathf.SmoothStep(1, 0, y / 126));
@@ -268,7 +268,8 @@ namespace RenkYolu.Mobile
                     return Mathf.Abs(loop - .19f) - .055f;
                 case "list":
                     return Mathf.Min(Mathf.Min(Line(-.10f, .26f, .34f, .26f), Line(-.10f, 0, .34f, 0)),
-                        Mathf.Min(Line(-.10f, -.26f, .34f, -.26f), (P(p.x + .32f, Mathf.Repeat(p.y + .13f, .26f) - .13f)).magnitude - .065f));
+                        Mathf.Min(Line(-.10f, -.26f, .34f, -.26f), P(p.x + .32f,
+                            Mathf.Abs(p.y) > .13f ? Mathf.Abs(p.y) - .26f : p.y).magnitude - .065f));
                 case "left": return Arrow(-p);
                 case "up": return Arrow(P(p.y, -p.x));
                 case "down": return Arrow(P(-p.y, p.x));

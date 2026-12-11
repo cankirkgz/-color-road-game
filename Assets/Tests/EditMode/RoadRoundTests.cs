@@ -21,6 +21,7 @@ namespace RenkYolu.Tests
                 RoadRun best = puzzle.Play(level.Solution.BestRoute);
                 Assert.That(best.Won, Is.True);
                 Assert.That(best.Score, Is.EqualTo(level.Solution.Maximum));
+                Assert.That(best.Shards, Is.EqualTo(level.Board.Size >= 5 ? 2 : 1));
                 if (puzzle.Play(level.Solution.ShortRoute).Failure == RoadFailure.MissedBeacon)
                     blockedShortcuts++;
             }

@@ -1,5 +1,6 @@
 using System;
 using RenkYolu.Campaign;
+using RenkYolu.Grid;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -61,21 +62,29 @@ namespace RenkYolu.Mobile
         private void ShowTutorial()
         {
             string title = T("How to Play", "Как играть");
-            RectTransform card = OpenModal(title, 585);
+            RectTransform card = OpenModal(title, 741);
             Label(card, title, 27, 23, 350, 48, 39, RoadTheme.Cream, theme.Display);
-            TutorialRow(card, 90, "01", T("Memorize", "Запомни"), T("Study the colors and tile values.", "Запомни цвета и значения клеток."), RoadTheme.Amber);
-            TutorialRow(card, 181, "02", T("Draw a route", "Нарисуй маршрут"),
-                T("Start at the bottom left. Drag across neighboring tiles, horizontally or vertically.",
-                    "Начни снизу слева. Веди пальцем по соседним клеткам по горизонтали или вертикали."), RoadTheme.Mint);
-            TutorialRow(card, 288, "03", T("Match your color", "Финишируй на своём цвете"),
-                T("Finish on your starting color to win. Each tile of that color doubles your score.",
-                    "Закончи на клетке цвета старта. Каждая клетка этого цвета удваивает счёт."),
-                RoadTheme.Pink);
-            theme.Icon(card, "diamond", 32, 436, 28, RoadTheme.Mint);
-            Label(card, T("Collect crystals from marked tiles to unlock cubes.", "Собирай кристаллы на отмеченных клетках, чтобы открыть новые кубы."),
-                76, 416, 367, 62, 20, RoadTheme.Muted, theme.Body);
-            theme.Button(card, phase == Phase.Memorizing ? T("Ready", "Начать") : T("Got It", "Понятно"), 27, 496, 414, 60,
-                RoadTheme.Mint, RoadTheme.Ink, CloseModal);
+            TutorialRow(card, 91, "01", T("Memorize", "Запомни"),
+                T("Remember the numbers. Matching shapes mean matching colors.",
+                    "Запомни числа. Одинаковые значки означают один цвет."), RoadTheme.Amber);
+            TutorialRow(card, 204, "02", T("Draw a route", "Нарисуй маршрут"),
+                T("Start at the bottom left. Drag or tap one tile at a time. No diagonals.",
+                    "Начни снизу слева. Веди пальцем или нажимай по клеткам. По диагонали нельзя."), RoadTheme.Mint);
+            TutorialRow(card, 323, "03", T("Match your color", "Совпади по цвету"),
+                T("Finish on your starting color. Each match doubles your score after the tile's operation.",
+                    "Финишируй на цвете старта. Каждое совпадение удваивает счёт после хода."), RoadTheme.Pink);
+            Tip("eye", 456, RoadTheme.Sky, T("Tap the eye for one quick peek per round.", "Нажми на глаз, чтобы подсмотреть один раз за раунд."));
+            Tip("sun", 516, RoadTheme.Amber, T("Suns give bonus crystals. On the Daily Trail you need them all to win.",
+                "Солнца дают бонус. На тропе дня для победы нужны все солнца."));
+            Tip("gem", 577, RoadTheme.Mint, T("Collect crystals on winning routes to unlock new cubes.", "Собирай кристаллы за победы, чтобы открыть новые кубы."));
+            theme.Primary(card, phase == Phase.Memorizing ? T("Ready", "Начать") : T("Got It", "Понятно"),
+                27, 647, 414, 60, CloseModal, "check");
+
+            void Tip(string icon, float y, Color accent, string note)
+            {
+                theme.Icon(card, icon, 33, y + 11, 31, accent);
+                Label(card, note, 82, y, 358, 52, 18, RoadTheme.Muted, theme.Body);
+            }
         }
 
         private void TutorialRow(RectTransform parent, float y, string number, string title, string description, Color accent)
@@ -120,45 +129,74 @@ namespace RenkYolu.Mobile
 
         private void ShowLevels(int batch)
         {
-            int lastBatch = (progress.unlocked - 1) / 12;
-            if (batch < 0)
-                batch = lastBatch;
-            int visibleLastBatch = Mathf.Min(lastBatch + 1, (int.MaxValue - 1) / 12);
-            batch = Mathf.Clamp(batch, 0, visibleLastBatch);
+            int last = (progress.unlocked - 1) / 12;
+            int visible = Math.Min(last + 1, (int.MaxValue - 1) / 12);
+            batch = batch < 0 ? last : Math.Min(batch, visible);
             string title = T("Levels", "Уровни");
-            RectTransform card = OpenModal(title, 682);
-            Label(card, title, 25, 27, 360, 53, 43, RoadTheme.Cream, theme.Display);
+            RectTransform card = OpenModal(title, 748);
+            Label(card, title, 26, 22, 349, 52, 39, RoadTheme.Cream, theme.Display);
+            Label(card, ChapterTitle(batch), 27, 82, 309, 34, 21, RoadTheme.Sky, theme.Bold);
             long first = (long)batch * 12 + 1;
-            Label(card, Format(first) + "–" + Format(first + 11), 28, 84, 380, 28, 19, RoadTheme.Muted, theme.Body);
+            long end = Math.Min(first + 11, int.MaxValue);
+            FitNumber(Label(card, Format(first) + "–" + Format(end), 276, 82, 163, 34, 18, RoadTheme.Muted,
+                theme.Bold, TextAnchor.MiddleRight), 12);
 
-            for (int index = 0; index < 12; index++)
+            // Read the trail across a row, then back along the next.
+            Vector2 Point(int index)
             {
-                long position = first + index;
-                int number = (int)Math.Min(position, int.MaxValue);
-                bool active = position <= progress.unlocked;
-                bool current = position == progress.unlocked;
-                RoadLevelRecord record = active ? progress.Find(number) : null;
-                float x = 25 + index % 3 * 143;
-                float y = 128 + index / 3 * 105;
-                Button tile = theme.Button(card, "", x, y, 131, 92,
-                    current ? RoadTheme.Mint : RoadTheme.Raised, RoadTheme.Ink, () => StartLevel(number));
-                tile.interactable = active;
-                RectTransform box = (RectTransform)tile.transform;
-                Label(box, Format(position), 3, 9, 125, 39, 29,
-                    current ? RoadTheme.Ink : active ? RoadTheme.Cream : RoadTheme.Muted, theme.Display, TextAnchor.MiddleCenter);
-                if (record != null)
-                    DrawStars(box, 30, 53, 23, record.stars);
-                else
-                    Label(box, active ? T("Up next", "Следующий") : T("Locked", "Закрыто"), 0, 49, 131, 30, 15,
-                        current ? RoadTheme.Ink : RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
+                int row = index / 3;
+                int col = index % 3;
+                return new Vector2(94 + (row % 2 == 0 ? col : 2 - col) * 140, 184 + row * 109);
             }
 
-            Button previous = theme.Button(card, T("Previous", "Назад"), 25, 581, 196, 59, RoadTheme.Raised,
-                RoadTheme.Cream, () => ShowLevels(batch - 1), "left");
-            Button next = theme.Button(card, T("Next", "Далее"), 247, 581, 196, 59, RoadTheme.Raised,
-                RoadTheme.Cream, () => ShowLevels(batch + 1), "right");
-            previous.interactable = batch > 0;
-            next.interactable = batch < visibleLastBatch;
+            for (int i = 1; i <= end - first; i++)
+            {
+                Color link = first + i <= progress.unlocked ? RoadTheme.Mint : RoadTheme.Rim;
+                for (int n = 4; n <= 6; n++)
+                {
+                    Vector2 pos = Vector2.Lerp(Point(i - 1), Point(i), n / 10f);
+                    theme.Box(card, "Trail", pos.x - 4, pos.y - 4, 8, 8, link, 4);
+                }
+            }
+
+            for (int i = 0; i <= end - first; i++)
+            {
+                int number = (int)(first + i);
+                bool active = number <= progress.unlocked;
+                bool current = number == progress.unlocked;
+                RoadLevelRecord record = active ? progress.Find(number) : null;
+                Vector2 pos = Point(i);
+                if (current)
+                    theme.Box(card, "Halo", pos.x - 56, pos.y - 43, 112, 86, RoadTheme.Amber, 27);
+                Button tile = theme.Button(card, "", pos.x - 51, pos.y - 38, 102, 76,
+                    current ? RoadTheme.Mint : active ? RoadTheme.Raised : RoadTheme.Rim, RoadTheme.Ink, () => StartLevel(number));
+                tile.name = LevelTitle(number);
+                tile.interactable = active;
+                RectTransform box = (RectTransform)tile.transform;
+                FitNumber(Label(box, Format(number), 3, active ? 5 : 17, 96, 41, 28,
+                    current ? RoadTheme.Ink : active ? RoadTheme.Cream : RoadTheme.Muted,
+                    theme.Display, TextAnchor.MiddleCenter), 12);
+                if (record != null)
+                    DrawStars(box, 16, 45, 20, record.stars);
+                else if (current)
+                    theme.Icon(box, "play", 41, 46, 20, RoadTheme.Ink);
+                if (number % 5 == 0)
+                {
+                    RectTransform badge = theme.Box(box, "Sun", 80, -8, 30, 30, RoadTheme.Ink, 15).rectTransform;
+                    theme.Icon(badge, "sun", 1, 1, 28, record?.beaconsCleared == true ? RoadTheme.Mint : RoadTheme.Amber);
+                }
+            }
+
+            theme.Icon(card, "sun", 31, 571, 28, RoadTheme.Amber);
+            FitNumber(Label(card, T("Light every sun for 2 extra crystals.", "Зажги все солнца и получи 2 кристалла."),
+                70, 568, 378, 34, 18, RoadTheme.Amber, theme.Bold), 14);
+            Label(card, T("Total score", "Общий счёт"), 30, 610, 165, 32, 19, RoadTheme.Muted, theme.Body);
+            FitNumber(Label(card, Format(progress.TotalScore), 194, 607, 242, 37, 22,
+                RoadTheme.Cream, theme.Bold, TextAnchor.MiddleRight), 13);
+            theme.Button(card, T("Previous", "Назад"), 25, 661, 196, 59, RoadTheme.Raised,
+                RoadTheme.Cream, () => ShowLevels(batch - 1), "left").interactable = batch > 0;
+            theme.Button(card, T("Next", "Далее"), 247, 661, 196, 59, RoadTheme.Raised,
+                RoadTheme.Cream, () => ShowLevels(batch + 1), "right").interactable = batch < visible;
         }
 
         private void ShowCubes() => ShowCollection(progress.cube / 6);
@@ -218,12 +256,16 @@ namespace RenkYolu.Mobile
         private void ShowResult(RoadRun run)
         {
             phase = Phase.Result;
+            pauseButton.gameObject.SetActive(false);
             pointer = NoPointer;
             peekRemaining = 0;
             UpdateButtons();
             boardView.RevealAll();
             boardView.DrawPath(Array.Empty<int>());
             int stars = run.Won ? Level.Stars(run.Score) : 0;
+            if (!IsPractice)
+                for (int i = 0; i < 3; i++)
+                    scoreStars[i].color = stars > i ? RoadTheme.Amber : RoadTheme.Rim;
             int number = Difficulty.Level;
             int before = progress.TotalShards;
             int owned = progress.AvailableCubes;
@@ -251,7 +293,7 @@ namespace RenkYolu.Mobile
             else if (IsPractice)
                 theme.Icon(card, "infinity", 196, 115, 76, RoadTheme.Sky);
             else
-                DrawStars(card, 128, 113, 67, stars);
+                DrawStars(card, 128, 113, 67, stars, true);
 
             RectTransform stats = theme.Box(card, "Scores", 26, 208, 416, 111, RoadTheme.Background, 20).rectTransform;
             ResultStat(stats, best ? T("NEW BEST", "РЕКОРД") : T("SCORE", "ОЧКИ"), Format(run.Score), 4, 200, RoadTheme.Cream);
@@ -270,7 +312,7 @@ namespace RenkYolu.Mobile
                 string info = !run.Won ? T("Review the board and try a new route.", "Изучи поле и попробуй другой путь.") :
                     owned < progress.AvailableCubes ? T("New cube!  ", "Новый куб!  ") + CubeName(progress.AvailableCubes - 1) :
                     quests < progress.journal.Completed ? T("Quest complete!", "Задание выполнено!") :
-                    earned > 0 ? T("Collected", "Собрано") : T("Best score saved", "Рекорд сохранён");
+                    earned > 0 ? T("Collected", "Собрано") : best ? T("Best score saved", "Рекорд сохранён") : T("Route complete", "Маршрут пройден");
                 if (earned > 0)
                     info += "   +" + CrystalCount(earned);
                 FitNumber(Label(card, info, 18, 374, 432, 34, 19, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter), 13);
@@ -292,26 +334,79 @@ namespace RenkYolu.Mobile
                 theme.Button(card, T("Replay", "Переиграть"), 27, 526, 201, 55, RoadTheme.Raised, RoadTheme.Cream, Restart);
             theme.Button(card, T("Main Menu", "Главное меню"), next ? 240 : 27, 526, next ? 201 : 414, 55,
                 RoadTheme.Raised, RoadTheme.Cream, ShowHome);
-            theme.Button(card, T("Review route", "Разбор пути"), 27, 601, 414, 57, RoadTheme.Panel, RoadTheme.Sky, Review);
+            theme.Button(card, T("Review route", "Разбор пути"), 27, 601, 414, 57, RoadTheme.Panel, RoadTheme.Sky, () => Review(run));
         }
 
-        private void Review()
+        private Button returnToResult;
+
+        private void Review(RoadRun run)
         {
             modal.gameObject.SetActive(false);
             boardView.DrawPath(route);
             phaseTitle.text = T("Your route", "Твой маршрут");
-            phaseNote.text = T("Each match doubles your score.", "Совпадение цвета удваивает счёт.");
             countdown.text = "";
             timerFill.gameObject.SetActive(false);
-            drawNote.text = T("Start and finish on the same color.", "Цвет старта и финиша должен совпадать.");
-            Button back = theme.Button(page, T("Back to results", "К результатам"), 32, 819 + extraHeight * .58f,
-                476, 61, RoadTheme.Mint, RoadTheme.Ink, null, "left");
-            back.onClick.AddListener(() =>
+            drawNote.color = run.Won ? RoadTheme.Mint : RoadTheme.Pink;
+            drawNote.text = run.Won
+                ? T("Each color match doubles your score.", "Совпадение цвета удваивает счёт.")
+                : FailureText(run.Failure);
+
+            float y = 819 + extraHeight * .58f;
+            bool hasSteps = run.Steps.Count > 1;
+            RectTransform controls = RoadTheme.Place(page, "Review", 32, y, 476, 61);
+            returnToResult = theme.Button(controls, T("Back to results", "К результатам"),
+                hasSteps ? 79 : 0, 0, hasSteps ? 318 : 476, 61, RoadTheme.Mint, RoadTheme.Ink, null);
+            returnToResult.onClick.AddListener(() =>
             {
                 modal.gameObject.SetActive(true);
-                back.gameObject.SetActive(false);
-                Destroy(back.gameObject);
+                controls.gameObject.SetActive(false);
+                Destroy(controls.gameObject);
+                returnToResult = null;
             });
+            if (!hasSteps)
+            {
+                phaseNote.text = T("Start in the bottom left corner.", "Начни в левом нижнем углу.");
+                return;
+            }
+
+            int position = run.Steps.Count - 1;
+            Button previous = theme.Button(controls, "", 0, 0, 66, 61, RoadTheme.Raised, RoadTheme.Cream, null, "left");
+            Button next = theme.Button(controls, "", 410, 0, 66, 61, RoadTheme.Raised, RoadTheme.Cream, null, "right");
+            previous.name = T("Previous step", "Шаг назад");
+            next.name = T("Next step", "Шаг вперёд");
+            previous.onClick.AddListener(() => DisplayStep(position - 1));
+            next.onClick.AddListener(() => DisplayStep(position + 1));
+            DisplayStep(position);
+
+            void DisplayStep(int index)
+            {
+                position = Mathf.Clamp(index, 0, run.Steps.Count - 1);
+                previous.interactable = position > 0;
+                next.interactable = position < run.Steps.Count - 1;
+                RoadStep step = run.Steps[position];
+                int cell = step.Kind == RoadStepKind.Fall ? run.Steps[position - 1].Cell : step.Cell;
+                RoadTile tile = Board[cell];
+                string operation = position == 0 ? T("Start", "Старт") :
+                    step.Kind == RoadStepKind.Fall ? T("Missed landing", "Срыв прыжка") :
+                    step.Kind == RoadStepKind.ShortcutBonus ? T("Shortcut +50", "Прыжок +50") :
+                    tile.Kind == TileSpecialType.Launcher ? T("Launch", "Прыжок") :
+                    tile.IsRegular ? RoadBoardView.OperationText(tile.Operation) : "−50";
+                if (step.ColorBonus)
+                    operation += T("   Color ×2", "   Цвет ×2");
+                phaseNote.text = T("Step ", "Шаг ") + (position + 1) + " / " + run.Steps.Count + "     " + operation;
+                scoreValue.text = Format(step.Score);
+                if (!IsPractice)
+                {
+                    int shards = 0;
+                    for (int i = 0; i <= position; i++)
+                        if (run.Steps[i].PickedShard)
+                            shards++;
+                    shardValue.text = Format(shards);
+                }
+
+                Color color = tile.IsRegular ? RoadTheme.ColorOf(tile.Color) : RoadTheme.Lilac;
+                boardView.ShowCube(boardView.Center(cell), 0, 0, 0, color, step.Kind == RoadStepKind.Fall);
+            }
         }
 
         private void ResultStat(RectTransform parent, string name, string number, int x, int width, Color accent)
@@ -321,10 +416,36 @@ namespace RenkYolu.Mobile
             FitNumber(text, 16);
         }
 
-        private void DrawStars(RectTransform parent, float x, float y, float size, int filled)
+        private void DrawStars(RectTransform parent, float x, float y, float size, int filled, bool animate = false)
         {
             for (int i = 0; i < 3; i++)
-                theme.Icon(parent, "star", x + i * (size + 5), y, size, i < filled ? RoadTheme.Amber : RoadTheme.Rim);
+            {
+                float left = x + i * (size + 5);
+                Image star = theme.Icon(parent, "star", left, y, size, i < filled ? RoadTheme.Amber : RoadTheme.Rim);
+                if (animate && i < filled)
+                {
+                    star.rectTransform.pivot = new Vector2(.5f, .5f);
+                    star.rectTransform.anchoredPosition = new Vector2(left + size / 2, -y - size / 2);
+                    StartCoroutine(PopStar(star.rectTransform, .12f * i));
+                }
+            }
+        }
+
+        private static System.Collections.IEnumerator PopStar(RectTransform star, float delay)
+        {
+            for (float elapsed = -delay; star != null && elapsed < .32f; elapsed += Time.unscaledDeltaTime)
+            {
+                float t = Mathf.Clamp01(elapsed / .32f);
+                float scale = Mathf.SmoothStep(.08f, 1, t * 1.8f) + .16f * Mathf.Sin(t * Mathf.PI);
+                star.localScale = Vector3.one * scale;
+                star.localRotation = Quaternion.Euler(0, 0, (1 - t) * -25);
+                yield return null;
+            }
+            if (star != null)
+            {
+                star.localScale = Vector3.one;
+                star.localRotation = Quaternion.identity;
+            }
         }
 
         private string CrystalCount(int count)

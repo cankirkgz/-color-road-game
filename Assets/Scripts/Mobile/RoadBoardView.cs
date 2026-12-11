@@ -34,7 +34,7 @@ namespace RenkYolu.Mobile
         private readonly RectTransform effects;
         private readonly RoadCube cube;
         private readonly CellView[] cells;
-        private readonly List<RectTransform> lines = new List<RectTransform>();
+        private readonly List<Image> lines = new List<Image>();
         private readonly float padding = 13;
         private readonly float pitch;
         private readonly float tileSize;
@@ -128,7 +128,7 @@ namespace RenkYolu.Mobile
             for (int i = offset; i < path.Count; i++)
                 Paint(path[i], true);
 
-            end.gameObject.SetActive(lineCount > 0);
+            end.gameObject.SetActive(lineCount > 0 && !cells[path[path.Count - 1]].Revealed);
             if (lineCount > 0)
             {
                 Vector2 tip = Center(path[path.Count - 1]);
@@ -138,15 +138,14 @@ namespace RenkYolu.Mobile
 
             while (lines.Count < lineCount)
             {
-                Color lineColor = practice ? new Color(.08f, .11f, .24f, .34f) : RoadTheme.Mint;
-                Image segment = theme.Box(pathLayer, "Adım", 0, 0, 0, 0, lineColor, 4);
+                Image segment = theme.Box(pathLayer, "Adım", 0, 0, 0, 0, RoadTheme.Mint, 4);
                 segment.rectTransform.pivot = new Vector2(.5f, .5f);
-                lines.Add(segment.rectTransform);
+                lines.Add(segment);
             }
 
             for (int i = 0; i < lines.Count; i++)
             {
-                RectTransform line = lines[i];
+                RectTransform line = lines[i].rectTransform;
                 line.gameObject.SetActive(i < lineCount);
                 if (i >= lineCount)
                     continue;
@@ -154,8 +153,11 @@ namespace RenkYolu.Mobile
                 Vector2 from = Center(path[offset + i]);
                 Vector2 to = Center(path[offset + i + 1]);
                 Vector2 center = (from + to) / 2;
-                float thickness = Mathf.Max(4, tileSize * (practice ? .046f : .09f));
-                float width = (to - from).magnitude + thickness;
+                // Leave space around the numbers and symbols while the values are visible.
+                bool shown = cells[path[offset + i]].Revealed && cells[path[offset + i + 1]].Revealed;
+                lines[i].color = shown ? RoadTheme.Ink : RoadTheme.Mint;
+                float thickness = Mathf.Max(4, tileSize * (shown ? .065f : .09f));
+                float width = (to - from).magnitude + (shown ? -tileSize * .68f : thickness);
                 RoadTheme.Move(line, center.x, center.y, width, thickness);
                 line.localRotation = Quaternion.Euler(0, 0, from.x == to.x ? 90 : 0);
             }
@@ -223,7 +225,9 @@ namespace RenkYolu.Mobile
                 TileColorType.Purple => "diamond",
                 _ => "hex"
             };
-            view.Glyph = theme.Icon(face, glyph, 5, 5, tileSize * .19f, new Color(.07f, .10f, .22f, .6f));
+            bool start = cell == RoadBoard.Start;
+            view.Glyph = theme.Icon(face, glyph, start ? tileSize * .10f : 5, start ? tileSize * .77f : 5,
+                tileSize * (start ? .15f : .19f), new Color(.07f, .10f, .22f, .72f));
             if ((beacons & (1UL << cell)) != 0)
             {
                 float diameter = tileSize * .35f;
@@ -231,9 +235,9 @@ namespace RenkYolu.Mobile
                     diameter, diameter, RoadTheme.Ink, Mathf.CeilToInt(diameter / 2));
                 view.Beacon = theme.Icon(baseDisc.rectTransform, "sun", 0, 0, diameter, RoadTheme.Amber);
             }
-            view.Label = theme.Text(face, cell == RoadBoard.Start ? startLabel : OperationText(view.Tile.Operation),
-                0, cell == RoadBoard.Start ? tileSize * .76f : 0, tileSize - 2, cell == RoadBoard.Start ? tileSize * .18f : tileSize - 2,
-                Mathf.RoundToInt(tileSize * (cell == RoadBoard.Start ? .13f : .34f)),
+            view.Label = theme.Text(face, start ? startLabel : OperationText(view.Tile.Operation),
+                start ? tileSize * .15f : 0, start ? tileSize * .76f : 0, start ? tileSize * .8f : tileSize - 2, start ? tileSize * .18f : tileSize - 2,
+                Mathf.RoundToInt(tileSize * (start ? .13f : .34f)),
                 RoadTheme.Ink, theme.Display, TextAnchor.MiddleCenter);
             return view;
         }

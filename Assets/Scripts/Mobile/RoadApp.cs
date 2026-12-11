@@ -43,6 +43,7 @@ namespace RenkYolu.Mobile
         private bool peeked;
         private float peekRemaining;
         private bool peeking => peekRemaining > 0;
+        private Button pauseButton;
         private Button peekButton;
         private Button skipButton;
         private Image[] scoreStars;
@@ -93,7 +94,9 @@ namespace RenkYolu.Mobile
             FitCanvas();
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
-                if (phase == Phase.Result)
+                if (returnToResult != null)
+                    returnToResult.onClick.Invoke();
+                else if (phase == Phase.Result)
                     ShowHome();
                 else if (modal != null)
                     CloseModal();
@@ -268,7 +271,7 @@ namespace RenkYolu.Mobile
             FitNumber(Label(page, RoundTitle, 29, top + 22, 304, 52, 37, RoadTheme.Cream, theme.Display), 20);
             Label(page, Board.Size + " × " + Board.Size, 335, top + 23, 100, 48, 22, RoadTheme.Muted,
                 theme.Bold, TextAnchor.MiddleCenter);
-            theme.Button(page, "", 449, top + 18, 60, 54, RoadTheme.Raised, RoadTheme.Cream, ShowPause, "pause");
+            pauseButton = theme.Button(page, "", 449, top + 18, 60, 54, RoadTheme.Raised, RoadTheme.Cream, ShowPause, "pause");
 
             float statsY = 104 - shift * .72f;
             RectTransform stats = theme.Box(page, "Score", 28, statsY, 484, 79, RoadTheme.Panel, 21).rectTransform;
@@ -363,7 +366,8 @@ namespace RenkYolu.Mobile
                 if ((CurrentRound.Beacons & (1UL << cell)) != 0)
                     count++;
             string message = CurrentRound.Mode == RoadMode.Daily ? T("Light every sun", "Зажги все солнца") :
-                T("Bonus suns", "Бонусные солнца");
+                progress.Find(Difficulty.Level)?.beaconsCleared == true ? T("Bonus collected", "Бонус получен") :
+                T("Bonus suns (+2 crystals)", "Солнца (+2 кристалла)");
             drawNote.text = message + "   " + count + " / " + CurrentRound.BeaconCount;
             drawNote.color = count == CurrentRound.BeaconCount ? RoadTheme.Mint : RoadTheme.Amber;
         }
@@ -377,6 +381,7 @@ namespace RenkYolu.Mobile
             phaseTitle.text = title;
             phaseNote.text = note;
             drawNote.text = tip;
+            drawNote.color = RoadTheme.Muted;
             countdown.color = accent;
             timerFill.color = accent;
             UpdateTimer();
@@ -562,7 +567,7 @@ namespace RenkYolu.Mobile
                     Color next = tile.IsRegular ? RoadTheme.ColorOf(tile.Color) : tile.Kind == TileSpecialType.Spike
                         ? RoadTheme.Pink : RoadTheme.Hex(0xDDBAFF);
                     bool launch = step.Kind == RoadStepKind.Launch;
-                    sounds.Hop();
+                    sounds.Hop(walked);
                     yield return Jump(boardView.Center(currentCell), boardView.Center(step.Cell), cubePaint,
                         next, launch, false);
                     currentCell = step.Cell;
@@ -570,7 +575,8 @@ namespace RenkYolu.Mobile
                 }
 
                 boardView.Reveal(step.Cell, step.PickedShard);
-                if (step.PickedShard && !IsPractice)
+                bool picked = step.PickedShard && !IsPractice;
+                if (picked)
                 {
                     shardValue.text = Format(++shards);
                     sounds.Shard();
@@ -578,15 +584,15 @@ namespace RenkYolu.Mobile
 
                 string message = step.ColorBonus ? T("COLOR ×2", "ЦВЕТ ×2") :
                     tile.Kind == TileSpecialType.Spike ? "−50" :
-                    step.Combo >= 2 && !skipped ? T("COMBO ×", "КОМБО ×") + Format(step.Combo) :
+                    step.Combo >= 3 && !skipped ? T("COMBO ", "КОМБО ") + Format(step.Combo) :
                     step.Score != lastScore && step.Cell != RoadBoard.Start ? RoadBoardView.OperationText(tile.Operation) : "";
-                if (message.Length > 0 || step.PickedShard)
+                if (message.Length > 0 || picked)
                 {
-                    if (step.PickedShard && message.Length == 0)
+                    if (picked && message.Length == 0)
                         message = T("+1 CRYSTAL", "+1 КРИСТАЛЛ");
                     SpawnFeedback(step.Cell, message,
                         tile.Kind == TileSpecialType.Spike ? RoadTheme.Pink : RoadTheme.Mint,
-                        step.PickedShard || step.ColorBonus || tile.Kind == TileSpecialType.Spike);
+                        picked || step.ColorBonus || tile.Kind == TileSpecialType.Spike);
                 }
 
                 ShowScore(step.Score);
@@ -664,7 +670,7 @@ namespace RenkYolu.Mobile
         {
             Vector2 center = boardView.Center(cell);
             Text popup = boardView.Floating(center, message, color);
-            StartCoroutine(Dissolve(popup, new Vector2(0, 28), .46f));
+            StartCoroutine(Dissolve(popup, new Vector2(0, 22), .35f));
             if (!showSparks)
                 return;
 

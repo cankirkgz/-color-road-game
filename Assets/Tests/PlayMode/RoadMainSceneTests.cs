@@ -141,6 +141,11 @@ namespace RenkYolu.Tests
             Assert.That(save.journal.noPeekWins, Is.Zero);
             Assert.That(save.unlocked, Is.EqualTo(1));
             Click("Review route");
+            Assert.That(ButtonNamed("Next step").interactable, Is.False);
+            Click("Previous step");
+            Assert.That(ButtonNamed("Next step").interactable, Is.True);
+            Click("Next step");
+            Assert.That(ButtonNamed("Next step").interactable, Is.False);
             Click("Back to results");
             Click("Replay");
             Assert.That(Exists("Daily Trail"), Is.True);
@@ -157,7 +162,7 @@ namespace RenkYolu.Tests
             Assert.That(Exists("+10"), Is.True);
             Assert.That(Exists("Draw your route"), Is.True);
             Assert.That(Exists("Draw now"), Is.False);
-            RoadRound round = Object.FindFirstObjectByType<RoadApp>().CurrentRound;
+            RoadRound round = Object.FindAnyObjectByType<RoadApp>().CurrentRound;
             foreach (int cell in round.Level.Solution.ShortRoute)
                 Drag(cell, cell, 7);
             Click("Confirm Route");

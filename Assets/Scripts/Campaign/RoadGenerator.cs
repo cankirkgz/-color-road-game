@@ -77,7 +77,9 @@ namespace RenkYolu.Campaign
             TileOperationType.MinusFive, TileOperationType.MinusTen, TileOperationType.MinusFifteen
         };
 
-        public static RoadLevel Generate(int worldSeed, int level)
+        public static RoadLevel Generate(int worldSeed, int level) => Generate(worldSeed, level, false);
+
+        internal static RoadLevel Generate(int worldSeed, int level, bool daily)
         {
             RoadDifficulty difficulty = RoadDifficulty.ForLevel(level);
             var random = new RoadRandom(worldSeed, level);
@@ -167,13 +169,23 @@ namespace RenkYolu.Campaign
                 MarkShard(solution.ShortRoute[1]);
             }
 
+            // On a daily board a winning route must visit all suns. The best route is
+            // guaranteed to do so, while the unconstrained WinningTiles set is not.
+            ulong eligible = solution.WinningTiles;
+            if (daily)
+            {
+                eligible = 0;
+                foreach (int cell in solution.BestRoute)
+                    eligible |= RoadRules.Bit(cell);
+            }
+
             foreach (int cell in order)
             {
                 if (shards == 0)
                     break;
 
                 if (cells[cell].IsRegular && !cells[cell].HasShard &&
-                    (solution.WinningTiles & RoadRules.Bit(cell)) != 0)
+                    (eligible & RoadRules.Bit(cell)) != 0)
                 {
                     MarkShard(cell);
                     shards--;
