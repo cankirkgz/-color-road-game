@@ -9,6 +9,8 @@ namespace RenkYolu.Mobile
         private readonly Image face;
         private readonly Image edge;
         private readonly Image mouth;
+        private readonly RectTransform leftEye;
+        private readonly RectTransform rightEye;
         private readonly RectTransform body;
         private readonly float size;
 
@@ -25,24 +27,89 @@ namespace RenkYolu.Mobile
             face = theme.Box(body, "Yüz", 0, 0, size, size * .95f, RoadTheme.Amber, radius);
             theme.Box(body, "Işık", 13 * ratio, 9 * ratio, 52 * ratio, 5 * ratio,
                 new Color(1, 1, 1, .58f), Mathf.Max(2, (int)(3 * ratio)));
-            Eye(26, style == 1 ? 8 : 10);
-            Eye(63, style == 2 ? 7 : 10);
-            mouth = theme.Box(body, "Ağız", 39 * ratio, 62 * ratio, 22 * ratio, 14 * ratio, RoadTheme.Ink,
-                Mathf.Max(2, (int)(7 * ratio)));
-            theme.Box(mouth.rectTransform, "Dil", 7 * ratio, 8 * ratio, 9 * ratio, 4 * ratio, RoadTheme.Pink,
-                Mathf.Max(1, (int)(2 * ratio)));
-            if (style == 2)
-                theme.Icon(body, "spark", 70 * ratio, 13 * ratio, 18 * ratio, new Color(.22f, .12f, .35f, .75f));
-            if (style == 3)
+            leftEye = Eye(30);
+            rightEye = Eye(70);
+            mouth = Box(39, 61, 22, 15, RoadTheme.Ink, 7);
+            Box(44, 69, 12, 5, RoadTheme.Pink, 2);
+            Color blush = new Color(.95f, .27f, .40f, .52f);
+            Box(12, 56, 14, 6, blush, 3);
+            Box(74, 56, 14, 6, blush, 3);
+
+            switch (style)
             {
-                theme.Box(body, "Sol yanak", 13 * ratio, 60 * ratio, 12 * ratio, 6 * ratio, RoadTheme.Pink, 3);
-                theme.Box(body, "Sağ yanak", 75 * ratio, 60 * ratio, 12 * ratio, 6 * ratio, RoadTheme.Pink, 3);
+                case 1:
+                    Box(20, 26, 20, 5, RoadTheme.Ink, 2).rectTransform.localRotation = Quaternion.Euler(0, 0, -14);
+                    Box(60, 29, 20, 5, RoadTheme.Ink, 2).rectTransform.localRotation = Quaternion.Euler(0, 0, 14);
+                    break;
+                case 2:
+                    Icon("spark", 69, 7, 24, RoadTheme.Cream);
+                    Icon("spark", 57, 18, 12, RoadTheme.Cream);
+                    break;
+                case 3:
+                    for (int i = 0; i < 5; i++)
+                        Box(7 + i * 16, i % 2 == 0 ? -4 : -10, 24, 22, RoadTheme.Cream, 11);
+                    break;
+                case 4:
+                    Box(42, -9, 16, 27, RoadTheme.Ink, 8);
+                    Box(47, -23, 7, 22, RoadTheme.Ink, 3);
+                    Box(41, -30, 19, 18, RoadTheme.Pink, 9);
+                    Box(-6, 35, 10, 26, RoadTheme.Ink, 4);
+                    Box(96, 35, 10, 26, RoadTheme.Ink, 4);
+                    break;
+                case 5:
+                    Box(11, -8, 34, 23, RoadTheme.Pink, 11);
+                    Box(48, -8, 34, 23, RoadTheme.Pink, 11);
+                    Box(39, -5, 17, 18, RoadTheme.Cream, 8);
+                    break;
+                case 6:
+                    Box(10, 30, 35, 26, RoadTheme.Ink, 10);
+                    Box(55, 30, 35, 26, RoadTheme.Ink, 10);
+                    Box(40, 36, 21, 5, RoadTheme.Ink, 2);
+                    Box(18, 35, 14, 5, RoadTheme.Mint, 2);
+                    Box(63, 35, 14, 5, RoadTheme.Mint, 2);
+                    break;
+                case 7:
+                    Box(2, 12, 96, 14, RoadTheme.Ink, 6);
+                    Box(70, 8, 23, 22, RoadTheme.Pink, 10);
+                    Icon("spark", 74, 11, 15, RoadTheme.Cream);
+                    break;
+                case 8:
+                    Box(10, -12, 24, 25, RoadTheme.Ink, 10);
+                    Box(66, -12, 24, 25, RoadTheme.Ink, 10);
+                    Box(15, -6, 14, 14, RoadTheme.Pink, 7);
+                    Box(71, -6, 14, 14, RoadTheme.Pink, 7);
+                    break;
+                case 9:
+                    Box(14, -15, 72, 31, RoadTheme.Ink, 9);
+                    Box(14, 3, 72, 9, RoadTheme.Pink, 3);
+                    Box(3, 11, 94, 8, RoadTheme.Ink, 4);
+                    break;
+                case 10:
+                    Box(24, -5, 52, 12, RoadTheme.Cream, 6);
+                    Icon("star", 34, -24, 32, RoadTheme.Amber);
+                    Icon("spark", 10, 8, 20, RoadTheme.Cream);
+                    Icon("spark", 73, 7, 17, RoadTheme.Cream);
+                    break;
+                case 11:
+                    Icon("crown", 22, -32, 56, RoadTheme.Amber);
+                    Icon("diamond", 43, -4, 14, RoadTheme.Pink);
+                    break;
             }
 
-            void Eye(float x, float width)
+            Image Box(float x, float y, float w, float h, Color color, int round) =>
+                theme.Box(body, "Detail", x * ratio, y * ratio, w * ratio, h * ratio, color,
+                    Mathf.Max(2, Mathf.RoundToInt(round * ratio)));
+
+            void Icon(string name, float x, float y, float width, Color color) =>
+                theme.Icon(body, name, x * ratio, y * ratio, width * ratio, color);
+
+            RectTransform Eye(float x)
             {
-                theme.Box(body, "Göz", x * ratio, 37 * ratio, width * ratio, 19 * ratio,
-                    RoadTheme.Ink, Mathf.Max(2, (int)(5 * ratio)));
+                Image eye = Box(x, 44, 12, 20, RoadTheme.Ink, 6);
+                eye.rectTransform.pivot = new Vector2(.5f, .5f);
+                theme.Box(eye.rectTransform, "Catchlight", 2 * ratio, 3 * ratio, 4 * ratio, 5 * ratio,
+                    RoadTheme.Cream, Mathf.Max(1, (int)(ratio * 2)));
+                return eye.rectTransform;
             }
         }
 
@@ -55,6 +122,8 @@ namespace RenkYolu.Mobile
             body.anchoredPosition = new Vector2(center.x, -center.y + rise + size * .18f);
             body.localRotation = Quaternion.Euler(0, 0, tilt);
             body.localScale = new Vector3(1 + squash, 1 - squash, 1);
+            float blink = Mathf.Clamp01(Mathf.Abs(Mathf.Repeat(Time.unscaledTime + size * .013f, 3.8f) - 1) * 14);
+            leftEye.localScale = rightEye.localScale = new Vector3(1, Mathf.Max(.12f, blink), 1);
             face.color = color;
             edge.color = Color.Lerp(color, RoadTheme.Ink, .35f);
             mouth.rectTransform.sizeDelta = size * (surprised ? new Vector2(.19f, .23f) : new Vector2(.22f, .14f));

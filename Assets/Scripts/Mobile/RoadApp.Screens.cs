@@ -12,11 +12,21 @@ namespace RenkYolu.Mobile
             1 => T("Mischief", "Проказник"),
             2 => T("Starlight", "Звёздный"),
             3 => T("Fluffy", "Пушистик"),
+            4 => T("Orbit", "Орбита"),
+            5 => T("Ribbon", "Бантик"),
+            6 => T("Shades", "Стиляга"),
+            7 => T("Scout", "Следопыт"),
+            8 => T("Panda", "Панда"),
+            9 => T("Magician", "Фокусник"),
+            10 => T("Nova", "Нова"),
+            11 => T("Royal", "Монарх"),
             _ => T("Classic", "Классика")
         };
         private static readonly Color[] CubeColors =
         {
-            RoadTheme.Amber, RoadTheme.Mint, RoadTheme.Hex(0xCDB2FD), RoadTheme.Pink
+            RoadTheme.Amber, RoadTheme.Mint, RoadTheme.Hex(0xCDB2FD), RoadTheme.Pink,
+            RoadTheme.Hex(0x81CAFF), RoadTheme.Hex(0xFFEDBA), RoadTheme.Hex(0xFF9773), RoadTheme.Hex(0xB4DE62),
+            RoadTheme.Cream, RoadTheme.Hex(0xD6AAFF), RoadTheme.Hex(0x60DBE6), RoadTheme.Hex(0xFF8BB0)
         };
 
         private void ShowHome()
@@ -206,40 +216,58 @@ namespace RenkYolu.Mobile
             next.interactable = batch < visibleLastBatch;
         }
 
-        private void ShowCubes()
+        private void ShowCubes() => ShowCollection(progress.cube / 6);
+
+        private void ShowCollection(int batch)
         {
             string title = T("Cubes", "Кубы");
-            RectTransform card = OpenModal(title, 673);
-            Label(card, title, 25, 27, 360, 52, 43, RoadTheme.Cream, theme.Display);
-            theme.Icon(card, "diamond", 28, 91, 22, RoadTheme.Mint);
-            Label(card, CrystalCount(progress.TotalShards), 59, 85, 330, 32, 22, RoadTheme.Mint, theme.Bold);
-            for (int index = 0; index < RoadProgress.CubeCount; index++)
+            RectTransform card = OpenModal(title, 712);
+            Label(card, title, 25, 24, 360, 52, 40, RoadTheme.Cream, theme.Display);
+            theme.Icon(card, "diamond", 26, 89, 22, RoadTheme.Mint);
+            int available = progress.AvailableCubes;
+            int crystals = progress.TotalShards;
+            Label(card, CrystalCount(crystals), 54, 84, 235, 31, 19, RoadTheme.Mint, theme.Bold);
+            Label(card, available + " / " + RoadProgress.CubeCount, 309, 84, 128, 31, 19, RoadTheme.Muted,
+                theme.Bold, TextAnchor.MiddleRight);
+            for (int index = 0; index < 6; index++)
             {
-                int style = index;
-                bool owned = style < progress.AvailableCubes;
+                int style = 6 * batch + index;
+                bool owned = style < available;
                 bool selected = style == progress.cube;
-                float x = 25 + style % 2 * 214;
-                float y = 136 + style / 2 * 211;
-                Button picker = theme.Button(card, "", x, y, 204, 196,
-                    selected ? RoadTheme.Hex(0x405864) : RoadTheme.Raised, RoadTheme.Cream, () =>
+                float x = 21 + index % 3 * 144;
+                float y = 135 + index / 3 * 181;
+                Button picker = theme.Button(card, "", x, y, 136, 173,
+                    selected ? RoadTheme.Hex(0x365764) : RoadTheme.Raised, RoadTheme.Cream, () =>
                     {
                         progress.cube = style;
+                        sounds.Select();
                         SaveProgress();
                         ShowHome();
-                        ShowCubes();
+                        ShowCollection(batch);
                     });
                 picker.interactable = owned;
                 RectTransform box = (RectTransform)picker.transform;
-                new RoadCube(theme, box, 70, style).Draw(new Vector2(102, 76), 0, 0, 0, CubeColors[style]);
-                Label(box, CubeName(style), 0, 115, 204, 30, 24, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter);
-                string note = selected ? T("Selected", "Выбран") : owned ? T("Select", "Выбрать") :
-                    CrystalCount(style * RoadProgress.ShardsPerCube);
-                Label(box, note, 0, 150, 204, 29, 18, selected ? RoadTheme.Mint : RoadTheme.Muted,
-                    theme.Body, TextAnchor.MiddleCenter);
+                new RoadCube(theme, box, 62, style).Draw(new Vector2(68, 74), 0, 0, 0, CubeColors[style]);
+                Label(box, CubeName(style), 2, 107, 132, 26, 19, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter);
+                string note = selected ? T("Selected", "Выбран") : owned ? T("Select", "Выбрать") : Format(RoadProgress.CubeCost(style));
+                if (!owned)
+                    theme.Icon(box, "diamond", 31, 139, 18, RoadTheme.Mint);
+                Label(box, note, owned ? 0 : 12, 134, 136, 26, 17, selected ? RoadTheme.Mint : RoadTheme.Muted,
+                    theme.Bold, TextAnchor.MiddleCenter);
             }
 
-            Label(card, T("Finish a level to keep the crystals you collect.", "Заверши уровень, чтобы сохранить собранные кристаллы."),
-                24, 571, 420, 55, 18, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
+            string next = available < RoadProgress.CubeCount
+                ? CubeName(available) + "   " + Format(crystals) + " / " + Format(RoadProgress.CubeCost(available))
+                : T("Collection complete!", "Коллекция собрана!");
+            Label(card, next, 22, 515, 424, 30, 20, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
+            theme.Box(card, "Track", 30, 557, 408, 9, RoadTheme.Rim, 5);
+            float fill = available == RoadProgress.CubeCount ? 1 : (float)crystals / RoadProgress.CubeCost(available);
+            if (fill > 0)
+                theme.Box(card, "Unlocked", 30, 557, 408 * fill, 9, RoadTheme.Mint, 5);
+            theme.Button(card, T("Previous", "Назад"), 22, 611, 205, 62, RoadTheme.Raised, RoadTheme.Cream,
+                () => ShowCollection(batch - 1), "left").interactable = batch > 0;
+            theme.Button(card, T("Next", "Далее"), 241, 611, 205, 62, RoadTheme.Raised, RoadTheme.Cream,
+                () => ShowCollection(batch + 1), "right").interactable = (batch + 1) * 6 < RoadProgress.CubeCount;
         }
 
         private void ShowResult(RoadFailure failure, long score, long shardMask = 0)

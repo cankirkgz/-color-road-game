@@ -13,7 +13,8 @@ namespace RenkYolu.Campaign
         LauncherOffBoard,
         LauncherBlocked,
         LauncherMissedPath,
-        LauncherRevisit
+        LauncherRevisit,
+        MissedBeacon
     }
 
     public enum RoadStepKind
@@ -47,12 +48,13 @@ namespace RenkYolu.Campaign
 
     public sealed class RoadRun
     {
-        internal RoadRun(List<RoadStep> steps, RoadFailure failure, long score, long shardMask)
+        internal RoadRun(List<RoadStep> steps, RoadFailure failure, long score, long shardMask, ulong visited = 0)
         {
             Steps = steps.AsReadOnly();
             Failure = failure;
             Score = score;
             ShardMask = shardMask;
+            Visited = visited;
         }
 
         public IReadOnlyList<RoadStep> Steps { get; }
@@ -60,6 +62,7 @@ namespace RenkYolu.Campaign
         public bool Won => Failure == RoadFailure.None;
         public long Score { get; }
         public long ShardMask { get; }
+        public ulong Visited { get; }
         public int Shards => RoadProgress.CountShards(ShardMask);
     }
 
@@ -70,7 +73,7 @@ namespace RenkYolu.Campaign
             (from < 0 ? cell == RoadBoard.Start : board.Adjacent(from, cell)) &&
             (visited & Bit(cell)) == 0;
 
-        public static RoadRun Play(RoadBoard board, IReadOnlyList<int> path)
+        public static RoadRun Play(RoadBoard board, IReadOnlyList<int> path, ulong required = 0)
         {
             var steps = new List<RoadStep>();
             if (path == null || path.Count < 2)
@@ -161,7 +164,9 @@ namespace RenkYolu.Campaign
                 ? RoadFailure.None
                 : board[finish].IsRegular ? RoadFailure.WrongColor : RoadFailure.ObstacleFinish;
 
-            return new RoadRun(steps, result, score, shards);
+            if (result == RoadFailure.None && (walked & required) != required)
+                result = RoadFailure.MissedBeacon;
+            return new RoadRun(steps, result, score, shards, walked);
 
             void AddTile(int cell, RoadStepKind kind)
             {

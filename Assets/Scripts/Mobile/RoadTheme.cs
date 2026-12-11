@@ -144,6 +144,8 @@ namespace RenkYolu.Mobile
             Vector2[] points = name switch
             {
                 "star" => StarPoints(),
+                "crown" => new[] { P(-.48f, .29f), P(-.22f, .03f), P(0, .44f), P(.22f, .03f),
+                    P(.48f, .29f), P(.37f, -.32f), P(-.37f, -.32f) },
                 "diamond" => new[] { P(0, 0.45f), P(0.34f, 0), P(0, -0.45f), P(-0.34f, 0) },
                 "spark" => new[]
                 {
