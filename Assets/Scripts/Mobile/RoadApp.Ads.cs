@@ -94,7 +94,7 @@ namespace RenkYolu.Mobile
             }
             if (modal == null && phase != Phase.Home && phase != Phase.Result &&
                 CurrentRound.Mode == RoadMode.Campaign && Difficulty.Level == progress.unlocked)
-                Cadence.Play(Mathf.Min(Time.unscaledDeltaTime, .5f));
+                Cadence.Play(PlayDelta);
             return false;
         }
 
@@ -114,6 +114,7 @@ namespace RenkYolu.Mobile
         private void FinishAd()
         {
             if (activeAd == null) return;
+            holdThroughFrame = Time.frameCount + 1;
             activeAd = null;
             AudioListener.pause = previousAudioPause;
             canvas.GetComponent<GraphicRaycaster>().enabled = true;

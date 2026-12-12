@@ -297,6 +297,38 @@ namespace RenkYolu.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReturningFromAnAndroidAdOrBackgroundPreservesMemorization()
+        {
+            RoadApp app = AtBreak();
+            int token = 0;
+            app.AdCommand = (action, id, _) =>
+            {
+                if (action == "break") token = id;
+            };
+            yield return FirstWin();
+            Click("Next Level");
+            Assert.Greater(token, 0);
+            app.OnAdEvent("shown:" + token);
+            app.SendMessage("OnApplicationPause", true);
+            Assert.Zero(app.PlaySeconds(42));
+            app.OnAdEvent("closed:" + token);
+            app.SendMessage("OnApplicationPause", false);
+            Assert.Zero(app.PlaySeconds(42));
+            yield return null;
+            Assert.Zero(app.PlaySeconds(42));
+            Assert.IsTrue(Exists("Memorize the board"));
+            Assert.IsTrue(Exists(app.CurrentRound.Level.Difficulty.MemorySeconds.ToString()));
+            yield return null;
+            Assert.AreEqual(.02f, app.PlaySeconds(.02f));
+            Assert.AreEqual(.25f, app.PlaySeconds(42));
+            app.SendMessage("OnApplicationPause", true);
+            yield return null;
+            app.SendMessage("OnApplicationPause", false);
+            Assert.Zero(app.PlaySeconds(80));
+            Assert.IsTrue(Exists("Memorize the board"));
+        }
+
+        [UnityTest]
         public IEnumerator AFailedBreakContinuesExactlyOnceAndCannotGrantVideoRewards()
         {
             RoadApp app = AtBreak();

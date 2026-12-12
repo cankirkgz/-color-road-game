@@ -70,6 +70,14 @@ namespace RenkYolu.Mobile
         private Coroutine walking;
         private RoadCube menuCube;
         private bool suspended;
+        private int holdThroughFrame = -1;
+
+        // Android can put the full time spent in another Activity into the resume frame.
+        // Ignore that frame and the first redraw, then only charge time the player could see.
+        internal float PlaySeconds(float delta) =>
+            suspended || activeAd != null || Time.frameCount <= holdThroughFrame ? 0 : Mathf.Clamp(delta, 0, .25f);
+
+        private float PlayDelta => PlaySeconds(Time.unscaledDeltaTime);
 
         private RoadBoard Board => Level.Board;
         private RoadDifficulty Difficulty => Level.Difficulty;
@@ -133,11 +141,11 @@ namespace RenkYolu.Mobile
                 return;
             if (peeking)
             {
-                peekRemaining -= Time.unscaledDeltaTime;
+                peekRemaining -= PlayDelta;
                 if (!peeking)
                     EndPeek();
             }
-            clock = Mathf.Max(0, clock - Time.unscaledDeltaTime);
+            clock = Mathf.Max(0, clock - PlayDelta);
             UpdateTimer();
             if (clock > 0)
                 return;
@@ -153,6 +161,7 @@ namespace RenkYolu.Mobile
         private void OnApplicationPause(bool isPaused)
         {
             suspended = isPaused;
+            if (!isPaused) holdThroughFrame = Time.frameCount + 1;
             pointer = NoPointer;
             SendAdCommand("pause", isPaused ? 1 : 0);
         }
@@ -252,6 +261,7 @@ namespace RenkYolu.Mobile
 
         private void StartRound(RoadRound next)
         {
+            holdThroughFrame = Time.frameCount + 1;
             Application.targetFrameRate = 60;
             reserveBanner = false;
             FitCanvas(false);
@@ -656,7 +666,7 @@ namespace RenkYolu.Mobile
             while (time < duration)
             {
                 if (!suspended && modal == null)
-                    time += Time.unscaledDeltaTime;
+                    time += PlayDelta;
                 float t = Mathf.Clamp01(time / duration);
                 float arc = Mathf.Sin(t * Mathf.PI);
                 float rise = arc * boardView.TileSize * (launch ? .58f : .31f);
@@ -677,7 +687,7 @@ namespace RenkYolu.Mobile
             while (duration > 0)
             {
                 if (!suspended && modal == null)
-                    duration -= Time.unscaledDeltaTime;
+                    duration -= PlayDelta;
                 yield return null;
             }
         }
@@ -707,7 +717,7 @@ namespace RenkYolu.Mobile
             while (graphic != null && timer < duration)
             {
                 if (modal == null && !suspended)
-                    timer += Time.unscaledDeltaTime;
+                    timer += PlayDelta;
                 float t = Mathf.Clamp01(timer / duration);
                 graphic.rectTransform.anchoredPosition = origin + offset * t;
                 graphic.color = new Color(color.r, color.g, color.b, 1 - t * t);
