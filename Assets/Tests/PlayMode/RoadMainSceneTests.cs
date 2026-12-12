@@ -154,6 +154,41 @@ namespace RenkYolu.Tests
         }
 
         [UnityTest]
+        public IEnumerator ReplayingTheFirstLevelThroughTheMapImprovesOneStarToThree()
+        {
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(new RoadProgress(86421116) { muted = true }));
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Click("Levels");
+            Assert.That(ButtonNamed("Level 2").interactable, Is.False);
+            Click("Level 1");
+            Click("Ready");
+            RoadLevel level = Object.FindAnyObjectByType<RoadApp>().CurrentRound.Level;
+            Click("Draw now");
+            foreach (int cell in level.Solution.ShortRoute)
+                Drag(cell, cell);
+            Click("Confirm Route");
+            yield return WaitForResult("Level complete!");
+            RoadProgress first = JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key));
+            Assert.That(first.Find(1).best, Is.EqualTo(20));
+            Assert.That(first.TotalStars, Is.EqualTo(1));
+            Assert.That(Exists("2 stars at  208     3 stars at  432"), Is.True);
+            Click("Main Menu");
+            Click("Levels");
+            Assert.That(ButtonNamed("Level 2").interactable, Is.True);
+            Click("Level 1");
+            Click("Draw now");
+            foreach (int cell in level.Solution.BestRoute)
+                Drag(cell, cell);
+            Click("Confirm Route");
+            yield return WaitForResult("All three stars!");
+            RoadProgress best = JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key));
+            Assert.That(best.unlocked, Is.EqualTo(2));
+            Assert.That(best.TotalScore, Is.EqualTo(1728));
+            Assert.That(best.TotalStars, Is.EqualTo(3));
+        }
+
+        [UnityTest]
         public IEnumerator PracticeKeepsValuesVisibleAndLeavesTheCampaignAlone()
         {
             Click("Practice");

@@ -101,6 +101,38 @@ namespace RenkYolu.Tests
         }
 
         [Test]
+        public void TwoHundredCampaignWinsKeepTheTrailAndBestScoresAcrossReloads()
+        {
+            var progress = new RoadProgress(86421116);
+            long total = 0;
+            for (int number = 1; number <= 200; number++)
+            {
+                Assert.That(progress.unlocked, Is.EqualTo(number));
+                progress.OpenDay(739000 + (number - 1) / 10);
+                RoadRound round = RoadRound.Campaign(progress.seed, number);
+                Assert.That(round.BeaconCount > 0, Is.EqualTo(number % 5 == 0));
+                RoadRun run = round.Play(round.Level.Solution.BestRoute);
+                Assert.That(run.Won, Is.True);
+                progress.Complete(round, run, false);
+                total += run.Score;
+                Assert.That(progress.Find(number).beaconsCleared, Is.EqualTo(number % 5 == 0));
+
+                if (number % 12 == 0)
+                {
+                    int crystals = progress.TotalShards;
+                    progress = JsonUtility.FromJson<RoadProgress>(JsonUtility.ToJson(progress));
+                    Assert.That(progress.TotalShards, Is.EqualTo(crystals));
+                    progress.Complete(round, round.Play(round.Level.Solution.ShortRoute), true);
+                    Assert.That(progress.TotalScore, Is.EqualTo(total));
+                    Assert.That(progress.TotalStars, Is.EqualTo(number * 3));
+                }
+            }
+            Assert.That(progress.unlocked, Is.EqualTo(201));
+            Assert.That(progress.trailsCleared, Is.Zero);
+            Assert.That(progress.AvailableCubes, Is.EqualTo(RoadProgress.CubeCount));
+        }
+
+        [Test]
         public void OldSavesKeepTheirCubesAndNewMilestonesUnlockInOrder()
         {
             RoadProgress progress = JsonUtility.FromJson<RoadProgress>(
