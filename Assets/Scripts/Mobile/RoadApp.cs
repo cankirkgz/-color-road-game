@@ -97,6 +97,7 @@ namespace RenkYolu.Mobile
 
         private void Update()
         {
+            if (UpdateAds()) return;
             FitCanvas();
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
@@ -153,6 +154,7 @@ namespace RenkYolu.Mobile
         {
             suspended = isPaused;
             pointer = NoPointer;
+            SendAdCommand("pause", isPaused ? 1 : 0);
         }
 
         private void BuildCanvas()
@@ -171,17 +173,18 @@ namespace RenkYolu.Mobile
             FitCanvas();
         }
 
-        private void FitCanvas()
+        private void FitCanvas(bool redraw = true)
         {
             var resolution = new Vector2Int(Screen.width, Screen.height);
             Rect area = Screen.safeArea;
             if (area.width <= 1 || area.height <= 1)
                 area = new Rect(0, 0, resolution.x, resolution.y);
-            if ((area == lastSafeArea && resolution == lastResolution) || resolution.x < 2 || resolution.y < 2)
+            if ((redraw && area == lastSafeArea && resolution == lastResolution) || resolution.x < 2 || resolution.y < 2)
                 return;
 
             lastSafeArea = area;
             lastResolution = resolution;
+            UpdateBanner(ref area);
             safeRoot.anchorMin = new Vector2(area.xMin / resolution.x, area.yMin / resolution.y);
             safeRoot.anchorMax = new Vector2(area.xMax / resolution.x, area.yMax / resolution.y);
             safeRoot.offsetMin = safeRoot.offsetMax = Vector2.zero;
@@ -191,7 +194,7 @@ namespace RenkYolu.Mobile
             if (Mathf.Abs(padding - extraHeight) > .5f)
             {
                 extraHeight = padding;
-                if (phase == Phase.Home && page != null && modal == null)
+                if (redraw && phase == Phase.Home && page != null && modal == null)
                     ShowHome();
             }
         }
@@ -250,7 +253,12 @@ namespace RenkYolu.Mobile
         private void StartRound(RoadRound next)
         {
             Application.targetFrameRate = 60;
+            reserveBanner = false;
+            FitCanvas(false);
             CurrentRound = next;
+            int bonus = progress.TakeMemoryBonus(next.Mode);
+            memorySeconds = Difficulty.MemorySeconds + bonus;
+            if (bonus > 0) SaveProgress();
             NewPage(RoundTitle);
             route.Clear();
             peeked = false;
@@ -318,8 +326,9 @@ namespace RenkYolu.Mobile
             confirmButton = theme.Button(page, T("Confirm Route", "Подтвердить маршрут"), confirmX, actions, 508 - confirmX, 61,
                 RoadTheme.Mint, RoadTheme.Ink, ConfirmRoute);
             skipButton = theme.Button(page, T("Draw now", "Рисовать"), 32, actions, 476, 61, RoadTheme.Mint, RoadTheme.Ink, StartDrawing, "right");
-            SetPhase(Phase.Memorizing, Difficulty.MemorySeconds, T("Memorize the board", "Запомни поле"),
-                T("Remember the starting color and values.", "Запомни цвет старта и числа."),
+            SetPhase(Phase.Memorizing, memorySeconds, T("Memorize the board", "Запомни поле"),
+                memorySeconds > Difficulty.MemorySeconds ? T("Memory bonus   +5s", "Бонус памяти   +5 с") :
+                    T("Remember the starting color and values.", "Запомни цвет старта и числа."),
                 T("Aim for 3 stars", "Цель на 3 звезды") + "   " + Format(Level.ThreeStarScore), RoadTheme.Amber);
             UpdateGoal();
         }
@@ -414,7 +423,7 @@ namespace RenkYolu.Mobile
                     countdown.color = seconds <= 5 ? (Color)RoadTheme.Pink : RoadTheme.Mint;
             }
 
-            int duration = phase == Phase.Memorizing ? Difficulty.MemorySeconds : Difficulty.DrawingSeconds;
+            int duration = phase == Phase.Memorizing ? memorySeconds : Difficulty.DrawingSeconds;
             timerFill.fillAmount = clock / duration;
         }
 

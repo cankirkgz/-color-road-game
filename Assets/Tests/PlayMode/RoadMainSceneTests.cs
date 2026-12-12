@@ -210,6 +210,115 @@ namespace RenkYolu.Tests
             Assert.That(save.journal.wins, Is.Zero);
         }
 
+        private static IEnumerator FirstWin()
+        {
+            Click("Play");
+            Click("Ready");
+            Click("Draw now");
+            Drag(0, RoadGenerator.Generate(Seed, 1).Solution.ShortRoute[1]);
+            Click("Confirm Route");
+            yield return WaitForResult("Level complete!");
+        }
+
+        private static RoadApp AtBreak()
+        {
+            var app = Object.FindAnyObjectByType<RoadApp>();
+            app.Cadence.Play(95);
+            app.Cadence.NewCampaignWin();
+            app.Cadence.NewCampaignWin();
+            app.OnAdEvent("break:1");
+            return app;
+        }
+
+        [UnityTest]
+        public IEnumerator OnlyEarnedVideoCanCreditOnceAndItWaivesTheBreak()
+        {
+            RoadApp app = AtBreak();
+            int request = 0;
+            app.AdCommand = (action, id, _) =>
+            {
+                Assert.AreEqual("video", action);
+                request = id;
+            };
+            app.OnAdEvent("video:1");
+            yield return FirstWin();
+            Click("Watch ad   +3 crystals");
+            Assert.Greater(request, 0);
+            app.OnAdEvent("shown:" + request);
+            app.OnAdEvent("earned:" + (request + 1));
+            RoadProgress Save() => JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key));
+            Assert.IsFalse(Save().memoryBonus);
+            app.OnAdEvent("earned:" + request);
+            app.OnAdEvent("earned:" + request);
+            app.OnAdEvent("closed:" + request);
+            Assert.IsTrue(Save().memoryBonus);
+            Assert.AreEqual(4, Save().TotalShards);
+            Assert.AreEqual(1, Save().journal.videosClaimed);
+            Click("Next Level");
+            Assert.That(Exists("Level 2"), Is.True);
+            Assert.That(Exists("Memory bonus   +5s"), Is.True);
+            Assert.That(Exists((app.CurrentRound.Level.Difficulty.MemorySeconds + 5).ToString()), Is.True);
+            app.OnAdEvent("earned:" + request);
+            Assert.IsFalse(Save().memoryBonus);
+            Assert.AreEqual(4, Save().TotalShards);
+        }
+
+        [UnityTest]
+        public IEnumerator SkippedVideoGivesNothingAndNeverTriggersAnImmediateBreak()
+        {
+            RoadApp app = AtBreak();
+            app.AdCommand = (action, id, _) =>
+            {
+                Assert.AreEqual("video", action);
+                app.OnAdEvent("shown:" + id);
+                app.OnAdEvent("closed:" + id);
+            };
+            app.OnAdEvent("video:1");
+            yield return FirstWin();
+            Click("Watch ad   +3 crystals");
+            Assert.IsTrue(Exists("No reward this time"));
+            Click("Next Level");
+            Assert.IsTrue(Exists("Level 2"));
+            Assert.IsFalse(Exists("Memory bonus   +5s"));
+            Assert.AreEqual(1, JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key)).TotalShards);
+        }
+
+        [UnityTest]
+        public IEnumerator AnUnavailableBreakNeverDelaysOrInterruptsTheNextBoard()
+        {
+            RoadApp app = AtBreak();
+            app.OnAdEvent("break:0");
+            app.AdCommand = (action, _, _) => Assert.Fail("Unexpected request " + action);
+            yield return FirstWin();
+            Click("Next Level");
+            app.OnAdEvent("break:1");
+            yield return null;
+            Assert.IsTrue(Exists("Level 2"));
+        }
+
+        [UnityTest]
+        public IEnumerator AFailedBreakContinuesExactlyOnceAndCannotGrantVideoRewards()
+        {
+            RoadApp app = AtBreak();
+            int token = 0;
+            app.AdCommand = (action, id, _) =>
+            {
+                Assert.AreEqual("break", action);
+                token = id;
+            };
+            yield return FirstWin();
+            Assert.AreEqual(0, token);
+            Click("Next Level");
+            Assert.Greater(token, 0);
+            Assert.IsTrue(Exists("Level complete!"));
+            app.OnAdEvent("earned:" + token);
+            app.OnAdEvent("closed:" + token);
+            Click("Draw now");
+            app.OnAdEvent("closed:" + token);
+            Assert.IsTrue(Exists("Draw your route"));
+            Assert.AreEqual(1, JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key)).TotalShards);
+        }
+
         private static IEnumerator WaitForResult(string title)
         {
             float timeout = Time.realtimeSinceStartup + 14;
@@ -230,7 +339,7 @@ namespace RenkYolu.Tests
         }
 
         [Test]
-        public void HomeUsesOneTextureAndDefersSoundsAndOldSaveMigration()
+        public void HomeSharesOneTextureAndMarksTheStarMigrationComplete()
         {
             var theme = new RoadTheme();
             Assert.That(theme.Symbol("star").texture, Is.SameAs(theme.Rounded(23).texture));

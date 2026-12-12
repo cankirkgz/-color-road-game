@@ -17,6 +17,9 @@ namespace RenkYolu.Mobile
             NewPage("Home");
             Application.targetFrameRate = 30;
             phase = Phase.Home;
+            reserveBanner = Application.platform == RuntimePlatform.Android &&
+                Application.internetReachability != NetworkReachability.NotReachable;
+            FitCanvas(false);
             RefreshDay();
             float top = -extraHeight;
             float art = 548 + extraHeight * 1.67f;
@@ -25,6 +28,11 @@ namespace RenkYolu.Mobile
             Color glass = new Color(.04f, .07f, .22f, .73f);
             Counter(24, 125, "star", RoadTheme.Amber, progress.TotalStars);
             Counter(158, 125, "gem", RoadTheme.Mint, progress.TotalShards);
+            if (progress.memoryBonus)
+            {
+                theme.Box(page, "Memory bonus", 292, top + 18, 85, 46, glass, 23);
+                Label(page, T("+5s", "+5 с"), 292, top + 18, 85, 46, 20, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
+            }
             Button help = theme.Button(page, "?", 395, top + 15, 54, 52, glass, RoadTheme.Cream, ShowTutorial);
             help.name = T("How to Play", "Как играть");
             Button settings = theme.Button(page, "", 460, top + 15, 54, 52, glass, RoadTheme.Cream, ShowSettings, "gear");

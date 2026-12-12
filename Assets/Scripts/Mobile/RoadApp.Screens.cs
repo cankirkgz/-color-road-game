@@ -33,12 +33,15 @@ namespace RenkYolu.Mobile
         private void ShowSettings()
         {
             string title = T("Settings", "Настройки");
-            RectTransform card = OpenModal(title, 418);
+            RectTransform card = OpenModal(title, privacyRequired ? 488 : 418);
             Label(card, title, 27, 24, 350, 53, 42, RoadTheme.Cream, theme.Display);
             Label(card, T("Interface language", "Язык интерфейса"), 28, 99, 411, 35, 22, RoadTheme.Muted, theme.Bold);
             LanguageOption(RoadLanguage.English, "English", 147);
             LanguageOption(RoadLanguage.Russian, "Русский", 214);
             UpdateSoundButton(card, 28, 330, 412);
+            if (privacyRequired)
+                theme.Button(card, T("Privacy choices", "Конфиденциальность"), 28, 401, 412, 56,
+                    RoadTheme.Raised, RoadTheme.Cream, () => OpenAd("privacy", _ => ShowSettings()));
 
             void LanguageOption(RoadLanguage option, string name, float y)
             {
@@ -272,6 +275,11 @@ namespace RenkYolu.Mobile
             int quests = progress.journal.Completed;
             bool daily = CurrentRound.Mode == RoadMode.Daily;
             RoadLevelRecord prior = !daily && !IsPractice ? progress.Find(number) : null;
+            bool firstClear = run.Won && !IsPractice && (daily
+                ? progress.journal.stars == 0 && CurrentRound.Day == progress.journal.day
+                : prior == null && number == progress.unlocked);
+            bool due = firstClear && !daily && Cadence.NewCampaignWin();
+            bool offer = firstClear && videoReady && progress.CanClaimVideo;
             bool best = run.Won && !IsPractice && (daily ? run.Score > progress.journal.best :
                 prior == null || run.Score > prior.best);
             if (run.Won && !IsPractice)
@@ -282,7 +290,7 @@ namespace RenkYolu.Mobile
 
             int earned = progress.TotalShards - before;
             sounds.Result(run.Won);
-            RectTransform card = OpenModal("Result", 690, false);
+            RectTransform card = OpenModal("Result", offer ? 810 : 690, false);
             string heading = !run.Won ? T("Try again", "Попробуй снова") :
                 daily ? T("Trail complete!", "Тропа пройдена!") : IsPractice ? T("Nice route!", "Отличный путь!") :
                 T("Level complete!", "Уровень пройден!");
@@ -328,13 +336,14 @@ namespace RenkYolu.Mobile
                 else if (IsPractice)
                     StartPractice(Board.Size);
                 else
-                    StartLevel(number + 1);
+                    NextLevel(number + 1, due);
             }, next ? "right" : "undo");
             if (next)
                 theme.Button(card, T("Replay", "Переиграть"), 27, 526, 201, 55, RoadTheme.Raised, RoadTheme.Cream, Restart);
             theme.Button(card, T("Main Menu", "Главное меню"), next ? 240 : 27, 526, next ? 201 : 414, 55,
                 RoadTheme.Raised, RoadTheme.Cream, ShowHome);
             theme.Button(card, T("Review route", "Разбор пути"), 27, 601, 414, 57, RoadTheme.Panel, RoadTheme.Sky, () => Review(run));
+            if (offer) VideoOffer(card, () => due = false);
         }
 
         private Button returnToResult;

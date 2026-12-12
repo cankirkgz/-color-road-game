@@ -33,10 +33,48 @@ Bölüm numarası ve kayıt tohumu tahtayı belirler. Tekrar denemelerde aynı t
 
 Çözücü, çizilebilir rotaları ve fırlatıcı inişlerini tarayarak her tahta için gerçek maksimum puanı hesaplar. Günlük parkurun güneşleri ve kristalleri tam puanlı bir rotaya yerleştirilir. İlk bölümde iki yıldız için maksimum puanın en az %12'si, üç yıldız için en az %25'i gerekir. Eşikler yukarı yuvarlanır. Örneğin maksimum puan 1.728 ise 20 puanla kazanan oyuncu bir yıldız alır. İki yıldız 208, üç yıldız 432 puandan başlar. Üç yıldız eşiği ilerleyen bölümlerde %64'e kadar yükselir. İlk sekiz bölümdeki kayıtlı yıldızlar bölüm rekoru üzerinden güncellenir.
 
+## Android reklamları
+
+Android derlemesi Google Mobile Ads 25.5.0 ve User Messaging Platform 4.0.0 kullanır. `Assets/Editor/RoadAdsBuild.cs` Unity'nin ürettiği Gradle projesine bağımlılıkları, manifest ayarlarını ve `Native/Android/HuehopAds.java` dosyasını ekler. Unity Editor ve Windows sürümleri reklam istemez.
+
+İlk menü karesi çizildikten sonra her açılışta UMP izin durumu güncellenir. İzin formu gerekiyorsa ana menüde gösterilir. Ayarlarda **Privacy choices / Конфиденциальность** seçeneği UMP gerekli gördüğünde görünür. SDK yalnızca UMP reklam isteğine izin verdiğinde yükleme yapar. [Google'ın UMP kılavuzu](https://developers.google.com/admob/android/privacy) izin mesajı kurulumu ve testini açıklar.
+
+- **Banner** ana menünün altındadır. Sabit alan ve dokunulmayan bir boşluk ayrılır. Tur sırasında gizlenir.
+- **Tam ekran** yalnızca yeni bir ana bölüm kazanıldığında **Next Level** ile geçişte gösterilebilir. Oturumun ilk gösterimi en az 3 yeni bölüm ve 90 saniye aktif oyun ister. Sonrakiler en az 3 bölüm ve 90 saniye ya da 2 bölüm ve 150 saniye ister. Son 10 aktif dakikada en çok 3 gösterim olur. Hazır reklam yoksa oyun beklemez ve sonradan bölümü kesmez. Menü, duraklatma, arka plan, eski bölümler, antrenman ve günlük parkur süreye dahil edilmez.
+- **Ödüllü video** her ana bölümün veya o günün parkurunun ilk kazanımında hazırsa isteğe bağlı sunulur. İzlemeyi seçmek o geçişteki tam ekran reklamı iptal eder. Yalnızca SDK'nın ödül onayıyla 3 kristal ve bir sonraki süreli tahtaya 5 saniye eklenir. Günlük sınır UTC gününe göre 3 ödüldür. Kullanılmayan bonus kayıtta saklanır. Antrenman hakkı tüketmez. Yıldızlar ve rekorlar değişmez.
+
+### Reklam sıklığının kontrolü
+
+Aşağıdaki hesap 600 saniye aktif oyun, sürekli yeni bölüm kazanımı, hazır reklamlar ve video seçilmemesi varsayımıyla `RoadAdTests` sonuçlarını gösterir. Sabit sıra önce 3, sonra 2 bölüm aralıklarını tekrarlar.
+
+| Bir bölüm | Sabit sırada fırsat | Yeni kuralla gösterim yapılan bölümler |
+| --- | ---: | --- |
+| 20 sn | 12 | 5, 10, 15 |
+| 35 sn | 6 | 3, 6, 9 |
+| 80 sn | 2 | 3, 5, 7 |
+
+Gerçek gelir reklam talebine, oyuncu davranışına ve ülkeye bağlıdır. [Google'ın bölgesel politikası](https://support.google.com/publisherpolicies/answer/15766875) Rusya'da AdMob ağı üzerinden gösterimlerin durdurulduğunu belirtir. İlk yayında oturum başına gösterimi, ertesi gün geri dönüşü, video tamamlama oranını ve günlük aktif oyuncu başına geliri birlikte izle.
+
+### Test ve canlı derleme
+
+Varsayılan yapılandırma [Google'ın örnek reklam kimliklerini](https://developers.google.com/admob/android/test-ads) kullanır ve gelir üretmez. Testte gerçek reklamlara tıklama. Canlı sürüm için AdMob'da aynı Android uygulamasına ait üç reklam birimini oluştur. Gizlilik ve mesajlaşma ayarlarını, hedef kitle beyanını ve mağazadaki veri güvenliği bilgilerini uygulamanın gerçek kullanımına göre kontrol et.
+
+Unity'yi başlatan işlemin ortamında şu değişkenleri tanımla. Teste dönmek için `HUEHOP_ADMOB_LIVE` değerini kaldır veya `0` yap. Canlı modda eksik, yinelenen, başka yayıncıya ait ya da Google test kimliği olan birimler derlemeyi durdurur.
+
+| Değişken | Değer |
+| --- | --- |
+| `HUEHOP_ADMOB_LIVE` | `1` |
+| `HUEHOP_ADMOB_APP` | `ca-app-pub-…~…` biçiminde uygulama kimliği |
+| `HUEHOP_ADMOB_BANNER` | `ca-app-pub-…/…` biçiminde banner birimi |
+| `HUEHOP_ADMOB_INTERSTITIAL` | Tam ekran geçiş birimi |
+| `HUEHOP_ADMOB_REWARDED` | Ödüllü video birimi |
+
+Derleme günlüğünde `Huehop AdMob build TEST` veya `Huehop AdMob build LIVE` görünür. Kimlikler üretilen Android projesine yazılır. Reklamları denemek için Google Play hizmetleri ve internet bağlantısı olan bir Android cihaz kullan. İzin verilmemesi, bağlantı kaybı veya reklam bulunamaması durumunda bölüm geçişini de sına.
+
 ## Derleme ve test
 
-Unity Hub'da `6000.4.3f1` kullan. Android için Android Build Support ve beraberindeki SDK, NDK ve OpenJDK modüllerini kur. Unity menüsündeki **Huehop Atlas → Build Android APK** seçeneği `Builds/HuehopAtlas.apk`, **Huehop Atlas → Build Windows** ise `Builds/Windows/HuehopAtlas.exe` üretir. Android paketi ARM64 ve Android 7.1 veya üzerini hedefler.
+Unity Hub'da `6000.4.3f1` kullan. Android için Android Build Support ve beraberindeki SDK, NDK ve OpenJDK modüllerini kur. Unity menüsündeki **Huehop Atlas → Build Android APK** seçeneği `Builds/HuehopAtlas.apk`, **Huehop Atlas → Build Windows** ise `Builds/Windows/HuehopAtlas.exe` üretir. Android paketi ARM64 ve x86-64 işlemcilerde Android 7.1 veya üzerini hedefler.
 
-Unity Test Runner'da **EditMode** ve **PlayMode** testleri vardır. EditMode testleri puanlamayı, özel kareleri, 365 günlük parkuru, kayıt geçişini ve 200 bölümlük bir oyun akışını kontrol eder. PlayMode testleri ana sahnede dil seçimini, bölüm haritasını, düşük ve yüksek puanlı tekrarları, duraklatmayı, süre aşımını, günlük parkuru, hamle incelemeyi ve antrenmanı sınar.
+Unity Test Runner'da **EditMode** ve **PlayMode** testleri vardır. EditMode testleri puanlamayı, özel kareleri, 365 günlük parkuru, kayıt geçişini ve 200 bölümlük bir oyun akışını kontrol eder. PlayMode testleri ana sahnede dil seçimini, bölüm haritasını, düşük ve yüksek puanlı tekrarları, duraklatmayı, süre aşımını, günlük parkuru, hamle incelemeyi antrenmanı ve reklam geri çağrılarını sınar.
 
 Yazı tipi Inter. SIL Open Font License metni `Assets/Resources/RenkYolu/Fonts` klasöründedir.
