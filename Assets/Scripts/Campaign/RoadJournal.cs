@@ -18,6 +18,7 @@ namespace RenkYolu.Campaign
         public int topCombo;
         public int bestStars;
         public int crystals;
+        public int videosClaimed;
 
         public static int Today => (int)(DateTime.UtcNow.Ticks / TimeSpan.TicksPerDay);
 

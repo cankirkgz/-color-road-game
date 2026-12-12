@@ -27,6 +27,11 @@ namespace RenkYolu.Campaign
         public bool muted;
         public long legacyScore;
         public int rewardShards;
+        public const int VideoCrystals = 3;
+        public const int MemoryBonusSeconds = 5;
+        public const int VideosPerDay = 3;
+        public bool memoryBonus;
+        public bool CanClaimVideo => journal != null && journal.videosClaimed < VideosPerDay && !memoryBonus;
         public int trailStreak;
         public int longestStreak;
         public int trailsCleared;
@@ -84,6 +89,24 @@ namespace RenkYolu.Campaign
         }
 
         public RoadLevelRecord Find(int level) => levels.Find(record => record.level == level);
+
+        public bool ClaimVideo()
+        {
+            if (!CanClaimVideo)
+                return false;
+            journal.videosClaimed++;
+            rewardShards += VideoCrystals;
+            memoryBonus = true;
+            return true;
+        }
+
+        public int TakeMemoryBonus(RoadMode mode)
+        {
+            if (!memoryBonus || mode == RoadMode.Practice)
+                return 0;
+            memoryBonus = false;
+            return MemoryBonusSeconds;
+        }
 
         public bool OpenDay(int day)
         {
