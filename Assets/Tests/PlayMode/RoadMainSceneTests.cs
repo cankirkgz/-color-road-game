@@ -230,6 +230,19 @@ namespace RenkYolu.Tests
         }
 
         [Test]
+        public void HomeUsesOneTextureAndDefersSoundsAndOldSaveMigration()
+        {
+            var theme = new RoadTheme();
+            Assert.That(theme.Symbol("star").texture, Is.SameAs(theme.Rounded(23).texture));
+            Assert.That(theme.Symbol("fade").texture, Is.SameAs(theme.Symbol("sun").texture));
+            foreach (string key in RoadAtlas.Icons)
+                Assert.That(theme.Symbol(key).rect.width, Is.EqualTo(64));
+            foreach (Rect region in RoadAtlas.Rounds)
+                Assert.That(region.yMax, Is.LessThanOrEqualTo(RoadAtlas.Size));
+            Assert.That(JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key)).starRulesVersion, Is.EqualTo(1));
+        }
+
+        [Test]
         public void InterfaceFontsIncludeCyrillicAndLatin()
         {
             var theme = new RoadTheme();

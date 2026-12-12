@@ -5,32 +5,47 @@ namespace RenkYolu.Mobile
     internal sealed class RoadAudio
     {
         private readonly AudioSource source;
-        private readonly AudioClip tick;
-        private readonly AudioClip[] hops;
-        private readonly AudioClip shard;
-        private readonly AudioClip clear;
-        private readonly AudioClip fail;
+        private static readonly float[] Notes = { 392, 440, 523.25f, 587.33f, 659.25f, 784, 659.25f, 523.25f };
+        private readonly AudioClip[] hops = new AudioClip[Notes.Length];
+        private AudioClip tick, shard, clear, fail;
 
         internal RoadAudio(GameObject target)
         {
             source = target.AddComponent<AudioSource>();
             source.playOnAwake = false;
             source.volume = .36f;
-            tick = Tone("Seçim", .065f, 420);
-            float[] notes = { 392, 440, 523.25f, 587.33f, 659.25f, 784, 659.25f, 523.25f };
-            hops = new AudioClip[notes.Length];
-            for (int i = 0; i < notes.Length; i++)
-                hops[i] = Tone("Zıplama " + i, .145f, notes[i]);
-            shard = Tone("Kristal", .20f, 630, 880);
-            clear = Tone("Başarı", .40f, 440, 550, 660, 880);
-            fail = Tone("Tekrar", .26f, 310, 210);
         }
 
         internal bool Muted { set => source.mute = value; }
-        internal void Select() => source.PlayOneShot(tick, .65f);
-        internal void Hop(int step = 0) => source.PlayOneShot(hops[step % hops.Length], .67f);
-        internal void Shard() => source.PlayOneShot(shard);
-        internal void Result(bool won) => source.PlayOneShot(won ? clear : fail);
+
+        internal void Select()
+        {
+            if (!source.mute)
+                source.PlayOneShot(tick ??= Tone("Seçim", .065f, 420), .65f);
+        }
+
+        internal void Hop(int step = 0)
+        {
+            int i = step % hops.Length;
+            if (!source.mute)
+                source.PlayOneShot(hops[i] ??= Tone("Zıplama " + i, .145f, Notes[i]), .67f);
+        }
+
+        internal void Shard()
+        {
+            if (!source.mute)
+                source.PlayOneShot(shard ??= Tone("Kristal", .20f, 630, 880));
+        }
+
+        internal void Result(bool won)
+        {
+            if (source.mute)
+                return;
+            if (won)
+                source.PlayOneShot(clear ??= Tone("Başarı", .40f, 440, 550, 660, 880));
+            else
+                source.PlayOneShot(fail ??= Tone("Tekrar", .26f, 310, 210));
+        }
 
         private static AudioClip Tone(string title, float duration, params float[] notes)
         {

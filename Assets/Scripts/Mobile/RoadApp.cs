@@ -18,6 +18,7 @@ namespace RenkYolu.Mobile
         private enum Phase { Home, Memorizing, Drawing, Walking, Result }
 
         private const string SaveKey = "RenkYolu.Campaign.1";
+        private const int StarRulesVersion = 1;
         private const float Width = 540;
         private const float Height = 900;
         private const float BoardExtent = 476;
@@ -76,7 +77,9 @@ namespace RenkYolu.Mobile
 
         private void Awake()
         {
-            Application.targetFrameRate = 60;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            double start = Time.realtimeSinceStartupAsDouble;
+#endif
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
             Application.runInBackground = false;
             UseLanguage(RoadLocale.Load());
@@ -87,6 +90,9 @@ namespace RenkYolu.Mobile
             input.transform.SetParent(transform, false);
             BuildCanvas();
             ShowHome();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            Debug.Log($"Huehop home built in {(Time.realtimeSinceStartupAsDouble - start) * 1000:F0} ms from Awake");
+#endif
         }
 
         private void Update()
@@ -243,6 +249,7 @@ namespace RenkYolu.Mobile
 
         private void StartRound(RoadRound next)
         {
+            Application.targetFrameRate = 60;
             CurrentRound = next;
             NewPage(RoundTitle);
             route.Clear();
@@ -704,7 +711,6 @@ namespace RenkYolu.Mobile
 
         private static RoadProgress LoadProgress()
         {
-            var fresh = new RoadProgress(Guid.NewGuid().GetHashCode());
             if (PlayerPrefs.HasKey(SaveKey))
             {
                 try
@@ -713,8 +719,13 @@ namespace RenkYolu.Mobile
                     if (save != null && save.levels != null && save.unlocked > 0 &&
                         save.cube >= 0 && save.cube < save.AvailableCubes)
                     {
-                        if (save.RefreshEarlyStars())
+                        if (save.starRulesVersion < StarRulesVersion)
+                        {
+                            save.RefreshEarlyStars();
+                            save.starRulesVersion = StarRulesVersion;
+                            save.OpenDay(RoadJournal.Today);
                             WriteProgress(save);
+                        }
                         return save;
                     }
                 }
@@ -724,9 +735,10 @@ namespace RenkYolu.Mobile
                 }
             }
 
+            var fresh = new RoadProgress(Guid.NewGuid().GetHashCode()) { starRulesVersion = StarRulesVersion };
             fresh.unlocked = Mathf.Clamp(PlayerPrefs.GetInt("UnlockedLevel", 1), 1, 20);
             fresh.legacyScore = Math.Max(0, PlayerPrefs.GetInt("TotalScore", 0));
-            WriteProgress(fresh);
+            // ShowHome opens today's journal and persists the new save in one write.
             return fresh;
         }
 

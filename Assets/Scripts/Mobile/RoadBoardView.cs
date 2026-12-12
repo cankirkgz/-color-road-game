@@ -22,6 +22,7 @@ namespace RenkYolu.Mobile
             public Text Label;
             public bool Revealed;
             public bool Collected;
+            public bool Selected;
         }
 
         private readonly RoadTheme theme;
@@ -100,7 +101,7 @@ namespace RenkYolu.Mobile
             for (int cell = 1; cell < cells.Length; cell++)
             {
                 cells[cell].Revealed = false;
-                Paint(cell, false);
+                Paint(cell, cells[cell].Selected);
             }
         }
 
@@ -109,9 +110,11 @@ namespace RenkYolu.Mobile
             if (!board.Contains(cell))
                 return;
 
+            if (cells[cell].Revealed && (!collected || cells[cell].Collected))
+                return;
             cells[cell].Revealed = true;
             cells[cell].Collected |= collected;
-            Paint(cell, false);
+            Paint(cell, cells[cell].Selected);
         }
 
         internal void RevealAll()
@@ -123,10 +126,15 @@ namespace RenkYolu.Mobile
         internal void DrawPath(IReadOnlyList<int> path, int offset = 0)
         {
             int lineCount = Mathf.Max(0, path.Count - offset - 1);
-            for (int i = 0; i < cells.Length; i++)
-                Paint(i, false);
+            ulong selected = 0;
             for (int i = offset; i < path.Count; i++)
-                Paint(path[i], true);
+                selected |= 1UL << path[i];
+            for (int cell = 0; cell < cells.Length; cell++)
+            {
+                bool active = (selected & (1UL << cell)) != 0;
+                if (cells[cell].Selected != active)
+                    Paint(cell, active);
+            }
 
             end.gameObject.SetActive(lineCount > 0 && !cells[path[path.Count - 1]].Revealed);
             if (lineCount > 0)
@@ -215,7 +223,10 @@ namespace RenkYolu.Mobile
             view.Marker = theme.Icon(face, icon, (tileSize - mark) * .5f - 1, (tileSize - mark) * .5f - 1,
                 mark, RoadTheme.Cream);
             float shard = tileSize * .25f;
-            view.Shard = theme.Icon(face, "gem", tileSize - shard - 6, 5, shard, RoadTheme.Cream);
+            if (!practice && view.Tile.HasShard)
+                view.Shard = theme.Icon(face, "gem", tileSize - shard - 6, 5, shard, new Color(.15f, .08f, .26f, .70f));
+            if (!view.Tile.IsRegular)
+                return view;
             string glyph = view.Tile.Color switch
             {
                 TileColorType.Red => "triangle",
@@ -245,15 +256,19 @@ namespace RenkYolu.Mobile
         private void Paint(int cell, bool selected)
         {
             CellView view = cells[cell];
+            view.Selected = selected;
             bool regular = view.Tile.IsRegular;
             bool hidden = regular && !view.Revealed;
-            view.Label.gameObject.SetActive(regular && !hidden);
+            if (regular)
+            {
+                view.Label.gameObject.SetActive(!hidden);
+                view.Glyph.gameObject.SetActive(!hidden);
+            }
             view.Marker.gameObject.SetActive(!regular || (hidden && !selected));
-            view.Glyph.gameObject.SetActive(regular && !hidden);
             if (view.Beacon != null)
                 view.Beacon.color = selected ? RoadTheme.Mint : RoadTheme.Amber;
-            view.Shard.gameObject.SetActive(!practice && view.Tile.HasShard && !hidden && !view.Collected);
-            view.Shard.color = new Color(.15f, .08f, .26f, .70f);
+            if (view.Shard != null)
+                view.Shard.gameObject.SetActive(!hidden && !view.Collected);
 
             if (regular && !hidden)
                 view.Surface.color = RoadTheme.ColorOf(view.Tile.Color);

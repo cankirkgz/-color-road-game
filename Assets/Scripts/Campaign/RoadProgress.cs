@@ -21,6 +21,7 @@ namespace RenkYolu.Campaign
         public static int CubeCost(int style) => UnlockPrices[style];
 
         public int seed;
+        public int starRulesVersion;
         public int unlocked = 1;
         public int cube;
         public bool muted;
