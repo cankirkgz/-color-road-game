@@ -33,14 +33,18 @@ namespace RenkYolu.Mobile
         private void ShowSettings()
         {
             string title = T("Settings", "Настройки");
-            RectTransform card = OpenModal(title, privacyRequired ? 488 : 418);
+            RectTransform card = OpenModal(title, privacyRequired ? 631 : 560);
             Label(card, title, 27, 24, 350, 53, 42, RoadTheme.Cream, theme.Display);
             Label(card, T("Interface language", "Язык интерфейса"), 28, 99, 411, 35, 22, RoadTheme.Muted, theme.Bold);
             LanguageOption(RoadLanguage.English, "English", 147);
             LanguageOption(RoadLanguage.Russian, "Русский", 214);
             UpdateSoundButton(card, 28, 330, 412);
+            theme.Button(card, T("Ad-free pass", "Без рекламы"), 28, 401, 412, 56,
+                RoadTheme.Lilac, RoadTheme.Ink, ShowMembership, "crown");
+            theme.Button(card, T("Privacy policy", "Политика конфиденциальности"), 28, 472, 412, 56,
+                RoadTheme.Raised, RoadTheme.Cream, ShowPrivacy);
             if (privacyRequired)
-                theme.Button(card, T("Privacy choices", "Конфиденциальность"), 28, 401, 412, 56,
+                theme.Button(card, T("Privacy choices", "Конфиденциальность"), 28, 543, 412, 56,
                     RoadTheme.Raised, RoadTheme.Cream, () => OpenAd("privacy", _ => ShowSettings()));
 
             void LanguageOption(RoadLanguage option, string name, float y)
@@ -271,6 +275,7 @@ namespace RenkYolu.Mobile
                     scoreStars[i].color = stars > i ? RoadTheme.Amber : RoadTheme.Rim;
             int number = Difficulty.Level;
             int before = progress.TotalShards;
+            long coinsBefore = progress.Coins;
             int owned = progress.AvailableCubes;
             int quests = progress.journal.Completed;
             bool daily = CurrentRound.Mode == RoadMode.Daily;
@@ -278,8 +283,8 @@ namespace RenkYolu.Mobile
             bool firstClear = run.Won && !IsPractice && (daily
                 ? progress.journal.stars == 0 && CurrentRound.Day == progress.journal.day
                 : prior == null && number == progress.unlocked);
-            bool due = firstClear && !daily && Cadence.NewCampaignWin();
-            bool offer = firstClear && videoReady && progress.CanClaimVideo;
+            bool due = firstClear && !daily && !AdFree && Cadence.NewCampaignWin();
+            bool offer = firstClear && (videoReady || AdFree) && progress.CanClaimVideo;
             bool best = run.Won && !IsPractice && (daily ? run.Score > progress.journal.best :
                 prior == null || run.Score > prior.best);
             if (run.Won && !IsPractice)
@@ -323,6 +328,8 @@ namespace RenkYolu.Mobile
                     earned > 0 ? T("Collected", "Собрано") : best ? T("Best score saved", "Рекорд сохранён") : T("Route complete", "Маршрут пройден");
                 if (earned > 0)
                     info += "   +" + CrystalCount(earned);
+                if (progress.Coins > coinsBefore)
+                    info += "   +" + Format(progress.Coins - coinsBefore) + T(" coins", " мон.");
                 FitNumber(Label(card, info, 18, 374, 432, 34, 19, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter), 13);
             }
 
@@ -504,6 +511,9 @@ namespace RenkYolu.Mobile
 
         private void CloseModal()
         {
+            refreshShop = null;
+            shopDirty = false;
+            previewPet = null;
             if (modal == null)
                 return;
 

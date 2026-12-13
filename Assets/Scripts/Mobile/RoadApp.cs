@@ -107,6 +107,7 @@ namespace RenkYolu.Mobile
         {
             if (UpdateAds()) return;
             FitCanvas();
+            UpdateShop();
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 if (returnToResult != null)
@@ -121,6 +122,7 @@ namespace RenkYolu.Mobile
 
             if (suspended || modal != null)
                 return;
+            if (phase != Phase.Home) companion?.Show(petSeat, Time.unscaledTime);
 
             if (phase == Phase.Home && menuCube != null)
             {
@@ -164,6 +166,7 @@ namespace RenkYolu.Mobile
             if (!isPaused) holdThroughFrame = Time.frameCount + 1;
             pointer = NoPointer;
             SendAdCommand("pause", isPaused ? 1 : 0);
+            if (!isPaused) SendBilling("resume");
         }
 
         private void BuildCanvas()
@@ -294,7 +297,10 @@ namespace RenkYolu.Mobile
             string header = CurrentRound.Mode == RoadMode.Campaign ? ChapterTitle((Difficulty.Level - 1) / 12) : Application.productName;
             Label(page, header.ToUpper(numberCulture), 30, top, 354, 23, 16, RoadTheme.Sky, theme.Bold);
             FitNumber(Label(page, RoundTitle, 29, top + 22, 304, 52, 37, RoadTheme.Cream, theme.Display), 20);
-            Label(page, Board.Size + " × " + Board.Size, 335, top + 23, 100, 48, 22, RoadTheme.Muted,
+            companion = Companion(page, 44);
+            petSeat = new Vector2(405, top + 46);
+            companion?.Show(petSeat, 0);
+            Label(page, Board.Size + " × " + Board.Size, companion == null ? 335 : 281, top + 23, 100, 48, 22, RoadTheme.Muted,
                 theme.Bold, TextAnchor.MiddleCenter);
             pauseButton = theme.Button(page, "", 449, top + 18, 60, 54, RoadTheme.Raised, RoadTheme.Cream, ShowPause, "pause");
 
@@ -325,7 +331,8 @@ namespace RenkYolu.Mobile
             timerFill = theme.Box(page, "Time remaining", 32, statusY + 76, 476, 6, RoadTheme.Amber, 3);
             timerFill.type = Image.Type.Filled;
             timerFill.fillMethod = Image.FillMethod.Horizontal;
-            boardView = new RoadBoardView(theme, Board, page, 32, 294, BoardExtent, progress.cube, T("START", "СТАРТ"), HandleGesture, CurrentRound.Beacons, IsPractice);
+            boardView = new RoadBoardView(theme, Board, page, 32, 294, BoardExtent, progress.cube, T("START", "СТАРТ"), HandleGesture, CurrentRound.Beacons, IsPractice,
+                Wearing(WearSlot.Outfit), Wearing(WearSlot.Accessory));
             float actions = 819 + shift;
             drawNote = Label(page, "", 24, 772 + shift * .26f, 492, 40, 17, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
             FitNumber(drawNote, 13);

@@ -210,6 +210,143 @@ namespace RenkYolu.Tests
             Assert.That(save.journal.wins, Is.Zero);
         }
 
+        private static RoadProgress SavedGame() => JsonUtility.FromJson<RoadProgress>(PlayerPrefs.GetString(Key));
+
+        [UnityTest]
+        public IEnumerator ShopPurchaseSpendsOnceAndTheCompanionSurvivesReload()
+        {
+            Click("Shop");
+            Click("Buy  ·  50");
+            Assert.AreEqual(0, SavedGame().Coins);
+            Assert.AreEqual("pet_1", SavedGame().Equipped(WearSlot.Pet, null));
+            Click("Take off");
+            Assert.IsNull(SavedGame().Equipped(WearSlot.Pet, null));
+            Click("Equip");
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Click("Coins");
+            Assert.That(Exists("Equipped"));
+            Click("pet_2");
+            Assert.IsFalse(ButtonNamed("Buy  ·  225").interactable);
+            Assert.IsFalse(ButtonNamed("Watch ad  0/3").interactable);
+            Assert.AreEqual(50, SavedGame().spentCoins);
+        }
+
+        [UnityTest]
+        public IEnumerator WardrobeVideosRequireTheRightCompletionAndNeverGrantLevelRewards()
+        {
+            var app = Object.FindAnyObjectByType<RoadApp>();
+            int token = 0;
+            app.AdCommand = (action, id, _) => { Assert.AreEqual("video", action); token = id; };
+            app.OnAdEvent("video:1");
+            Click("Shop");
+            Click("Outfits");
+            Click("outfit_2");
+            Click("Watch ad  0/2");
+            app.OnAdEvent("earned:" + (token + 1));
+            app.OnAdEvent("closed:" + token);
+            Assert.AreEqual(0, SavedGame().journal.shopVideos);
+            for (int i = 0; i < 2; i++)
+            {
+                app.OnAdEvent("video:1");
+                yield return null;
+                Click("Watch ad  " + i + "/2");
+                app.OnAdEvent("earned:" + token);
+                app.OnAdEvent("earned:" + token);
+                app.OnAdEvent("closed:" + token);
+                app.OnAdEvent("earned:" + token);
+                Assert.AreEqual(i + 1, SavedGame().journal.shopVideos);
+            }
+            Assert.AreEqual("outfit_2", SavedGame().Equipped(WearSlot.Outfit, null));
+            Assert.AreEqual(50, SavedGame().Coins);
+            Assert.AreEqual(0, SavedGame().journal.videosClaimed);
+            Assert.IsFalse(SavedGame().memoryBonus);
+        }
+
+        [UnityTest]
+        public IEnumerator PlayPricePendingOwnershipRestorationAndRevocationStayDistinct()
+        {
+            var app = Object.FindAnyObjectByType<RoadApp>();
+            string command = null;
+            app.BillingCommand = action => command = action;
+            Click("Shop");
+            Click("pet_3");
+            Click("View set");
+            Assert.IsFalse(ButtonNamed("Price unavailable").interactable);
+            app.OnBillingEvent("price:huehop_starlight:€2.49");
+            yield return null;
+            Click("Buy set  ·  €2.49");
+            Assert.AreEqual(RoadShop.Starlight, command);
+            app.OnBillingEvent("status:pending");
+            app.OnBillingEvent("owned:unknown:1");
+            app.OnBillingEvent("owned:huehop_starlight:true");
+            yield return null;
+            Assert.IsFalse(Exists("Equip set"));
+            Assert.IsTrue(Exists("Awaiting payment confirmation"));
+            Click("Restore purchases");
+            Assert.AreEqual("restore", command);
+            app.OnBillingEvent("owned:huehop_starlight:1");
+            app.OnBillingEvent("status:restored");
+            yield return null;
+            Click("Equip set");
+            Assert.AreEqual(4, SavedGame().worn.Count);
+            Assert.IsFalse(SavedGame().Owns(RoadShop.Get("pet_3"), null));
+            Assert.IsTrue(Exists("Equipped"));
+            app.OnBillingEvent("owned:huehop_starlight:0");
+            yield return null;
+            Assert.IsTrue(Exists("View set"));
+            Assert.AreEqual(50, SavedGame().Coins);
+        }
+
+        [UnityTest]
+        public IEnumerator SubscribersKeepLimitedRewardsWithNoAdRequests()
+        {
+            var app = AtBreak();
+            string request = null;
+            app.BillingCommand = action => request = action;
+            Click("Settings");
+            Click("Ad-free pass");
+            app.OnBillingEvent("price:huehop_no_ads:₺59,00");
+            yield return null;
+            Click("Subscribe  ·  ₺59,00 / month");
+            Assert.AreEqual(RoadShop.AdFree, request);
+            app.OnBillingEvent("owned:huehop_no_ads:1");
+            app.OnBillingEvent("status:purchased");
+            yield return null;
+            Click("Manage in Google Play");
+            Assert.AreEqual("manage", request);
+            app.AdCommand = (action, _, _) => Assert.Fail("Unexpected ad " + action);
+            app.OnAdEvent("video:1");
+            app.OnAdEvent("break:1");
+            Click("Wardrobe");
+            Click("pet_2");
+            for (int i = 0; i < 3; i++) Click("Stamp  " + i + "/3");
+            Assert.AreEqual("pet_2", SavedGame().Equipped(WearSlot.Pet, null));
+            Click("Hats");
+            Click("accessory_2");
+            Assert.IsFalse(ButtonNamed("Stamp  0/1").interactable);
+            CloseModal();
+            yield return FirstWin();
+            Click("Collect   +3 crystals");
+            Assert.AreEqual(1, SavedGame().journal.videosClaimed);
+            Click("Next Level");
+            Assert.That(Exists("Memory bonus   +5s"));
+        }
+
+        [UnityTest]
+        public IEnumerator PrivacyPolicyIsScrollableAndLocalized()
+        {
+            Click("Settings");
+            Click("Privacy policy");
+            yield return null;
+            var view = Object.FindAnyObjectByType<ScrollRect>();
+            Assert.Greater(view.content.rect.height, view.viewport.rect.height);
+            Click("Back to Settings");
+            Click("Русский");
+            Click("Политика конфиденциальности");
+            Assert.IsTrue(Exists("Игра на этом устройстве"));
+        }
+
         private static IEnumerator FirstWin()
         {
             Click("Play");

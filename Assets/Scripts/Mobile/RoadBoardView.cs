@@ -42,7 +42,8 @@ namespace RenkYolu.Mobile
         private readonly float extent;
 
         internal RoadBoardView(RoadTheme theme, RoadBoard board, RectTransform parent, float x, float y,
-            float extent, int skin, string startLabel, RoadGesture.OnGesture callback, ulong beacons, bool practice)
+            float extent, int skin, string startLabel, RoadGesture.OnGesture callback, ulong beacons, bool practice,
+            string outfit = null, string accessory = null)
         {
             this.theme = theme;
             this.board = board;
@@ -66,7 +67,7 @@ namespace RenkYolu.Mobile
             pathLayer = RoadTheme.Place(root, "Çizilen rota", 0, 0, extent, extent);
             end = theme.Icon(root, "ring", 0, 0, 1, RoadTheme.Cream);
             end.gameObject.SetActive(false);
-            cube = new RoadCube(theme, root, tileSize * .70f, skin);
+            cube = new RoadCube(theme, root, tileSize * .70f, skin, outfit, accessory);
             effects = RoadTheme.Place(root, "Efektler", 0, 0, extent, extent);
             for (int cell = 0; cell < cells.Length; cell++)
                 Paint(cell, false);

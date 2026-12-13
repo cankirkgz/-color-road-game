@@ -11,13 +11,15 @@ namespace RenkYolu.Mobile
         private float bounce;
         private float extraHeight;
         private float nextDayCheck;
+        private RoadPet companion;
 
         private void ShowHome()
         {
             NewPage("Home");
+            homeDirty = false;
             Application.targetFrameRate = 30;
             phase = Phase.Home;
-            reserveBanner = Application.platform == RuntimePlatform.Android &&
+            reserveBanner = adsAllowed && !AdFree && Application.platform == RuntimePlatform.Android &&
                 Application.internetReachability != NetworkReachability.NotReachable;
             FitCanvas(false);
             RefreshDay();
@@ -26,12 +28,15 @@ namespace RenkYolu.Mobile
             float y = 460 + extraHeight * .68f;
             theme.Scenery(page, top - 8, art, false);
             Color glass = new Color(.04f, .07f, .22f, .73f);
-            Counter(24, 125, "star", RoadTheme.Amber, progress.TotalStars);
-            Counter(158, 125, "gem", RoadTheme.Mint, progress.TotalShards);
+            Counter(18, 105, "star", RoadTheme.Amber, progress.TotalStars);
+            Counter(129, 105, "gem", RoadTheme.Mint, progress.TotalShards);
+            Button purse = theme.Button(page, "", 240, top + 18, 131, 46, glass, RoadTheme.Amber, ShowShop);
+            purse.name = T("Coins", "Монеты");
+            Balance((RectTransform)purse.transform, 10, 8, 113);
             if (progress.memoryBonus)
             {
-                theme.Box(page, "Memory bonus", 292, top + 18, 85, 46, glass, 23);
-                Label(page, T("+5s", "+5 с"), 292, top + 18, 85, 46, 20, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
+                theme.Box(page, "Memory bonus", 24, top + 79, 64, 36, glass, 18);
+                Label(page, T("+5s", "+5 с"), 24, top + 79, 64, 36, 17, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
             }
             Button help = theme.Button(page, "?", 395, top + 15, 54, 52, glass, RoadTheme.Cream, ShowTutorial);
             help.name = T("How to Play", "Как играть");
@@ -47,7 +52,8 @@ namespace RenkYolu.Mobile
             perch = new Vector2(270 - art * .011f, top - 8 + art * .688f - cubeSize * .38f);
             RectTransform animated = RoadTheme.Place(page, "Animated cube", 0, 0, Width, Height);
             animated.gameObject.AddComponent<Canvas>();
-            menuCube = new RoadCube(theme, animated, cubeSize, progress.cube);
+            menuCube = new RoadCube(theme, animated, cubeSize, progress.cube, Wearing(WearSlot.Outfit), Wearing(WearSlot.Accessory));
+            companion = Companion(animated, cubeSize * .54f);
             bounce = 0;
             AnimateHome();
             Button pet = theme.Button(page, "", perch.x - 68, perch.y - 100, 136, 150,
@@ -77,11 +83,12 @@ namespace RenkYolu.Mobile
 
             float bottom = 772 + extraHeight;
             theme.Box(page, "Divider", 36, bottom - 7, 468, 1, RoadTheme.Rim, 0);
-            Navigation(19, T("Levels", "Уровни"), "flag", RoadTheme.Mint, () => ShowLevels(-1));
-            Navigation(192, T("Quests", "Задания"), "list", RoadTheme.Amber, ShowQuests);
-            Navigation(365, T("Cubes", "Кубы"), "cube", RoadTheme.Lilac, ShowCubes);
+            Navigation(10, T("Levels", "Уровни"), "flag", RoadTheme.Mint, () => ShowLevels(-1));
+            Navigation(140, T("Quests", "Задания"), "list", RoadTheme.Amber, ShowQuests);
+            Navigation(270, T("Cubes", "Кубы"), "cube", RoadTheme.Lilac, ShowCubes);
+            Navigation(400, T("Shop", "Магазин"), "crown", RoadTheme.Pink, ShowShop);
             if (progress.journal.Completed < 3)
-                theme.Box(page, "Quest status", 289, bottom + 14, 10, 10, RoadTheme.Pink, 5);
+                theme.Box(page, "Quest status", 224, bottom + 14, 10, 10, RoadTheme.Pink, 5);
 
             void Counter(int x, int w, string icon, Color accent, long value)
             {
@@ -104,14 +111,14 @@ namespace RenkYolu.Mobile
 
             void Navigation(int x, string title, string icon, Color accent, Action show)
             {
-                Button button = theme.Button(page, "", x, bottom + 3, 156, 102, Color.clear, RoadTheme.Cream, show);
+                Button button = theme.Button(page, "", x, bottom + 3, 130, 102, Color.clear, RoadTheme.Cream, show);
                 button.name = title;
                 RectTransform box = (RectTransform)button.transform;
                 if (icon == "cube")
-                    new RoadCube(theme, box, 31, progress.cube).Draw(new Vector2(78, 41), 0, 0, -5, CubeColors[progress.cube]);
+                    new RoadCube(theme, box, 31, progress.cube).Draw(new Vector2(65, 41), 0, 0, -5, CubeColors[progress.cube]);
                 else
-                    theme.Icon(box, icon, 57, 14, 42, accent);
-                Label(box, title, 0, 60, 156, 30, 20, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
+                    theme.Icon(box, icon, 44, 14, 42, accent);
+                Label(box, title, 0, 60, 130, 30, 20, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
             }
         }
 
@@ -120,6 +127,7 @@ namespace RenkYolu.Mobile
             bounce = Mathf.Max(0, bounce - Time.unscaledDeltaTime);
             float wave = Mathf.Sin(Time.unscaledTime * 2.8f);
             float hop = Mathf.Sin(bounce * Mathf.PI / .52f);
+            companion?.Show(perch + new Vector2(103, -26 - hop * 22), Time.unscaledTime);
             menuCube.Draw(perch, 7 + Mathf.Abs(wave) * 12 + hop * 47, -.028f * wave - .08f * hop,
                 wave * 5 + hop * 17, CubeColors[progress.cube], hop > .35f);
         }

@@ -27,6 +27,12 @@ namespace RenkYolu.Mobile
             // Let the first interactive frame reach the display before touching the SDK.
             yield return null;
             Debug.Log("Huehop first home frame");
+            StartBilling();
+        }
+
+        private void StartAds()
+        {
+            if (platform != null || !adsAllowed || AdFree) return;
             try
             {
                 using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
@@ -44,6 +50,8 @@ namespace RenkYolu.Mobile
 
         private void OnDestroy()
         {
+            SendBilling("dispose");
+            store?.Dispose();
             SendAdCommand("dispose");
             platform?.Dispose();
             if (activeAd != null) AudioListener.pause = previousAudioPause;
@@ -92,7 +100,7 @@ namespace RenkYolu.Mobile
                 OpenAd("consent", null);
                 return true;
             }
-            if (modal == null && phase != Phase.Home && phase != Phase.Result &&
+            if (!AdFree && modal == null && phase != Phase.Home && phase != Phase.Result &&
                 CurrentRound.Mode == RoadMode.Campaign && Difficulty.Level == progress.unlocked)
                 Cadence.Play(PlayDelta);
             return false;
@@ -127,6 +135,7 @@ namespace RenkYolu.Mobile
         [Preserve]
         public void OnAdEvent(string message)
         {
+            if (AdFree && activeAd == null) return;
             int split = message.IndexOf(':');
             if (split < 1 || !int.TryParse(message.Substring(split + 1), out int value)) return;
             string kind = message.Substring(0, split);
@@ -135,7 +144,10 @@ namespace RenkYolu.Mobile
                 case "consent": needsConsent = value == 1; return;
                 case "privacy": privacyRequired = value == 1; return;
                 case "break": breakReady = value == 1; return;
-                case "video": videoReady = value == 1; return;
+                case "video":
+                    videoReady = value == 1;
+                    if (refreshShop == ShowShop) shopDirty = true;
+                    return;
             }
 
             if (activeAd == null || value != requestId) return;
@@ -147,7 +159,7 @@ namespace RenkYolu.Mobile
             if (kind == "earned" && activeAd == "video" && !granted)
             {
                 RefreshDay();
-                granted = progress.ClaimVideo();
+                granted = stampTarget == null ? progress.ClaimVideo() : progress.Stamp(stampTarget);
                 if (granted) SaveProgress();
             }
             if (kind == "closed") FinishAd();
@@ -156,7 +168,7 @@ namespace RenkYolu.Mobile
         private void NextLevel(int number, bool due)
         {
             if (activeAd != null) return;
-            if (!due || !breakReady)
+            if (AdFree || !due || !breakReady)
             {
                 StartLevel(number);
                 return;
@@ -169,7 +181,7 @@ namespace RenkYolu.Mobile
         {
             RectTransform offer = theme.Box(card, "Video reward", 27, 673, 414, 114,
                 RoadTheme.Background, 23).rectTransform;
-            string title = T("Watch ad", "Смотреть рекламу") + "   +" + RoadProgress.VideoCrystals +
+            string title = (AdFree ? T("Collect", "Забрать") : T("Watch ad", "Смотреть рекламу")) + "   +" + RoadProgress.VideoCrystals +
                 T(" crystals", " кристалла");
             string seconds = "+" + RoadProgress.MemoryBonusSeconds + T("s to memorize your next timed board", " с на запоминание в игре на время");
             Button watch = theme.Button(offer, title, 9, 8, 396, 59, RoadTheme.Mint, RoadTheme.Ink, null, "play");
@@ -183,7 +195,13 @@ namespace RenkYolu.Mobile
                 watch.interactable = false;
                 waiveBreak();
                 Cadence.ResetBreak();
-                if (videoReady)
+                if (AdFree)
+                {
+                    bool claimed = progress.ClaimVideo();
+                    if (claimed) SaveProgress();
+                    Feedback(claimed);
+                }
+                else if (videoReady)
                 {
                     videoReady = false;
                     OpenAd("video", Feedback);
