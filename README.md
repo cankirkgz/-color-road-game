@@ -1,6 +1,6 @@
 # Huehop Atlas
 
-Huehop Atlas 1.3.0, Unity 6.4 ile geliştirilmiş iki boyutlu bir hafıza ve rota oyunu. Ana sahneyi `Assets/Scenes/MainScene.unity` yolundan açıp Play'e basarak başlayabilirsin. Oyun çevrimdışı çalışır ve ilerlemeyi cihazda saklar.
+Huehop Atlas 1.5.0, Unity 6.4 ile geliştirilmiş iki boyutlu bir hafıza ve rota oyunu. Ana sahneyi `Assets/Scenes/MainScene.unity` yolundan açıp Play'e basarak başlayabilirsin. Oyun çevrimdışı çalışır ve ilerlemeyi cihazda saklar.
 
 İlk açılışta Android, bağlı mobil şebekenin ülkesini kullanır. Şebeke ülkesi yoksa cihazın bölge ayarına bakar. Rusya için Rusça, diğer bölgeler için İngilizce açılır. **Settings / Настройки** ekranında dili istediğin zaman değiştirebilirsin. Seçim cihazda saklanır.
 
@@ -33,11 +33,30 @@ Bölüm numarası ve kayıt tohumu tahtayı belirler. Tekrar denemelerde aynı t
 
 Çözücü, çizilebilir rotaları ve fırlatıcı inişlerini tarayarak her tahta için gerçek maksimum puanı hesaplar. Günlük parkurun güneşleri ve kristalleri tam puanlı bir rotaya yerleştirilir. İlk bölümde iki yıldız için maksimum puanın en az %12'si, üç yıldız için en az %25'i gerekir. Eşikler yukarı yuvarlanır. Örneğin maksimum puan 1.728 ise 20 puanla kazanan oyuncu bir yıldız alır. İki yıldız 208, üç yıldız 432 puandan başlar. Üç yıldız eşiği ilerleyen bölümlerde %64'e kadar yükselir. İlk sekiz bölümdeki kayıtlı yıldızlar bölüm rekoru üzerinden güncellenir.
 
+## Gardırop ve jetonlar
+
+**Shop / Магазин** veya üstteki jeton sayacı gardırobu açar. 12 küp görünümü kristallerle açılmaya devam eder. Kıyafet, baş aksesuarı, evcil hayvan ve hayvan süsü ayrı ayrı seçilebilir. Bir parçayı seçerek ücretsiz deneyebilirsin. Jetonla alım veya son damga eşyayı otomatik takar. Görünümler puanı ve zorluğu değiştirmez.
+
+| Kazanım | Jeton |
+| --- | ---: |
+| Başlangıç bakiyesi | 50 |
+| İlk kez tamamlanan bölüm | 15 |
+| Kalıcı en iyi dereceye eklenen yıldız | 5 |
+| Tamamlanan günlük parkur | 15 |
+| Kazanılan her kristal | 2 |
+
+Bakiyeyi kayıtlı başarılardan ve toplam harcamadan hesaplıyoruz. Eski oyuncular geriye dönük jeton alır. Aynı bölümü iyileştirmeden tekrarlamak yeniden bölüm veya yıldız geliri sağlamaz. Görevler ve ödüllü videolarla ek kristaller kazanılabilir.
+
+- Sekiz eşya 50–225 jetonla açılır. Başlangıç bakiyesi tavşana yeter.
+- Papatya 1, kapüşonlu ve atkı 2, arı 3 damgayla da açılabilir. Tamamlanan her mağaza videosu seçilen eşyaya 1 damga verir. İlerleme saklanır. Günde toplam 3 damga alınabilir. Bu kota bölüm sonu ödüllerinden ayrıdır.
+- Diğer sekiz eşya iki kalıcı Google Play setinde bulunur. **Starlight** yıldız pelerini, taç, ejderha ve hale içerir. **Woodland** yaprak pelerini, boynuz, tilki ve filiz içerir. Her parça ayrı takılabilir.
+- Reklamsız abonelik boyunca banner ve geçiş reklamı yoktur. Video ödülleri ve damgalar aynı sınırlar içinde tek dokunuşla alınır. Setler ayrı satılır. Oyun abonelik gerektirmez.
+
 ## Android reklamları
 
 Android derlemesi Google Mobile Ads 25.5.0 ve User Messaging Platform 4.0.0 kullanır. `Assets/Editor/RoadAdsBuild.cs` Unity'nin ürettiği Gradle projesine bağımlılıkları, manifest ayarlarını ve `Native/Android/HuehopAds.java` dosyasını ekler. Unity Editor ve Windows sürümleri reklam istemez.
 
-İlk menü karesi çizildikten sonra her açılışta UMP izin durumu güncellenir. İzin formu gerekiyorsa ana menüde gösterilir. Ayarlarda **Privacy choices / Конфиденциальность** seçeneği UMP gerekli gördüğünde görünür. SDK yalnızca UMP reklam isteğine izin verdiğinde yükleme yapar. [Google'ın UMP kılavuzu](https://developers.google.com/admob/android/privacy) izin mesajı kurulumu ve testini açıklar.
+İlk menü karesi çizildikten sonra Play aboneliği kontrol edilir. Reklamsız kullanım hakkı yoksa veya ödeme kapalı bir test sürümündeysek UMP izin durumu güncellenir. İzin formu gerekiyorsa ana menüde gösterilir. Ayarlarda **Privacy choices / Конфиденциальность** seçeneği UMP gerekli gördüğünde görünür. SDK yalnızca UMP reklam isteğine izin verdiğinde yükleme yapar. [Google'ın UMP kılavuzu](https://developers.google.com/admob/android/privacy) izin mesajı kurulumu ve testini açıklar.
 
 - **Banner** ana menünün altındadır. Sabit alan ve dokunulmayan bir boşluk ayrılır. Tur sırasında gizlenir.
 - **Tam ekran** yalnızca yeni bir ana bölüm kazanıldığında **Next Level** ile geçişte gösterilebilir. Oturumun ilk gösterimi en az 3 yeni bölüm ve 90 saniye aktif oyun ister. Sonrakiler en az 3 bölüm ve 90 saniye ya da 2 bölüm ve 150 saniye ister. Son 10 aktif dakikada en çok 3 gösterim olur. Hazır reklam yoksa oyun beklemez ve sonradan bölümü kesmez. Menü, duraklatma, arka plan, eski bölümler, antrenman ve günlük parkur süreye dahil edilmez.
@@ -71,10 +90,57 @@ Unity'yi başlatan işlemin ortamında şu değişkenleri tanımla. Teste dönme
 
 Derleme günlüğünde `Huehop AdMob build TEST` veya `Huehop AdMob build LIVE` görünür. Kimlikler üretilen Android projesine yazılır. Reklamları denemek için Google Play hizmetleri ve internet bağlantısı olan bir Android cihaz kullan. İzin verilmemesi, bağlantı kaybı veya reklam bulunamaması durumunda bölüm geçişini de sına.
 
+## Google Play ve ödeme
+
+Android paket kimliği `com.cankirkgz.renkyolu`, sürüm 1.5.0, kod 7. Uygulama [Google Play Billing](https://developer.android.com/google/play/billing/integrate) 9.2.1 ile doğrudan Play ödeme ekranını açar. Ürünler Play Console'da etkinleştirilir. Uygulama fiyatı Google Play'den alır. Fiyat gelene kadar satın alma düğmesi kapalıdır.
+
+| Ürün kimliği | Tür | Yapılandırma |
+| --- | --- | --- |
+| `huehop_no_ads` | İsteğe bağlı aylık abonelik | `monthly` temel planı, aylık otomatik yenileme, Türkiye hedef fiyatı ₺59,00. Tek fiyat dönemi, deneme ve taksit yok. |
+| `huehop_starlight` | Kalıcı tek seferlik ürün | Starlight seti, standart satın alma seçeneği |
+| `huehop_woodland` | Kalıcı tek seferlik ürün | Woodland seti, standart satın alma seçeneği |
+
+İki setin fiyatı yayıncı tarafından belirlenecek. Aboneliğin [yenileme ve iptal bilgileri](https://support.google.com/googleplay/android-developer/answer/9900533?hl=en) teklif ekranındadır. **Settings → Ad-free pass** içinden satın alımları yenilemek veya etkin aboneliği Google Play'de yönetmek mümkün. Yerel ilerleme farklı cihazlar arasında eşitlenmez. [Rusya'da Play ödemeleri askıda](https://support.google.com/googleplay/android-developer/answer/11950272?hl=en). Rusça arayüz diğer ülkelerde de seçilebilir.
+
+- Android tarafında `Native/Android/HuehopBilling.java` açılışta, uygulamaya dönüşte ve elle geri yüklemede Play envanterini sorgular. Yalnızca bilinen ürün, uygulama kimliği, boş olmayan işlem belirteci, satın alınmış durum ve geçerli RSA imzasıyla hak açar ve Play'e onay gönderir. Bekleyen ya da askıdaki işlem hak vermez. Başarılı bir sorguda artık bulunmayan hak kapanır.
+- Ücretli haklar kayıt dosyasından okunmaz. Çevrimdışı açılışta ücretli görünümün etkinleşmesi Play doğrulamasına kadar bekleyebilir. Bağlantı hatası mevcut oturumun haklarını silmez. Aboneliği doğrulayamayan üretim sürümü oyuncuya reklam göstermez.
+- Bu sürüm cihazda doğrulama yapar. Google, işlem belirteci doğrulaması ve onayını [güvenilir bir sunucuya taşımayı](https://developer.android.com/google/play/billing/security) önerir. Sunucu ve gerçek zamanlı geliştirici bildirimleri henüz kurulmadı. Uygulama kapalıyken tamamlanan işlemler için uygulama yeniden açıldığında Play'e başvurulur.
+
+### Android App Bundle
+
+Unity Android platformunda **Huehop Atlas → Build Android App Bundle** varsayılan olarak test imzalı `Builds/HuehopAtlas-test.aab` oluşturur. Ödeme anahtarı yoksa canlı alışveriş kapalıdır. Play'de test için gerçek yükleme anahtarıyla imzalanmış paket ve [lisans test kullanıcıları](https://developer.android.com/google/play/billing/test) kullanılmalı. Canlı reklamları test ederken cihazı AdMob test cihazı olarak kaydet.
+
+Yayın derlemesinde yukarıdaki AdMob kimliklerine ek olarak Unity sürecinin ortamına aşağıdaki değerler verilir. Parolaları ve imza dosyasını projeye, komut geçmişine veya kaynak denetimine koyma.
+
+| Değişken | Anlamı |
+| --- | --- |
+| `HUEHOP_PLAY_RELEASE` | `1` olunca yalnızca AAB üretilir ve yükleme imzası doğrulanır |
+| `HUEHOP_PLAY_PUBLIC_KEY` | Play Console'daki bu uygulamanın Base64 RSA lisans açık anahtarı |
+| `HUEHOP_UPLOAD_KEYSTORE` | Proje dışındaki yükleme anahtarı deposunun tam yolu |
+| `HUEHOP_UPLOAD_ALIAS` | Yükleme anahtarının takma adı |
+| `HUEHOP_UPLOAD_STORE_PASSWORD` | Depo parolası |
+| `HUEHOP_UPLOAD_KEY_PASSWORD` | Yükleme anahtarı parolası |
+| `HUEHOP_PRIVACY_EMAIL` | Oyuncuların erişebildiği gizlilik ve destek adresi |
+
+Üretim çıktısı `Builds/HuehopAtlas.aab` olur. Komut satırında Unity'yi `-batchmode -buildTarget Android -projectPath <proje> -executeMethod RenkYolu.Editor.RoadBuild.AndroidBundle -quit` argümanlarıyla başlatabilirsin. Her Play yüklemesinden önce sürüm kodunun yeni olduğuna ve sertifikanın [Play App Signing](https://developer.android.com/studio/publish/app-signing) yükleme sertifikasıyla eşleştiğine bak.
+
+PowerShell 7.3 ve üzeriyle paket doğrulaması çalıştırılabilir. İlk komut yalnızca yerel deneme için yeni bir APK da çıkarır. İkinci komut yayın kontrolüdür.
+
+```powershell
+./Tools/Test-AndroidBundle.ps1 -Bundle Builds/HuehopAtlas-test.aab -LocalTestApk Builds/LocalTest.apk
+./Tools/Test-AndroidBundle.ps1 -Bundle Builds/HuehopAtlas.aab -Production
+```
+
+### Play Console öncesi kontrol
+
+1. [Gizlilik sayfası taslağında](Docs/privacy.html) `{{PUBLISHER_NAME}}` ve `{{PRIVACY_EMAIL}}` alanlarını doldur. Uygulama içindeki metinle iletişim ve saklama koşullarının tutarlı olduğunu doğrula. Sayfayı herkese açık bir HTTPS adresinde yayımla ve [veri politikasına](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) göre mağazaya ekle.
+2. [AdMob veri açıklamaları](https://developers.google.com/admob/android/privacy/play-data-disclosure), UMP, Google Play ödemeleri ve gerçek veri kullanımını dikkate alarak veri güvenliği, reklam, hedef kitle ve yaş derecelendirmesi formlarını doldur. Hedef kitle çocukları kapsıyorsa reklam ve onay ayarlarını ayrıca değerlendir.
+3. Dahili test kanalında iki dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
+
 ## Derleme ve test
 
 Unity Hub'da `6000.4.3f1` kullan. Android için Android Build Support ve beraberindeki SDK, NDK ve OpenJDK modüllerini kur. Unity menüsündeki **Huehop Atlas → Build Android APK** seçeneği `Builds/HuehopAtlas.apk`, **Huehop Atlas → Build Windows** ise `Builds/Windows/HuehopAtlas.exe` üretir. Android paketi ARM64 ve x86-64 işlemcilerde Android 7.1 veya üzerini hedefler.
 
-Unity Test Runner'da **EditMode** ve **PlayMode** testleri vardır. EditMode testleri puanlamayı, özel kareleri, 365 günlük parkuru, kayıt geçişini ve 200 bölümlük bir oyun akışını kontrol eder. PlayMode testleri ana sahnede dil seçimini, bölüm haritasını, düşük ve yüksek puanlı tekrarları, duraklatmayı, süre aşımını, günlük parkuru, hamle incelemeyi antrenmanı ve reklam geri çağrılarını sınar.
+Unity Test Runner'da **EditMode** ve **PlayMode** testleri vardır. EditMode testleri puanlamayı, özel kareleri, 365 günlük parkuru, kayıt geçişini ve 200 bölümlük bir oyun akışını kontrol eder. PlayMode testleri ana sahnede dil seçimini, bölüm haritasını, düşük ve yüksek puanlı tekrarları, duraklatmayı, süre aşımını, günlük parkuru, hamle incelemeyi, antrenmanı, gardırobu, aboneliği, geri yüklemeyi ve reklam geri çağrılarını sınar.
 
 Yazı tipi Inter. SIL Open Font License metni `Assets/Resources/RenkYolu/Fonts` klasöründedir.
