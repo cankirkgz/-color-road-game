@@ -10,22 +10,87 @@ namespace RenkYolu.Editor
 {
     public static class RoadBuild
     {
+        internal static bool SigningPlayBundle { get; private set; }
+
         [MenuItem("Huehop Atlas/Build Android APK")]
-        public static void Android() => Build(BuildTarget.Android, "Builds/HuehopAtlas.apk");
+        public static void Android() => BuildAndroid(false);
+
+        [MenuItem("Huehop Atlas/Build Android App Bundle")]
+        public static void AndroidBundle() => BuildAndroid(true);
 
         [MenuItem("Huehop Atlas/Build Windows")]
-        public static void Windows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/HuehopAtlas.exe");
+        public static void Windows() => Build(BuildTarget.StandaloneWindows64, OutputPath("Builds/Windows/HuehopAtlas.exe"));
 
-        private static void Build(BuildTarget target, string defaultPath)
+        private static void BuildAndroid(bool bundle)
+        {
+#if UNITY_ANDROID
+            string mode = Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE");
+            if (!string.IsNullOrEmpty(mode) && mode != "0" && mode != "1")
+                throw new BuildFailedException("HUEHOP_PLAY_RELEASE must be 0 or 1.");
+            bool release = mode == "1";
+            if (release && !bundle)
+                throw new BuildFailedException("Use RoadBuild.AndroidBundle for a Google Play release.");
+
+            var signer = release ? new RoadPlaySigning() : null;
+            string location = OutputPath(!bundle ? "Builds/HuehopAtlas.apk" :
+                release ? "Builds/HuehopAtlas.aab" : "Builds/HuehopAtlas-test.aab");
+            // A failed signing attempt must never leave a debug bundle at the release path.
+            string staging = release ? Path.Combine(Path.GetDirectoryName(location),
+                $"HuehopAtlas-staging-{Guid.NewGuid():N}.aab") : location;
+            bool previousBundle = EditorUserBuildSettings.buildAppBundle;
+            bool previousExport = EditorUserBuildSettings.exportAsGoogleAndroidProject;
+            bool previousKeystore = PlayerSettings.Android.useCustomKeystore;
+            try
+            {
+                EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+                EditorUserBuildSettings.buildAppBundle = bundle;
+                PlayerSettings.Android.useCustomKeystore = false;
+                SigningPlayBundle = release;
+                RoadPlaySigning.WithoutPasswords(() => Build(BuildTarget.Android, staging));
+                if (release)
+                {
+                    signer.SignAndVerify(staging);
+                    if (File.Exists(location)) File.Replace(staging, location, null);
+                    else File.Move(staging, location);
+                    Debug.Log("Verified Google Play upload signature on " + location);
+                }
+                else
+                {
+                    Debug.Log("Local Android test build with debug signing. Do not upload to Play.");
+                }
+            }
+            finally
+            {
+                SigningPlayBundle = false;
+                PlayerSettings.Android.useCustomKeystore = previousKeystore;
+                EditorUserBuildSettings.buildAppBundle = previousBundle;
+                EditorUserBuildSettings.exportAsGoogleAndroidProject = previousExport;
+                if (release) File.Delete(staging);
+            }
+#else
+            throw new BuildFailedException("Switch to Android first or pass -buildTarget Android to Unity.");
+#endif
+        }
+
+        private static string OutputPath(string defaultPath)
         {
             string location = Path.GetFullPath(Argument("-roadOutput") ?? defaultPath);
+            string extension = Path.GetExtension(defaultPath);
+            if (!string.Equals(Path.GetExtension(location), extension, StringComparison.OrdinalIgnoreCase))
+                throw new BuildFailedException("Expected a " + extension + " output file.");
             Directory.CreateDirectory(Path.GetDirectoryName(location));
+            return location;
+        }
+
+        private static void Build(BuildTarget target, string location)
+        {
             string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
             if (scenes.Length == 0 || scenes.Any(scene => !File.Exists(scene)))
                 throw new InvalidOperationException("An enabled build scene is missing.");
 
-            if (target == BuildTarget.Android)
-                SetAndroidIcon();
+            // The Android icons are assigned in ProjectSettings. Preserve any platform overrides.
+            if (target == BuildTarget.Android && AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/RenkYoluIcon.png") == null)
+                throw new BuildFailedException("The app icon could not be imported.");
 
             var options = new BuildPlayerOptions
             {
@@ -39,25 +104,6 @@ namespace RenkYolu.Editor
                 throw new InvalidOperationException(PlayerSettings.productName + " build failed: " + report.summary.result);
 
             Debug.Log(PlayerSettings.productName + " build complete: " + location + " (" + report.summary.totalSize + " bytes)");
-        }
-
-        private static void SetAndroidIcon()
-        {
-            var artwork = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/RenkYoluIcon.png");
-            if (artwork == null)
-                throw new InvalidOperationException("The app icon could not be imported.");
-
-            var platform = NamedBuildTarget.Android;
-            foreach (PlatformIconKind kind in PlayerSettings.GetSupportedIconKinds(platform))
-            {
-                PlatformIcon[] icons = PlayerSettings.GetPlatformIcons(platform, kind);
-                foreach (PlatformIcon icon in icons)
-                {
-                    icon.SetTextures(Enumerable.Repeat(artwork, icon.minLayerCount).ToArray());
-                }
-
-                PlayerSettings.SetPlatformIcons(platform, kind, icons);
-            }
         }
 
         private static string Argument(string name)
