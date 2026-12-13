@@ -29,6 +29,7 @@ import java.security.PublicKey;
 import java.security.Signature;
 import java.security.spec.X509EncodedKeySpec;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -48,7 +49,8 @@ public final class HuehopBilling {
     private PublicKey key;
     private BillingClient client;
     private boolean disposed, connecting, restoring, retryQueued;
-    private int session, revision, retries, attempt;
+    private int session, retries, attempt;
+    private Snapshot refreshing;
     private String checkout;
 
     public HuehopBilling(Activity activity, String target) {
@@ -135,7 +137,7 @@ public final class HuehopBilling {
 
     private void close() {
         session++;
-        revision++;
+        refreshing = null;
         endCheckout();
         connecting = restoring = false;
         acknowledging.clear();
@@ -172,7 +174,7 @@ public final class HuehopBilling {
         if (connecting) return;
         if (checkout == null) status("verifying");
         if (client != null) {
-            inventory();
+            inventory(null);
             return;
         }
         connecting = true;
@@ -186,7 +188,7 @@ public final class HuehopBilling {
             @Override public void onBillingSetupFinished(BillingResult result) {
                 callback(generation, () -> {
                     connecting = false;
-                    if (ok(result)) inventory();
+                    if (ok(result)) inventory(null);
                     else {
                         close();
                         status("unavailable");
@@ -219,21 +221,22 @@ public final class HuehopBilling {
         return SUB.equals(id) ? ProductType.SUBS : ProductType.INAPP;
     }
 
-    private void inventory() {
-        Snapshot snapshot = new Snapshot();
+    private void inventory(Set<String> recentUpdates) {
+        Snapshot snapshot = new Snapshot(recentUpdates);
+        refreshing = snapshot;
         for (String[] ids : new String[][] { SUBS, PACKS }) {
             int generation = session;
             QueryPurchasesParams params = QueryPurchasesParams.newBuilder().setProductType(type(ids[0])).build();
             client.queryPurchasesAsync(params, (result, purchases) -> callback(generation, () -> {
                 // A newer foreground refresh or purchase must win over stale empty results.
-                if (snapshot.version != revision) return;
+                if (snapshot != refreshing) return;
                 if (ok(result)) snapshot.read(purchases, ids);
                 else {
                     snapshot.unavailable = true;
                     retry();
                 }
                 if (--snapshot.outstanding == 0) {
-                    if (checkout == null) {
+                    if (checkout == null && recentUpdates == null) {
                         if (snapshot.invalid) status("failed");
                         else if (snapshot.pending) status("pending");
                         else if (snapshot.unavailable) status("unavailable");
@@ -247,22 +250,25 @@ public final class HuehopBilling {
     }
 
     private final class Snapshot {
-        final int version = ++revision;
-        int outstanding = 2;
+        final Set<String> recent, changed = new HashSet<>();
+        int outstanding = 2, priceRequests = 2;
         boolean pending, invalid, unavailable;
+
+        Snapshot(Set<String> recent) { this.recent = recent; }
 
         // A purchase update is a delta. Only a successful full query for a type may
         // revoke a missing entitlement of that type. Network errors leave it untouched.
         boolean read(List<Purchase> purchases, String[] scope) {
-            Set<String> owned = new HashSet<>();
+            Set<String> owned = new HashSet<>(), awaiting = new HashSet<>();
             List<Purchase> deliveries = new ArrayList<>();
             for (Purchase purchase : purchases) {
                 List<Purchase.Product> products = purchase.getProductsList();
                 if (products.size() != 1) continue;
                 String id = products.get(0).getProductId();
                 if (!known(id) || (scope != null && !type(scope[0]).equals(type(id)))) continue;
+                if (recent != null && recent.contains(id)) continue;
                 if (purchase.getPurchaseState() == Purchase.PurchaseState.PENDING) {
-                    pending = true;
+                    awaiting.add(id);
                     continue;
                 }
                 if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED || purchase.isSuspended()) continue;
@@ -270,8 +276,15 @@ public final class HuehopBilling {
                 owned.add(id);
                 deliveries.add(purchase);
             }
-            for (String id : owned) send("owned:" + id + ":1");
-            if (scope != null) for (String id : scope) if (!owned.contains(id)) send("owned:" + id + ":0");
+            awaiting.removeAll(owned);
+            pending |= !awaiting.isEmpty();
+            changed.addAll(owned);
+            changed.addAll(awaiting);
+            for (String id : scope != null ? Arrays.asList(scope) : changed) {
+                if (recent != null && recent.contains(id)) continue;
+                send("pending:" + id + (awaiting.contains(id) ? ":1" : ":0"));
+                if (scope != null || owned.contains(id)) send("owned:" + id + (owned.contains(id) ? ":1" : ":0"));
+            }
             for (Purchase purchase : deliveries) acknowledge(purchase);
             return !owned.isEmpty();
         }
@@ -311,26 +324,36 @@ public final class HuehopBilling {
         } else if (purchases == null || purchases.isEmpty()) {
             status("failed");
         } else {
-            Snapshot update = new Snapshot();
+            Snapshot update = new Snapshot(null);
             boolean delivered = update.read(purchases, null);
             if (delivered) status("purchased");
             else status(update.pending ? "pending" : "failed");
+            if (refreshing != null && (refreshing.outstanding > 0 || refreshing.priceRequests > 0)) {
+                // A delta can interrupt a foreground query. Re-fetch the other products
+                // without replacing a newer purchase or its confirmation with stale data.
+                if (refreshing.recent != null) update.changed.addAll(refreshing.recent);
+                inventory(update.changed);
+            }
         }
     }
 
     private void products(String[] ids, boolean buying) {
-        int generation = session, version = revision, order = attempt;
+        int generation = session, order = attempt;
+        Snapshot snapshot = refreshing;
         List<QueryProductDetailsParams.Product> request = new ArrayList<>();
         for (String id : ids) request.add(QueryProductDetailsParams.Product.newBuilder()
             .setProductId(id).setProductType(type(id)).build());
         QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder().setProductList(request).build();
         client.queryProductDetailsAsync(params, (result, details) -> callback(generation, () -> {
-            if (buying ? order != attempt || !ids[0].equals(checkout) : version != revision) return;
+            if (buying ? order != attempt || !ids[0].equals(checkout) : snapshot != refreshing) return;
+            if (!buying) snapshot.priceRequests--;
+            Set<String> missing = new HashSet<>(Arrays.asList(ids));
             if (ok(result)) for (ProductDetails product : details.getProductDetailsList()) {
                 String id = product.getProductId();
-                if (!known(id) || (buying && !id.equals(checkout))) continue;
+                if (!missing.contains(id)) continue;
                 Offer offer = offer(product);
                 if (offer == null) continue;
+                missing.remove(id);
                 send("price:" + id + ":" + offer.price);
                 if (buying) {
                     if (!activity.hasWindowFocus()) { endCheckout(); status("cancelled"); return; }
@@ -345,6 +368,7 @@ public final class HuehopBilling {
                     return;
                 }
             }
+            if (ok(result)) for (String id : missing) send("price:" + id + ":");
             if (buying) {
                 endCheckout();
                 status("unavailable");

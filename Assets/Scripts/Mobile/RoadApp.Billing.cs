@@ -10,11 +10,12 @@ namespace RenkYolu.Mobile
     public sealed partial class RoadApp
     {
         private readonly HashSet<string> packs = new HashSet<string>();
+        private readonly HashSet<string> pending = new HashSet<string>();
         private readonly Dictionary<string, string> prices = new Dictionary<string, string>();
         private bool AdFree => packs.Contains(RoadShop.AdFree);
         private bool adsAllowed;
         private bool billingBusy;
-        private string billingState;
+        private string billingState, checkoutItem;
         internal Action<string> BillingCommand;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -56,21 +57,34 @@ namespace RenkYolu.Mobile
             {
                 if (id == "unconfigured") AllowAds(true);
                 if (id == "verifying") return;
-                if (id == "ready" && !billingBusy && billingState != "unavailable") return;
+                if (id == "ready" && !billingBusy && billingState != "unavailable" && billingState != "pending") return;
                 billingState = id;
                 billingBusy = false;
                 shopDirty = true;
                 return;
             }
             if (fields.Length != 3 || (id != RoadShop.AdFree && id != RoadShop.Woodland && id != RoadShop.Starlight)) return;
-            if (fields[0] == "price" && !string.IsNullOrWhiteSpace(fields[2]))
+            if (fields[0] == "price")
             {
+                if (string.IsNullOrWhiteSpace(fields[2]))
+                {
+                    if (prices.Remove(id)) shopDirty = true;
+                    return;
+                }
                 if (prices.TryGetValue(id, out string value) && value == fields[2]) return;
                 prices[id] = fields[2];
                 shopDirty = true;
+                return;
             }
-            if (fields[0] != "owned" || (fields[2] != "0" && fields[2] != "1")) return;
+            if (fields[2] != "0" && fields[2] != "1") return;
             bool active = fields[2] == "1";
+            if (fields[0] == "pending")
+            {
+                if (active ? pending.Add(id) : pending.Remove(id)) shopDirty = true;
+                return;
+            }
+            if (fields[0] != "owned") return;
+            if (active && pending.Remove(id)) shopDirty = true;
             if (active ? packs.Add(id) : packs.Remove(id)) homeDirty = shopDirty = true;
             if (id == RoadShop.AdFree) AllowAds(!active);
         }
@@ -134,8 +148,8 @@ namespace RenkYolu.Mobile
             Benefit(280, T("No banners or ad breaks", "Без баннеров и рекламных пауз"));
             Benefit(333, T("Claim rewards without videos", "Награды без просмотра видео"));
             Benefit(386, T("Same daily reward limits", "Дневные лимиты не меняются"));
-            Label(card, T("Renews monthly until cancelled. Manage or cancel in Google Play. Benefits last until the end of the paid period.",
-                "Автопродление каждый месяц. Отмена в Google Play. Бонусы действуют до конца оплаченного периода."),
+            Label(card, T("Playing is free. This pass renews monthly until cancelled in Google Play. Benefits last until the end of the paid period.",
+                "Играть можно бесплатно. Автопродление каждый месяц до отмены в Google Play. Бонусы действуют до конца оплаченного периода."),
                 27, 441, 414, 103, 18, Muted, theme.Body, TextAnchor.MiddleCenter);
             Checkout(card, RoadShop.AdFree, 560);
 
@@ -150,8 +164,10 @@ namespace RenkYolu.Mobile
         {
             bool sub = id == RoadShop.AdFree;
             bool owned = packs.Contains(id);
+            bool waitingForPayment = !owned && pending.Contains(id);
             bool available = prices.TryGetValue(id, out string price) && BillingCommand != null;
             string label = owned ? (sub ? T("Manage in Google Play", "Управлять в Google Play") : T("Equip set", "Надеть набор")) :
+                waitingForPayment ? T("Payment pending", "Ожидание оплаты") :
                 !available ? T("Price unavailable", "Цена недоступна") :
                 sub ? T("Subscribe  ·  ", "Подписка  ·  ") + price + T(" / month", " / мес.") :
                 T("Buy set  ·  ", "Купить набор  ·  ") + price;
@@ -163,17 +179,17 @@ namespace RenkYolu.Mobile
                 foreach (var piece in RoadShop.Items)
                     if (piece.Pack == id && Wearing(piece.Slot) != piece.Id) progress.ToggleWear(piece.Id, packs);
                 SaveLook();
-            }, "crown").interactable = !billingBusy && (owned || available);
-            string hint = billingBusy ? T("Checking Google Play…", "Проверка в Google Play…") : billingState switch
+            }, "crown").interactable = !billingBusy && !waitingForPayment && (owned || available);
+            string hint = billingBusy ? T("Checking Google Play…", "Проверка в Google Play…") :
+                waitingForPayment ? T("Awaiting payment confirmation", "Ожидается подтверждение оплаты") : billingState switch
             {
-                "pending" => T("Awaiting payment confirmation", "Ожидается подтверждение оплаты"),
-                "cancelled" => T("Purchase cancelled", "Покупка отменена"),
-                "failed" => T("Could not verify. Try restoring.", "Ошибка проверки. Восстанови покупки."),
+                "cancelled" when checkoutItem == id => T("Purchase cancelled", "Покупка отменена"),
+                "failed" when checkoutItem == id => T("Could not verify. Try restoring.", "Ошибка проверки. Восстанови покупки."),
                 "restored" => T("Purchases checked", "Покупки проверены"),
                 "unavailable" => T("Google Play unavailable. Try again.", "Google Play недоступен. Повтори позже."),
                 _ => owned ? T("Active on your Play account", "Доступно в твоём аккаунте Play") :
                     available ? T("Payment through Google Play", "Оплата через Google Play") :
-                    T("Open the game from Google Play.", "Открой игру через Google Play.")
+                    T("No offer from Google Play right now.", "Сейчас в Google Play нет предложения.")
             };
             Center(card, hint, 20, y + 77, 428, 42, 17, Muted);
             theme.Button(card, T("Restore purchases", "Восстановить покупки"), 22, y + 128, 424, 51, Raised,
@@ -182,7 +198,9 @@ namespace RenkYolu.Mobile
 
             void Request(string action)
             {
-                if (billingBusy || BillingCommand == null || (action != "restore" && (!available || packs.Contains(id)))) return;
+                if (billingBusy || BillingCommand == null || (action != "restore" &&
+                    (!available || !prices.ContainsKey(id) || packs.Contains(id) || pending.Contains(id)))) return;
+                checkoutItem = id;
                 billingBusy = true;
                 shopDirty = true;
                 SendBilling(action);

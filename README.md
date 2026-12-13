@@ -131,6 +131,8 @@ PowerShell 7.3 ve üzeriyle paket doğrulaması çalıştırılabilir. İlk komu
 ./Tools/Test-AndroidBundle.ps1 -Bundle Builds/HuehopAtlas.aab -Production
 ```
 
+Android ödeme köprüsü için `pwsh -NoProfile -File Native/Tests/Test-Billing.ps1` komutu gerçek Billing sınıfları ve geçici, bellekte üretilen bir anahtarla imza denetimlerini, bekleyen ödemeleri, geri yüklemeyi, eşzamanlı fiyat sorgularını ve işlem onaylarını sınar. Bağımlılıkları ilk çalıştırmada indirip SHA-256 değerlerini denetler. Play hesabı kullanmaz.
+
 ### Play Console öncesi kontrol
 
 1. [Gizlilik sayfası taslağında](Docs/privacy.html) `{{PUBLISHER_NAME}}` ve `{{PRIVACY_EMAIL}}` alanlarını doldur. Uygulama içindeki metinle iletişim ve saklama koşullarının tutarlı olduğunu doğrula. Sayfayı herkese açık bir HTTPS adresinde yayımla ve [veri politikasına](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) göre mağazaya ekle.
