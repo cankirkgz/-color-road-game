@@ -19,6 +19,7 @@ namespace RenkYolu.Campaign
         public int bestStars;
         public int crystals;
         public int videosClaimed;
+        public int shopVideos;
 
         public static int Today => (int)(DateTime.UtcNow.Ticks / TimeSpan.TicksPerDay);
 

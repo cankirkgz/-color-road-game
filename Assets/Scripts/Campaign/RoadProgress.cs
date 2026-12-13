@@ -14,7 +14,7 @@ namespace RenkYolu.Campaign
     }
 
     [Serializable]
-    public sealed class RoadProgress
+    public sealed partial class RoadProgress
     {
         private static readonly int[] UnlockPrices = { 0, 5, 10, 15, 25, 40, 60, 85, 115, 150, 190, 240 };
         public static int CubeCount => UnlockPrices.Length;
