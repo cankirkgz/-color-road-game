@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <title>Huehop Atlas · Privacy policy · Политика конфиденциальности</title>
+  <title>Huehop Atlas · Privacy policy · Политика конфиденциальности · Datenschutz · Política de privacidad</title>
   <style>
     * { box-sizing: border-box }
     html { background: #101632; color: #edf1ff; font: 100%/1.65 system-ui,sans-serif }
@@ -14,8 +14,23 @@
     .brand { gap: .65rem; font-weight: 800; font-size: 1.2rem; color: #fffaed }
     a { color: #61f0ca; text-underline-offset: .2em; overflow-wrap: anywhere }
     a:focus-visible { outline: 3px solid #ffcf57; outline-offset: 4px }
-    article { padding: 2.4rem 0; overflow-wrap: anywhere }
+    nav { gap: .25rem .85rem }
+    nav a { display: flex; align-items: center; min-height: 2.75rem }
+    @media (max-width: 26rem) {
+      nav { width: 100%; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)) }
+    }
+    article { padding: 2.4rem 0; overflow-wrap: anywhere; scroll-margin-top: 15rem }
     article + article { border-top: 1px solid #414e80 }
+    /* Older readers without :has() can still follow the anchors in the full document. */
+    @supports selector(main:has(article:target)) {
+      main:not(:has(article:target)) article:not(#en), main:has(article:target) article:not(:target) { display: none }
+      article + article { border: 0; break-before: auto }
+      body:not(:has(article:target)) nav [href="#en"],
+      body:has(#en:target) nav [href="#en"], body:has(#ru:target) nav [href="#ru"],
+      body:has(#de:target) nav [href="#de"], body:has(#es:target) nav [href="#es"] {
+        color: #ffcf57; text-decoration-thickness: .18em
+      }
+    }
     h1, h2 { color: #fffaed; line-height: 1.17; text-wrap: balance }
     h1 { font-size: clamp(1.65rem,5vw,2.65rem); margin: 0; letter-spacing: -.035em }
     h2 { font-size: 1.3rem; margin: 2rem 0 .65rem; color: #ffcf57 }
@@ -26,7 +41,7 @@
     @media print {
       html, a, h1, h2, .brand, time, .contact { background: white; color: black }
       nav { display: none }
-      article + article { break-before: page }
+      @supports not selector(main:has(article:target)) { article + article { break-before: page } }
     }
   </style>
 </head>
@@ -45,6 +60,8 @@
     <nav aria-label="Language">
       <a href="#en" lang="en">English</a>
       <a href="#ru" lang="ru">Русский</a>
+      <a href="#de" lang="de">Deutsch</a>
+      <a href="#es" lang="es">Español</a>
     </nav>
   </header>
   <main>
@@ -60,7 +77,7 @@
       <h2>Your saved game and language</h2>
       <p>The game keeps your level progress, scores, challenges, rewards, currency, wardrobe and preferences in the app’s local storage. It uses these records to resume play and apply rewards. The game does not upload your save to a publisher server.</p>
       <p>Premium demo uses a separate game in memory. Leaving the demo or closing the game discards demo progress, items and rewards.</p>
-      <p>On first launch the app checks the mobile network’s country code, falling back to the device region if needed. It makes the language choice on your device and saves the chosen language. You can change it in Settings.</p>
+      <p>On first launch the app checks the mobile network’s country code, falling back to the device region if needed. In Russia the game starts in Russian. Elsewhere it uses German or Spanish if that is your device language, and English otherwise. The check happens on your device. You can change the saved language in Settings.</p>
       <h2>Advertising and privacy settings</h2>
       <p>The game requests only non-personalized ads from Google AdMob with a maximum content rating of G, for general audiences. It does not request permission to use the Android advertising ID. Adults may see banners, ad breaks and optional rewarded videos. The game shows no ads during the premium demo or when Google Play confirms an active ad-free pass.</p>
       <p>For eligible adults, Google’s User Messaging Platform checks which privacy choices apply and saves your response. The game requests ads only when this service allows it. When available, use Privacy choices in Settings to review or change your decision.</p>
@@ -92,7 +109,7 @@
       <h2>Сохранение игры и выбор языка</h2>
       <p>Игра хранит на устройстве сведения о пройденных уровнях, очках, заданиях, наградах, валюте, гардеробе и настройках. Эти данные нужны для продолжения игры и начисления наград. Игра не отправляет сохранение на сервер издателя.</p>
       <p>В премиум-демо используется отдельная игра в памяти устройства. При выходе из демо или закрытии игры прогресс, предметы и награды демо исчезают.</p>
-      <p>При первом запуске приложение проверяет код страны мобильной сети. Если код недоступен, используется регион устройства. Язык выбирается на устройстве. Игра запоминает выбранный язык. Его можно сменить в настройках.</p>
+      <p>При первом запуске приложение проверяет код страны мобильной сети. Если код недоступен, используется регион устройства. В России игра запускается на русском языке. В других странах игра выбирает немецкий или испанский, если это язык устройства, а в остальных случаях — английский. Проверка выполняется на устройстве. Сохранённый язык можно сменить в настройках.</p>
       <h2>Реклама и настройки конфиденциальности</h2>
       <p>Игра запрашивает у Google AdMob только неперсонализированную рекламу с рейтингом G для всех возрастов. Она не запрашивает разрешение на использование рекламного идентификатора Android. Взрослым доступны баннеры, рекламные паузы и добровольный просмотр видео за награды. В премиум-демо и при действующей подписке без рекламы, подтверждённой Google Play, игра не показывает рекламу.</p>
       <p>Для совершеннолетних игроков, которым может показываться реклама, сервис Google User Messaging Platform определяет доступные параметры конфиденциальности и сохраняет выбранные варианты. Игра запрашивает рекламу, только когда сервис это допускает. Если в настройках доступен пункт «Конфиденциальность», там можно проверить и изменить свой выбор.</p>
@@ -110,6 +127,70 @@
         <h2>Связь с разработчиком</h2>
         <p>Если у вас есть вопросы или вы хотите получить доступ к данным, исправить или удалить их, напишите в DevGena Studio по адресу <a href="mailto:mcankirkgoz@gmail.com">mcankirkgoz@gmail.com</a>. Не отправляйте пароли и платёжные данные.</p>
         <p>Разработчик использует адрес электронной почты и текст письма для обработки обращения и хранит их, пока это необходимо для ответа и выполнения применимых обязательств.</p>
+      </section>
+    </article>
+    <article lang="de" id="de">
+      <time datetime="2026-12-14">Aktualisiert am 14. Dezember 2026</time>
+      <h1>Datenschutzerklärung</h1>
+      <p>DevGena Studio veröffentlicht Huehop Atlas für Android. Du kannst offline und ohne Spielkonto spielen. Für Werbung und Käufe über Google Play werden Onlinedienste genutzt.</p>
+      <h2>Kinder und Familien</h2>
+      <p>Huehop Atlas ist für alle Altersgruppen gedacht. Du kannst eine Altersgruppe auswählen oder die Frage überspringen. Das Spiel speichert auf deinem Gerät nur eine Einstellung (unter 18, volljährig oder übersprungen). Es speichert die gewählte Altersspanne nicht und fragt nicht nach deinem Geburtsdatum. Wenn du die Frage überspringst, startet das Spiel weder den Google-Dienst zur Einholung der Einwilligung für Werbung noch fordert es Anzeigen an.</p>
+      <p>Wenn du jünger als 18 bist, sendet das Spiel ein Signal an Google, damit Google die Schutzmaßnahmen für Kinder anwendet und dich nicht um eine Einwilligung für Werbung bittet. Die gewählte Altersspanne wird nicht übermittelt. Es kann jeweils ein einzelnes Werbebanner erscheinen, entweder im Hauptmenü oder nach dem ersten Sieg in einem Kampagnenlevel oder bei der täglichen Herausforderung. Unter 18 siehst du weder Vollbildwerbung noch Werbevideos mit Belohnungen. Im Junior-Modus gibt es keine Werbung.</p>
+      <p>Nur Erwachsene können neue Käufe mit echtem Geld tätigen. Google Play kann frühere Käufe für alle wiederherstellen. Das Spiel hat weder öffentliche Profile noch einen Chat.</p>
+      <p>Wenn du ein Kind bist, bitte deine Eltern oder eine erziehungsberechtigte Person, uns für dich zu kontaktieren. Eltern und Erziehungsberechtigte können über die unten angegebene E-Mail-Adresse Auskunft über die Daten ihres Kindes oder deren Löschung beantragen.</p>
+      <h2>Spielstand und Sprache</h2>
+      <p>Das Spiel speichert deinen Levelfortschritt, deine Punktestände, Herausforderungen, Belohnungen, Spielwährung, Garderobe und Einstellungen lokal in der App. So kannst du weiterspielen und erhältst deine Belohnungen. Das Spiel lädt deinen Spielstand nicht auf einen Server des Herausgebers hoch.</p>
+      <p>Die Premium-Demo verwendet einen eigenen Spielstand im Arbeitsspeicher. Wenn du die Demo verlässt oder das Spiel schließt, gehen Fortschritt, Gegenstände und Belohnungen aus der Demo verloren.</p>
+      <p>Beim ersten Start prüft die App den Ländercode des Mobilfunknetzes. Ist er nicht verfügbar, verwendet sie die Region deines Geräts. In Russland startet das Spiel auf Russisch. In anderen Ländern übernimmt es Deutsch oder Spanisch als Gerätesprache und verwendet sonst Englisch. Die Prüfung erfolgt auf deinem Gerät. Unter „Einstellungen“ kannst du die gespeicherte Sprache ändern.</p>
+      <h2>Werbung und Datenschutzeinstellungen</h2>
+      <p>Das Spiel fordert bei Google AdMob ausschließlich nicht personalisierte Anzeigen an. Die Altersfreigabe für Werbung ist auf G (für alle Altersgruppen) begrenzt. Das Spiel fordert keine Berechtigung zur Nutzung der Android-Werbe-ID an. Erwachsene können Banner, Werbepausen und freiwillige Werbevideos mit Belohnungen sehen. In der Premium-Demo und bei einem von Google Play bestätigten aktiven Werbefrei-Abo zeigt das Spiel keine Werbung.</p>
+      <p>Bei Erwachsenen, denen Werbung angezeigt werden kann, prüft die User Messaging Platform von Google, welche Datenschutzoptionen gelten, und speichert die Auswahl. Das Spiel fordert nur dann Werbung an, wenn dieser Dienst es zulässt. Falls verfügbar, kannst du deine Auswahl unter „Einstellungen“ im Bereich „Datenschutzoptionen“ prüfen oder ändern.</p>
+      <p>Auch bei nicht personalisierter Werbung kann die Werbesoftware von Google Daten für die Anzeigenauslieferung, für Analysen und zur Betrugsprävention erheben und weitergeben. Dazu können IP-Adresse, ungefährer Standort, App-Starts, Tippvorgänge, Videoaufrufe, Absturzberichte, Leistungsdaten und gegebenenfalls Geräte-, App- oder Kontokennungen gehören. Google kann die App-Set-ID für Analysen und zur Betrugsprävention verwenden.</p>
+      <p>Google verschlüsselt Werbedaten bei der Übertragung mit TLS. Erfahre, <a href="https://policies.google.com/technologies/partner-sites?hl=de">wie Google Daten aus Partner-Apps nutzt</a> und <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure?hl=de">welche Daten die Werbesoftware von Google erhebt</a>.</p>
+      <h2>Käufe und Abos</h2>
+      <p>Google Play wickelt Zahlungen für optionale Pakete zur Gestaltung deiner Spielfiguren und für das Werbefrei-Abo ab. Das Spiel fragt bei Google Play aktuelle Preise und Käufe ab und prüft die digital signierten Kaufinformationen auf deinem Gerät. Es verwendet Produkt-IDs, Kaufstatus und Kauftokens, um Käufe zu bestätigen und den Zugriff wiederherzustellen. Das Spiel erhält keine Kartendaten und speichert keine Kauftokens im Spielstand.</p>
+      <p>Du kannst dein <a href="https://play.google.com/store/account/subscriptions?hl=de">Abo bei Google Play verwalten oder kündigen</a>. Wenn du das Spiel deinstallierst oder seine Daten löschst, bleibt das Abo bestehen.</p>
+      <h2>Speicherung und Löschung</h2>
+      <p>Dein lokaler Spielstand bleibt erhalten, bis du in den Android-Einstellungen den App-Speicher leerst oder das Spiel deinstallierst. Damit löschst du deinen lokalen Fortschritt und die erspielten Gegenstände. Je nach Sicherungseinstellungen deines Geräts kann eine Kopie aufbewahrt und wiederhergestellt werden. Geeignete Google Play-Käufe lassen sich mit dem Konto wiederherstellen, mit dem du sie getätigt hast.</p>
+      <p>Das Löschen lokaler Daten entfernt keine bei Google gespeicherten Daten. Die <a href="https://policies.google.com/privacy?hl=de">Datenschutzerklärung von Google</a> erläutert, wie Google Daten speichert, weitergibt und löscht und wie du deine Daten verwalten kannst.</p>
+      <h2>Besuch dieser Seite</h2>
+      <p>Vercel hostet diese Seite und verarbeitet Daten aus deiner Anfrage wie deine IP-Adresse und Angaben zu deinem Browser, um die Seite bereitzustellen und zu schützen. Weitere Informationen findest du in den <a href="https://vercel.com/legal/privacy-notice">Datenschutzhinweisen von Vercel</a>. Diese Seite enthält weder Werbung noch Analyseskripte.</p>
+      <section class="contact">
+        <h2>Kontakt zum Entwickler</h2>
+        <p>Wenn du Fragen hast oder Auskunft über deine Daten, deren Berichtigung oder Löschung beantragen möchtest, schreibe an DevGena Studio unter <a href="mailto:mcankirkgoz@gmail.com">mcankirkgoz@gmail.com</a>. Bitte sende keine Passwörter oder Zahlungsdaten.</p>
+        <p>Der Entwickler verwendet deine E-Mail-Adresse und deine Nachricht, um deine Anfrage zu bearbeiten. Er bewahrt beides nur so lange auf, wie es zur Beantwortung und zur Erfüllung geltender Pflichten erforderlich ist.</p>
+      </section>
+    </article>
+    <article lang="es" id="es">
+      <time datetime="2026-12-14">Actualizada el 14 de diciembre de 2026</time>
+      <h1>Política de privacidad</h1>
+      <p>DevGena Studio publica Huehop Atlas para Android. Puedes jugar sin conexión y sin crear una cuenta de juego. Los anuncios y las compras a través de Google Play utilizan servicios en línea.</p>
+      <h2>Menores y familias</h2>
+      <p>Huehop Atlas es un juego para todas las edades. Puedes elegir una franja de edad u omitir la pregunta. El juego solo guarda en tu dispositivo una de estas tres opciones (menor de 18 años, mayor de edad o pregunta omitida). No conserva la franja de edad que has elegido ni pide tu fecha de nacimiento. Si omites la pregunta, el juego no inicia el servicio de consentimiento publicitario de Google ni solicita anuncios.</p>
+      <p>Si tienes menos de 18 años, el juego envía una señal a Google para que aplique las medidas de protección infantil a los anuncios y no te pida consentimiento. No envía la franja de edad que has elegido. Solo puede aparecer un banner a la vez, en el menú principal o tras la primera victoria en un nivel de la campaña o en el reto diario. Los menores de 18 años no ven anuncios a pantalla completa ni vídeos con recompensa. El modo Júnior no tiene anuncios.</p>
+      <p>Solo los adultos pueden hacer nuevas compras con dinero real. Google Play puede restaurar las compras anteriores de cualquier jugador. El juego no tiene perfiles públicos ni chat.</p>
+      <p>Si eres menor, pide a tu madre, padre o tutor legal que se ponga en contacto con nosotros en tu nombre. Los padres y tutores pueden escribir a la dirección de correo que figura más abajo para consultar qué datos se tratan sobre un menor o solicitar su eliminación.</p>
+      <h2>Partida guardada e idioma</h2>
+      <p>El juego guarda en el almacenamiento local de la aplicación tu progreso en los niveles, las puntuaciones, los retos, las recompensas, el dinero virtual, el vestuario y tus preferencias. Utiliza estos datos para que puedas retomar la partida y recibir tus recompensas. El juego no envía tu partida a ningún servidor del editor.</p>
+      <p>La demo prémium utiliza una partida independiente en la memoria del dispositivo. Al salir de la demo o cerrar el juego, se descartan el progreso, los objetos y las recompensas de la demo.</p>
+      <p>La primera vez que abres la aplicación, esta consulta el código de país de la red móvil. Si no está disponible, utiliza la región del dispositivo. En Rusia, el juego se inicia en ruso. En los demás países, si el dispositivo está en alemán o español, el juego usa ese idioma. En los demás casos usa el inglés. La comprobación se realiza en tu dispositivo. Puedes cambiar el idioma guardado en «Ajustes».</p>
+      <h2>Publicidad y opciones de privacidad</h2>
+      <p>El juego solo solicita a Google AdMob anuncios no personalizados con una clasificación de contenido máxima de G (para todos los públicos). No solicita permiso para usar el identificador de publicidad de Android. Los adultos pueden ver banners, pausas publicitarias y vídeos opcionales con recompensa. El juego no muestra anuncios durante la demo prémium ni cuando Google Play confirma que hay una suscripción sin anuncios activa.</p>
+      <p>Para los adultos que pueden recibir anuncios, la plataforma de mensajería de Google (User Messaging Platform) comprueba qué opciones de privacidad corresponden y guarda la respuesta. El juego solo solicita anuncios cuando este servicio lo permite. Si la opción está disponible, puedes revisar o cambiar tu decisión en «Ajustes», en el apartado «Opciones de privacidad».</p>
+      <p>Incluso con anuncios no personalizados, el software publicitario de Google puede recoger y compartir datos para mostrar anuncios, realizar análisis y prevenir el fraude. Estos datos pueden incluir la dirección IP, la ubicación aproximada, las aperturas de la aplicación, las pulsaciones, las visualizaciones de vídeos, los informes de fallos, los datos de rendimiento y, cuando corresponda, los identificadores del dispositivo, la aplicación o la cuenta. Google puede utilizar el identificador del conjunto de aplicaciones para realizar análisis y prevenir el fraude.</p>
+      <p>Google cifra los datos publicitarios mediante TLS durante la transmisión. Consulta <a href="https://policies.google.com/technologies/partner-sites?hl=es">cómo utiliza Google los datos de las aplicaciones de sus socios</a> y <a href="https://developers.google.com/admob/android/privacy/play-data-disclosure?hl=es">qué datos recoge el software publicitario de Google</a>.</p>
+      <h2>Compras y suscripciones</h2>
+      <p>Google Play procesa los pagos de los paquetes opcionales de personalización y de la suscripción sin anuncios. El juego consulta a Google Play los precios actuales y las compras, verifica en tu dispositivo la información de compra firmada digitalmente y utiliza los identificadores de producto, el estado de las compras y los tokens de compra para confirmar las compras y restaurar el acceso. El juego no recibe los datos de tu tarjeta ni guarda los tokens de compra en la partida.</p>
+      <p>Puedes <a href="https://play.google.com/store/account/subscriptions?hl=es">gestionar o cancelar tu suscripción en Google Play</a>. La suscripción sigue activa si desinstalas el juego o borras sus datos.</p>
+      <h2>Conservación y eliminación de datos</h2>
+      <p>La partida se conserva en tu dispositivo hasta que borres el almacenamiento de la aplicación en los ajustes de Android o desinstales el juego. Al hacerlo, se eliminan el progreso local y los objetos conseguidos. Según los ajustes de copia de seguridad del dispositivo, es posible que se conserve una copia y que puedas restaurarla. Puedes restaurar las compras de Google Play que lo permitan con la cuenta que usaste para hacerlas.</p>
+      <p>Borrar los datos locales no elimina los registros de Google. La <a href="https://policies.google.com/privacy?hl=es">Política de Privacidad de Google</a> explica cómo Google conserva, comparte y elimina los datos y cómo puedes gestionar tu información.</p>
+      <h2>Visitas a esta página</h2>
+      <p>Vercel aloja esta página y procesa datos de la solicitud, como tu dirección IP e información sobre tu navegador, para ofrecer y proteger la página. Consulta el <a href="https://vercel.com/legal/privacy-notice">aviso de privacidad de Vercel</a>. Esta página no contiene anuncios ni scripts de análisis.</p>
+      <section class="contact">
+        <h2>Contacto con el desarrollador</h2>
+        <p>Si tienes preguntas o quieres solicitar el acceso, la rectificación o la eliminación de tus datos, escribe a DevGena Studio a <a href="mailto:mcankirkgoz@gmail.com">mcankirkgoz@gmail.com</a>. No incluyas contraseñas ni datos de pago.</p>
+        <p>El desarrollador utiliza tu dirección de correo y tu mensaje para atender tu solicitud y solo los conserva durante el tiempo necesario para responder y cumplir las obligaciones aplicables.</p>
       </section>
     </article>
   </main>

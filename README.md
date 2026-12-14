@@ -2,7 +2,7 @@
 
 Huehop Atlas 1.5.0, Unity 6.4 ile geliştirilmiş iki boyutlu bir hafıza ve rota oyunu. Ana sahneyi `Assets/Scenes/MainScene.unity` yolundan açıp Play'e basarak başlayabilirsin. Oyun çevrimdışı çalışır ve ilerlemeyi cihazda saklar.
 
-İlk açılışta Android, bağlı mobil şebekenin ülkesini kullanır. Şebeke ülkesi yoksa cihazın bölge ayarına bakar. Rusya için Rusça, diğer bölgeler için İngilizce açılır. **Settings / Настройки** ekranında dili istediğin zaman değiştirebilirsin. Seçim cihazda saklanır.
+İlk açılışta Android, bağlı mobil şebekenin ülkesini kullanır. Şebeke ülkesi yoksa cihazın bölge ayarına bakar. Rusya için Rusça açılır. Diğer ülkelerde cihaz dili Almanca veya İspanyolcaysa oyun bu dilde, aksi durumda İngilizce açılır. **Settings / Настройки / Einstellungen / Ajustes** ekranında dili istediğin zaman değiştirebilirsin. Oyun güncellendiğinde kayıtlı dil korunur.
 
 ## Oynanış
 
@@ -147,12 +147,14 @@ Android ödeme köprüsü için `pwsh -NoProfile -File Native/Tests/Test-Billing
 
 1. [Yayındaki gizlilik politikasını](https://huehop-atlas-privacy.vercel.app/) ve [yerel kaynağı](Docs/privacy.html) güncel tut. Vercel projesi `huehop-atlas-privacy` yalnızca bu HTML dosyasını `index.html` olarak sunar.
 2. [AdMob veri açıklamaları](https://developers.google.com/admob/android/privacy/play-data-disclosure), UMP, Google Play ödemeleri ve gerçek veri kullanımını dikkate alarak veri güvenliği, reklam, hedef kitle ve yaş derecelendirmesi formlarını doldur. Yaş doğrultusundaki reklam kısıtlamalarını `pwsh -NoProfile -File Native/Tests/Test-Ads.ps1` ve imzalı pakette test et. [Aileler şartlarını](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) yeniden denetle.
-3. Dahili test kanalında iki dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
+3. Dahili test kanalında dört dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
 
 ## Derleme ve test
 
 Unity Hub'da `6000.4.3f1` kullan. Android için Android Build Support ve beraberindeki SDK, NDK ve OpenJDK modüllerini kur. Unity menüsündeki **Huehop Atlas → Build Android APK** seçeneği `Builds/HuehopAtlas.apk`, **Huehop Atlas → Build Windows** ise `Builds/Windows/HuehopAtlas.exe` üretir. Android paketi ARM64 ve x86-64 işlemcilerde Android 7.1 veya üzerini hedefler.
 
 Unity Test Runner'da **EditMode** ve **PlayMode** testleri vardır. EditMode testleri puanlamayı, özel kareleri, 365 günlük parkuru, kayıt geçişini ve 200 bölümlük bir oyun akışını kontrol eder. PlayMode testleri ana sahnede dil seçimini, bölüm haritasını, düşük ve yüksek puanlı tekrarları, duraklatmayı, süre aşımını, günlük parkuru, hamle incelemeyi, antrenmanı, gardırobu, aboneliği, geri yüklemeyi ve reklam geri çağrılarını sınar.
+
+`LocalizedJourney` testi her iki yeni dilde de ayarları kaydeder, oyunu yeniden açar, bir evcil hayvan alır, ilk bölümü 1.728 puanla tamamlar ve görevleri doğrular. `HUEHOP_CAPTURE_STORE=1` ile grafik desteği açık bir PlayMode çalıştırmasında aynı test, Almanca ve İspanyolca için yedişer 1080 × 1920 mağaza görselini `Builds/PlayStore-1.5` altına kaydeder. Ayarlar, gizlilik, abonelik ve eğitim ekranları ayrıca `Builds/Previews` altına yazılır. Normal test çalıştırmaları dosya üretmez.
 
 Yazı tipi Inter. SIL Open Font License metni `Assets/Resources/RenkYolu/Fonts` klasöründedir.

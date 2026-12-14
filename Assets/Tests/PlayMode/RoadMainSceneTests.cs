@@ -11,7 +11,7 @@ using UnityEngine.UI;
 
 namespace RenkYolu.Tests
 {
-    public sealed class RoadMainSceneTests
+    public sealed partial class RoadMainSceneTests
     {
         private const string Key = "RenkYolu.Campaign.1";
         private const int Seed = 92871;

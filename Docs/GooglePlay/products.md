@@ -26,3 +26,33 @@
 | `huehop_woodland` | ru-RU | Лесные друзья | Надень плащ из листьев и оленьи рожки. Возьми с собой лисёнка и укрась его ростком. Одна покупка навсегда открывает все четыре предмета. |
 
 Alan sınırları için Google Play'in [abonelik](https://support.google.com/googleplay/android-developer/answer/140504?hl=en) ve [tek seferlik ürün](https://support.google.com/googleplay/android-developer/answer/1153481?hl=en) kılavuzlarına bak.
+
+## Almanca
+
+| Alan | de-DE |
+| --- | --- |
+| Ad | Huehop Atlas Werbefrei-Abo |
+| Avantaj 1 | Keine Banner oder Werbepausen |
+| Avantaj 2 | Belohnungen ohne Werbung abholen |
+| Avantaj 3 | Stempel für die Garderobe ohne Videos |
+| Açıklama | Werbefrei spielen. Tageslimits für Stempel und Boni bleiben. Sets separat erhältlich. Monatliche Verlängerung bis zur Kündigung bei Google Play. |
+
+| Ürün | Dil | Ad | Açıklama |
+| --- | --- | --- | --- |
+| `huehop_starlight` | de-DE | Sternenlicht | Trag Sternenumhang und Sternenkrone. Ein Sternendrache mit Heiligenschein begleitet dich. Ein Kauf schaltet alle vier Teile dauerhaft frei. |
+| `huehop_woodland` | de-DE | Waldfreunde | Trag Blättermantel und Geweih. Ein Fuchs mit einem kleinen Spross begleitet dich. Ein Kauf schaltet alle vier Teile dauerhaft frei. |
+
+## İspanyolca
+
+| Alan | es-ES |
+| --- | --- |
+| Ad | Huehop Atlas sin anuncios |
+| Avantaj 1 | Sin banners ni pausas publicitarias |
+| Avantaj 2 | Recoge premios sin ver anuncios |
+| Avantaj 3 | Consigue sellos para el vestuario sin ver vídeos |
+| Açıklama | Sin anuncios. Hay límites diarios de premios y sellos. Conjuntos aparte. Se renueva cada mes hasta que lo canceles en Google Play. |
+
+| Ürün | Dil | Ad | Açıklama |
+| --- | --- | --- | --- |
+| `huehop_starlight` | es-ES | Conjunto Luz estelar | Luce una capa y una corona de estrellas junto a un dragón con aureola. Un solo pago desbloquea las cuatro piezas para siempre. |
+| `huehop_woodland` | es-ES | Conjunto Bosque | Ponte una capa de hojas y astas de ciervo. Lleva un zorrito con un brote en la cabeza. Un solo pago desbloquea las cuatro piezas para siempre. |

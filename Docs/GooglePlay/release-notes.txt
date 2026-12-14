@@ -4,3 +4,9 @@ Memorize the colors and draw a path for your cube. Explore larger boards, collec
 <ru-RU>
 Запоминай цвета и рисуй путь для кубика. Открывай поля побольше, собирай золотые солнца на «Тропе дня» и подбирай наряды для кубика и питомца. В настройках открой «Премиум-демо», чтобы примерить оба набора и поиграть без рекламы и покупок. Прогресс демо исчезнет при выходе.
 </ru-RU>
+<de-DE>
+Merk dir die Farben und zeichne den Weg für deinen Würfel. Entdecke größere Spielfelder, sammle goldene Sonnen auf dem Tagespfad und kleide deinen Würfel und sein Tier ein. In den Einstellungen kannst du mit der Premium-Demo beide Sets und das werbefreie Spielen ohne Kauf ausprobieren. Der separate Demo-Fortschritt wird beim Beenden gelöscht.
+</de-DE>
+<es-ES>
+Memoriza los colores y traza una ruta para tu cubo. Explora tableros más grandes, recoge soles dorados en la ruta diaria y viste a tu cubo y a tu mascota. En Ajustes, abre la demo prémium para probar los dos conjuntos y jugar sin anuncios ni compras. El progreso de la demo va por separado y se borra al salir.
+</es-ES>

@@ -1,0 +1,1 @@
+Memoriza los colores, traza una ruta y guía a tu cubo hasta las tres estrellas.
