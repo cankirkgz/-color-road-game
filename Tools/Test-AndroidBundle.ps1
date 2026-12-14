@@ -4,10 +4,12 @@ param(
     [Parameter(Mandatory)] [string] $Bundle,
     [string] $UnityEditor = "$env:ProgramFiles\Unity\Hub\Editor\6000.4.3f1\Editor",
     [string] $LocalTestApk,
-    [switch] $Production
+    [switch] $Production,
+    [switch] $ClosedTest
 )
 
 $ErrorActionPreference = 'Stop'
+if ($ClosedTest -and $Production) { throw 'Choose either closed test or production.' }
 $player = Join-Path $UnityEditor 'Data\PlaybackEngines\AndroidPlayer'
 $env:JAVA_HOME = Join-Path $player 'OpenJDK'
 $java = Join-Path $env:JAVA_HOME 'bin\java.exe'
@@ -51,10 +53,11 @@ if ($metadata['com.google.android.play.billingclient.version'] -ne '9.2.1') { th
 $ads = $metadata['com.google.android.gms.ads.APPLICATION_ID']
 if (!$ads) { throw 'Missing AdMob app.' }
 $signature = Invoke-AndroidCheck "$env:JAVA_HOME\bin\keytool.exe" @('-printcert', '-jarfile', $Bundle)
-if ($Production) {
+if ($Production -or $ClosedTest) {
     if (!$metadata['com.cankirkgz.huehop.PRIVACY_EMAIL']) { throw 'Missing public contact.' }
-    if ($ads -like 'ca-app-pub-3940256099942544*') { throw 'Sample AdMob app.' }
-    if ($signature -match 'Android Debug') { throw 'Debug certificate in production bundle.' }
+    if ($Production -and $ads -like 'ca-app-pub-3940256099942544*') { throw 'Sample AdMob app.' }
+    if ($ClosedTest -and $ads -ne 'ca-app-pub-3940256099942544~3347511713') { throw 'Expected sample ads for closed testing.' }
+    if ($signature -match 'Android Debug') { throw 'Debug certificate in Play bundle.' }
 }
 Invoke-AndroidCheck "$env:JAVA_HOME\bin\jarsigner.exe" @('-verify', $Bundle) | Out-Null
 Write-Output "$($app.package) $($app.versionName) ($($app.versionCode)), target API $($app.'uses-sdk'.targetSdkVersion), Play Billing 9.2.1"
@@ -67,6 +70,9 @@ try {
     try {
         if (!($archive.Entries.FullName -match '^META-INF/[^/]+\.(RSA|DSA|EC)$')) {
             throw 'Missing JAR signature block.'
+        }
+        if (($Production -or $ClosedTest) -and @($archive.Entries.FullName -match '^META-INF/[^/]+\.(RSA|DSA|EC)$').Count -ne 1) {
+            throw 'Expected one upload signer.'
         }
         $libs = @($archive.Entries | Where-Object FullName -Like 'base/lib/*/*.so')
         if (!($libs.FullName -like 'base/lib/arm64-v8a/libil2cpp.so')) { throw 'Missing ARM64 IL2CPP library.' }

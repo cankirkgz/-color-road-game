@@ -118,7 +118,7 @@ Yayın derlemesinde yukarıdaki AdMob kimliklerine ek olarak Unity sürecinin or
 
 | Değişken | Anlamı |
 | --- | --- |
-| `HUEHOP_PLAY_RELEASE` | `1` olunca yalnızca AAB üretilir ve yükleme imzası doğrulanır |
+| `HUEHOP_PLAY_RELEASE` | `0` yerel deneme, `closed` kapalı test, `1` üretim. Son iki mod yalnızca AAB üretir ve yükleme imzasını doğrular. |
 | `HUEHOP_PLAY_PUBLIC_KEY` | Play Console'daki bu uygulamanın Base64 RSA lisans açık anahtarı |
 | `HUEHOP_UPLOAD_KEYSTORE` | Proje dışındaki yükleme anahtarı deposunun tam yolu |
 | `HUEHOP_UPLOAD_ALIAS` | Yükleme anahtarının takma adı |
@@ -136,6 +136,18 @@ PowerShell 7.3 ve üzeriyle paket doğrulaması çalıştırılabilir. İlk komu
 ```
 
 Android ödeme köprüsü için `pwsh -NoProfile -File Native/Tests/Test-Billing.ps1` komutu gerçek Billing sınıfları ve geçici, bellekte üretilen bir anahtarla imza denetimlerini, bekleyen ödemeleri, geri yüklemeyi, eşzamanlı fiyat sorgularını ve işlem onaylarını sınar. Bağımlılıkları ilk çalıştırmada indirip SHA-256 değerlerini denetler. Play hesabı kullanmaz.
+
+### Kapalı test
+
+`HUEHOP_PLAY_RELEASE=closed` ve `HUEHOP_ADMOB_LIVE=0` kullan. `HUEHOP_PLAY_PUBLIC_KEY` boş olmalı. Aynı uygulamanın yükleme anahtarına ait dört `HUEHOP_UPLOAD_*` değişkenini güvenli bir süreçte sağla. Üretim için ayrı olan reklam ve ödeme bilgilerini bu sürece aktarma. `RoadBuild.AndroidBundle` bu modda varsayılan olarak `Builds/HuehopAtlas-closed.aab` yazar. Yerel deneme APK’sı veya debug sertifikasıyla imzalanmış bir paket Play’e yüklenemez.
+
+İlk Windows derlemesinde yükleme anahtarının deposu kullanıcı profili altında `keystores/huehop-atlas/upload.p12`, takma adı `huehop-upload`. Aynı klasördeki `password.dpapi` dosyası yalnızca bu Windows kullanıcı profiliyle açılabilir. Anahtar deposunu ve parolayı ayrıca güvenli ve kurtarılabilir bir yerde yedekle. `upload-public.pem` yalnızca açık sertifikadır. Yeni yüklemelerde önceki anahtarı koru.
+
+```powershell
+./Tools/Test-AndroidBundle.ps1 -Bundle Builds/HuehopAtlas-closed.aab -ClosedTest
+```
+
+Yüklemeden önce derleme günlüğünde `Huehop AdMob build TEST`, `Huehop Play Billing DISABLED` ve `Verified Google Play upload signature` kayıtlarını doğrula. Bu pakette gerçek ödeme alınmaz. Premium özellikleri Ayarlar ekranındaki demodan dene. Üretim için kapalı test paketini yükseltmek yerine yeni sürüm koduyla üretim derlemesi al.
 
 ### Google Play incelemesi için erişim
 
