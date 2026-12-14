@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
 namespace RenkYolu.Tests
@@ -767,14 +768,19 @@ namespace RenkYolu.Tests
         }
 
         [Test]
-        public void InterfaceFontsIncludeCyrillicAndLatin()
+        public void InterfaceFontsIncludeLocalizedCharactersWithoutFallback()
         {
+            // Check the actual font face. A system fallback can render a thinner letter.
+            const string required = "AtlasЯёлка×÷−" + "ÇçĞğİıÖöŞşÜüÂâÎîÛû₺" + "ÄäßÁáÉéÍíÑñÓóÚú¿¡";
             var theme = new RoadTheme();
+            FontEngine.InitializeFontEngine();
             foreach (Font font in new[] { theme.Display, theme.Bold, theme.Body })
             {
                 Assert.That(font.name, Does.StartWith("Inter"));
-                foreach (char letter in "AtlasЯёлка×÷−")
-                    Assert.That(font.HasCharacter(letter), Is.True, font.name + " " + letter);
+                Assert.That(FontEngine.LoadFontFace(font), Is.EqualTo(FontEngineError.Success), font.name);
+                foreach (char letter in required)
+                    Assert.That(FontEngine.TryGetGlyphIndex(letter, out uint index) && index != 0,
+                        Is.True, $"{font.name} is missing {letter} (U+{(int)letter:X4})");
             }
         }
 
