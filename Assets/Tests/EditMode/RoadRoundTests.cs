@@ -8,6 +8,115 @@ namespace RenkYolu.Tests
 {
     public sealed class RoadRoundTests
     {
+        [TestCase(1, 8, 18)]
+        [TestCase(13, 10, 20)]
+        [TestCase(25, 11, 22)]
+        [TestCase(37, 12, 24)]
+        [TestCase(121, 12, 24)]
+        public void ChapterTargetsCountOnlyLocalBestStarsAndAcceptExactTotals(int first, int half, int full)
+        {
+            var p = new RoadProgress(48) { unlocked = first, legacyScore = 999999 };
+            if (first > 1) p.RecordWin(first - 1, 999999, 3, 0);
+            Assert.AreEqual(0, p.StarGoal.Stars);
+            Assert.AreEqual(half, p.StarGoal.Required);
+            Assert.AreEqual(first + 5, p.StarGoal.Last);
+            for (int i = 0; i < 6; i++)
+                p.RecordWin(first + i, 10, 1, 0);
+            Assert.AreEqual(first + 5, p.unlocked);
+            Assert.IsTrue(p.StarGoal.Blocked);
+            Assert.AreEqual(half - 6, p.StarGoal.Missing);
+            p.RecordWin(first + 6, 9999, 3, 8);
+            Assert.IsNull(p.Find(first + 6));
+            for (int i = 0; i < half - 6; i++)
+                p.RecordWin(first + i, 100, 2, 0);
+            Assert.AreEqual(first + 6, p.unlocked);
+            Assert.AreEqual(half, p.StarGoal.Stars);
+            Assert.AreEqual(full, p.StarGoal.Required);
+            for (int i = 6; i < 12; i++)
+                p.RecordWin(first + i, 100, 2, 0);
+            Assert.AreEqual(first + 12, p.unlocked);
+            Assert.AreEqual(0, p.StarGoal.Stars);
+            Assert.AreEqual(first + 12, p.StarGoal.First);
+        }
+
+        [Test]
+        public void SecondCheckpointCanBeOpenedByImprovingTheFirstHalf()
+        {
+            var p = new RoadProgress(48);
+            for (int i = 1; i <= 12; i++)
+                p.RecordWin(i, 50, i <= 5 ? 2 : 1, 0);
+            Assert.AreEqual(12, p.unlocked);
+            Assert.AreEqual(1, p.StarGoal.Missing);
+            Assert.IsTrue(p.StarGoal.Blocked);
+            p.RecordWin(5, 300, 3, 0);
+            Assert.AreEqual(13, p.unlocked);
+            Assert.AreEqual(18, p.StarGoalAt(12).Stars);
+            Assert.AreEqual(0, p.StarGoal.Stars);
+            Assert.AreEqual(10, p.StarGoal.Required);
+        }
+
+        [Test]
+        public void CheckpointPersistsAcrossReloadAndDoesNotPayTwice()
+        {
+            var p = new RoadProgress(48);
+            p.OpenDay(739001);
+            for (int i = 1; i <= 6; i++)
+            {
+                var round = RoadRound.Campaign(p.seed, i);
+                p.Complete(round, round.Play(round.Level.Solution.ShortRoute), false);
+            }
+            Assert.AreEqual(7, p.TotalStars);
+            Assert.AreEqual(6, p.unlocked);
+            p = JsonUtility.FromJson<RoadProgress>(JsonUtility.ToJson(p));
+            Assert.IsTrue(p.StarGoal.Blocked);
+            long coins = p.Coins;
+            var replay = RoadRound.Campaign(p.seed, 1);
+            p.Complete(replay, replay.Play(replay.Level.Solution.ShortRoute), false);
+            Assert.AreEqual(coins, p.Coins);
+            var daily = RoadRound.Daily(p.journal.day);
+            p.Complete(daily, daily.Play(daily.Level.Solution.BestRoute), false);
+            var practice = RoadRound.Practice(12, 4);
+            p.Complete(practice, practice.Play(practice.Level.Solution.BestRoute), false);
+            Assert.AreEqual(1, p.StarGoal.Missing);
+            Assert.AreEqual(6, p.unlocked);
+            p.Complete(replay, replay.Play(replay.Level.Solution.BestRoute), false);
+            Assert.AreEqual(7, p.unlocked);
+            Assert.AreEqual(9, p.StarGoal.Stars);
+            Assert.IsFalse(p.StarGoal.Blocked);
+            p.Complete(replay, replay.Play(replay.Level.Solution.ShortRoute), false);
+            Assert.AreEqual(7, p.unlocked);
+            Assert.AreEqual(9, p.TotalStars);
+        }
+
+        [Test]
+        public void ReplaysNeverSkipTheCheckpointOrRelockLegacyProgress()
+        {
+            var p = new RoadProgress(48);
+            for (int i = 1; i <= 5; i++) p.RecordWin(i, 300, 3, 0);
+            p.RecordWin(1, 600, 3, 0);
+            Assert.AreEqual(6, p.unlocked);
+            Assert.IsFalse(p.StarGoal.Blocked);
+            p.RecordWin(6, 10, 1, 0);
+            Assert.AreEqual(7, p.unlocked);
+            for (int i = 7; i <= 12; i++) p.RecordWin(i, 1, 1, 0);
+            Assert.AreEqual(13, p.unlocked);
+            for (int i = 13; i <= 18; i++) p.RecordWin(i, 10, 1, 0);
+            p.RecordWin(6, 500, 3, 0);
+            Assert.AreEqual(18, p.unlocked);
+            Assert.AreEqual(6, p.StarGoal.Stars);
+
+            var legacy = new RoadProgress(8) { unlocked = 22 };
+            legacy.RecordWin(21, 20, 1, 0);
+            Assert.AreEqual(22, legacy.unlocked);
+            legacy.RecordWin(22, 20, 1, 0);
+            Assert.AreEqual(23, legacy.unlocked);
+            legacy.unlocked = int.MaxValue - 1;
+            Assert.AreEqual(int.MaxValue - 1, legacy.StarGoal.Last);
+            legacy.unlocked = int.MaxValue;
+            legacy.RecordWin(int.MaxValue, 123, 3, 0);
+            Assert.IsFalse(legacy.StarGoal.Active);
+        }
+
         [Test]
         public void DailyTrailsHaveReachableBeaconsAndAnExactMaximum()
         {

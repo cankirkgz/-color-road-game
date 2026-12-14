@@ -13,6 +13,43 @@ namespace RenkYolu.Campaign
         public bool beaconsCleared;
     }
 
+    // The second checkpoint includes the first six levels. Stars are never spent.
+    public readonly struct RoadStarGoal
+    {
+        public const int ChapterSize = 12;
+        public const int Half = ChapterSize / 2;
+
+        public int First { get; }
+        public int Last { get; }
+        public int Required { get; }
+        public int Stars { get; }
+        public bool ClearedLast { get; }
+        public bool Active => Required > 0;
+        public int Missing => Math.Max(0, Required - Stars);
+        public bool Blocked => ClearedLast && Missing > 0;
+        public bool Includes(int level) => Active && level >= First && level <= Last;
+
+        internal RoadStarGoal(int unlocked, List<RoadLevelRecord> levels)
+        {
+            int chapter = (unlocked - 1) / ChapterSize;
+            First = chapter * ChapterSize + 1;
+            bool halfway = unlocked - First < Half;
+            Last = First - 1 + (halfway ? Half : ChapterSize);
+            // 8/18, 10/20, 11/22, then 12/24. Two stars per level always suffice.
+            int full = 18 + 2 * Math.Min(chapter, 3);
+            Required = halfway ? (chapter == 0 ? 8 : full / 2) : full;
+            Stars = 0;
+            ClearedLast = false;
+            foreach (RoadLevelRecord record in levels)
+            {
+                if (record.level < First || record.level > unlocked) continue;
+                Stars += record.stars;
+                if (record.level == Last && record.best > 0)
+                    ClearedLast = true;
+            }
+        }
+    }
+
     [Serializable]
     public sealed partial class RoadProgress
     {
@@ -89,6 +126,13 @@ namespace RenkYolu.Campaign
         }
 
         public RoadLevelRecord Find(int level) => levels.Find(record => record.level == level);
+
+        // Derive the next target from saved best results. Previously opened levels stay open.
+        public RoadStarGoal StarGoal => StarGoalAt(unlocked);
+
+        // Results use the previous frontier to show the goal just reached, even after a replay.
+        public RoadStarGoal StarGoalAt(int frontier) =>
+            frontier < 1 || frontier > unlocked || frontier == int.MaxValue ? default : new RoadStarGoal(frontier, levels);
 
         public bool ClaimVideo()
         {
@@ -196,7 +240,17 @@ namespace RenkYolu.Campaign
             record.stars = Math.Max(record.stars, stars);
             record.shardMask |= shardMask;
 
-            if (level == unlocked && unlocked < int.MaxValue)
+            if (unlocked == int.MaxValue)
+                return;
+            if (unlocked % RoadStarGoal.Half != 0)
+            {
+                if (level == unlocked) unlocked++;
+                return;
+            }
+
+            // A replay can supply the missing stars, but never skip an unplayed checkpoint.
+            RoadStarGoal goal = StarGoal;
+            if (goal.ClearedLast && goal.Missing == 0)
                 unlocked++;
         }
 
