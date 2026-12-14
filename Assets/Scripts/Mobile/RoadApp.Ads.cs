@@ -192,11 +192,11 @@ namespace RenkYolu.Mobile
         {
             RectTransform offer = theme.Box(card, "Video reward", 27, 673, 414, 114,
                 RoadTheme.Background, 23).rectTransform;
-            string title = (AdFree ? T("Collect", "Забрать") : T("Watch ad", "Смотреть рекламу")) + "   +" + RoadProgress.VideoCrystals +
-                T(" crystals", " кристалла");
-            string seconds = "+" + RoadProgress.MemoryBonusSeconds + T("s to memorize your next timed board", " с на запоминание в игре на время");
+            string title = (AdFree ? T("Collect", "Забрать", "Abholen", "Recoger") : T("Watch ad", "Смотреть рекламу", "Werbespot", "Ver anuncio")) + "   +" + RoadProgress.VideoCrystals +
+                T(" crystals", " кристалла", " Kristalle", " cristales");
+            string seconds = "+" + RoadProgress.MemoryBonusSeconds + T("s to memorize your next timed board", " с на запоминание в игре на время", " s zum Merken im nächsten Zeitspiel", " s para memorizar el próximo tablero con reloj");
             Button watch = theme.Button(offer, title, 9, 8, 396, 59, RoadTheme.Mint, RoadTheme.Ink, null, "play");
-            if (language == RoadLanguage.Russian)
+            if (language != RoadLanguage.English)
                 watch.GetComponentInChildren<Text>().resizeTextMaxSize = 18;
             Text detail = Label(offer, seconds, 9, 70, 396, 34, 17, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
             FitNumber(detail, 14);
@@ -224,11 +224,11 @@ namespace RenkYolu.Mobile
             {
                 watch.gameObject.SetActive(false);
                 theme.Icon(offer, success ? "gem" : "close", 31, 26, 39, success ? RoadTheme.Mint : RoadTheme.Muted);
-                string result = success ? T("+3 crystals collected!", "+3 кристалла получено!") :
-                    T("No reward this time", "Награда не получена");
+                string result = success ? T("+3 crystals collected!", "+3 кристалла получено!", "+3 Kristalle gesammelt!", "¡Has ganado 3 cristales!") :
+                    T("No reward this time", "Награда не получена", "Diesmal keine Belohnung", "Esta vez no hay premio");
                 FitNumber(Label(offer, result, 82, 15, 307, 54, 23, RoadTheme.Cream, theme.Bold), 16);
                 if (!success)
-                    detail.text = T("Continue playing whenever you're ready.", "Можно продолжить игру.");
+                    detail.text = T("Continue playing whenever you're ready.", "Можно продолжить игру.", "Spiel weiter, wenn du bereit bist.", "Sigue jugando cuando quieras.");
             }
         }
     }

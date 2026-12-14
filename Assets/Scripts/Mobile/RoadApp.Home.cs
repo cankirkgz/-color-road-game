@@ -30,17 +30,17 @@ namespace RenkYolu.Mobile
             Counter(18, 105, "star", RoadTheme.Amber, progress.TotalStars);
             Counter(129, 105, "gem", RoadTheme.Mint, progress.TotalShards);
             Button purse = theme.Button(page, "", 240, top + 18, 131, 46, glass, RoadTheme.Amber, ShowShop);
-            purse.name = T("Coins", "Монеты");
+            purse.name = T("Coins", "Монеты", "Münzen", "Monedas");
             Balance((RectTransform)purse.transform, 10, 8, 113);
             if (progress.memoryBonus)
             {
                 theme.Box(page, "Memory bonus", 24, top + 79, 64, 36, glass, 18);
-                Label(page, T("+5s", "+5 с"), 24, top + 79, 64, 36, 17, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
+                Label(page, T("+5s", "+5 с", "+5s", "+5 s"), 24, top + 79, 64, 36, 17, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
             }
             Button help = theme.Button(page, "?", 395, top + 15, 54, 52, glass, RoadTheme.Cream, ShowTutorial);
-            help.name = T("How to Play", "Как играть");
+            help.name = T("How to Play", "Как играть", "Spielanleitung", "Cómo jugar");
             Button settings = theme.Button(page, "", 460, top + 15, 54, 52, glass, RoadTheme.Cream, ShowSettings, "gear");
-            settings.name = T("Settings", "Настройки");
+            settings.name = T("Settings", "Настройки", "Einstellungen", "Ajustes");
 
             float titleY = top + 74 + extraHeight * .22f;
             Logo("Huehop", titleY, 75, 94, RoadTheme.Cream);
@@ -76,26 +76,26 @@ namespace RenkYolu.Mobile
                 theme.Box(panel, "Progress", 24 + i * 36.9f, 47, 32, 6,
                     i < completed ? RoadTheme.Mint : i == completed ? RoadTheme.Amber : RoadTheme.Rim, 3);
 
-            string action = ContinueAt == 1 ? T("Play", "Играть") : T("Continue to Level ", "Продолжить с уровня ") + Format(ContinueAt);
+            string action = ContinueAt == 1 ? T("Play", "Играть", "Spielen", "Jugar") : T("Continue to Level ", "Продолжить с уровня ", "Weiter mit Level ", "Ir al nivel ") + Format(ContinueAt);
             Button play = theme.Primary(panel, action, 14, 68, 458, 66, () => StartLevel(ContinueAt), "play");
             if (ContinueAt == 1)
                 play.GetComponentInChildren<Text>().resizeTextMaxSize = 29;
 
             float modeY = y + 170 + extraHeight * .08f;
-            ModeButton(27, modeY, T("Daily Trail", "Тропа дня"), "sun", RoadTheme.Amber,
-                progress.journal.stars > 0 ? T("Best  ", "Рекорд  ") + Format(progress.journal.best) :
-                T("New puzzle", "Новая задача"), ShowDaily);
-            ModeButton(193, modeY, T("Practice", "Тренировка"), "infinity", RoadTheme.Sky,
-                T("No timer", "Без таймера"), ShowPractice);
+            ModeButton(27, modeY, T("Daily Trail", "Тропа дня", "Tagespfad", "Ruta diaria"), "sun", RoadTheme.Amber,
+                progress.journal.stars > 0 ? T("Best  ", "Рекорд  ", "Rekord  ", "Récord  ") + Format(progress.journal.best) :
+                T("New puzzle", "Новая задача", "Neues Rätsel", "Nuevo reto"), ShowDaily);
+            ModeButton(193, modeY, T("Practice", "Тренировка", "Üben", "Práctica"), "infinity", RoadTheme.Sky,
+                T("No timer", "Без таймера", "Ohne Zeitlimit", "Sin reloj"), ShowPractice);
             ModeButton(359, modeY, JuniorTitle, "star", RoadTheme.Mint,
-                T("Match shapes", "Найди фигуры"), ShowJunior);
+                T("Match shapes", "Найди фигуры", "Formen finden", "Une figuras"), ShowJunior);
 
             float bottom = 772 + extraHeight;
             theme.Box(page, "Divider", 36, bottom - 7, 468, 1, RoadTheme.Rim, 0);
-            Navigation(10, T("Levels", "Уровни"), "flag", RoadTheme.Mint, () => ShowLevels(-1));
-            Navigation(140, T("Quests", "Задания"), "list", RoadTheme.Amber, ShowQuests);
-            Navigation(270, T("Cubes", "Кубы"), "cube", RoadTheme.Lilac, ShowCubes);
-            Navigation(400, T("Shop", "Магазин"), "crown", RoadTheme.Pink, ShowShop);
+            Navigation(10, T("Levels", "Уровни", "Level", "Niveles"), "flag", RoadTheme.Mint, () => ShowLevels(-1));
+            Navigation(140, T("Quests", "Задания", "Aufgaben", "Misiones"), "list", RoadTheme.Amber, ShowQuests);
+            Navigation(270, T("Cubes", "Кубы", "Würfel", "Cubos"), "cube", RoadTheme.Lilac, ShowCubes);
+            Navigation(400, T("Shop", "Магазин", "Shop", "Tienda"), "crown", RoadTheme.Pink, ShowShop);
             if (progress.journal.Completed < 3)
                 theme.Box(page, "Quest status", 224, bottom + 14, 10, 10, RoadTheme.Pink, 5);
 
@@ -154,12 +154,12 @@ namespace RenkYolu.Mobile
 
         private string ChapterTitle(int chapter) => (chapter % 6) switch
         {
-            0 => T("Moonlit Grove", "Лунная роща"),
-            1 => T("Crystal Coast", "Хрустальный берег"),
-            2 => T("Cloud Gardens", "Облачные сады"),
-            3 => T("Ember Peaks", "Огненные пики"),
-            4 => T("Aurora Falls", "Сияющий водопад"),
-            _ => T("Star Observatory", "Обсерватория")
+            0 => T("Moonlit Grove", "Лунная роща", "Mondlichthain", "Bosque lunar"),
+            1 => T("Crystal Coast", "Хрустальный берег", "Kristallküste", "Costa de cristal"),
+            2 => T("Cloud Gardens", "Облачные сады", "Wolkengärten", "Jardines de nubes"),
+            3 => T("Ember Peaks", "Огненные пики", "Glutgipfel", "Cumbres de fuego"),
+            4 => T("Aurora Falls", "Сияющий водопад", "Polarlichtfälle", "Cascadas de aurora"),
+            _ => T("Star Observatory", "Обсерватория", "Sternwarte", "Observatorio estelar")
         };
 
         private void RefreshDay()

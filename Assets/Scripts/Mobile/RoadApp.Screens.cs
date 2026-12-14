@@ -10,18 +10,18 @@ namespace RenkYolu.Mobile
     {
         private string CubeName(int style) => style switch
         {
-            1 => T("Mischief", "Проказник"),
-            2 => T("Starlight", "Звёздный"),
-            3 => T("Fluffy", "Пушистик"),
-            4 => T("Orbit", "Орбита"),
-            5 => T("Ribbon", "Бантик"),
-            6 => T("Shades", "Стиляга"),
-            7 => T("Scout", "Следопыт"),
-            8 => T("Panda", "Панда"),
-            9 => T("Magician", "Фокусник"),
-            10 => T("Nova", "Нова"),
-            11 => T("Royal", "Монарх"),
-            _ => T("Classic", "Классика")
+            1 => T("Mischief", "Проказник", "Frechdachs", "Travieso"),
+            2 => T("Starlight", "Звёздный", "Sternenlicht", "Luz estelar"),
+            3 => T("Fluffy", "Пушистик", "Flausch", "Pelusín"),
+            4 => T("Orbit", "Орбита", "Orbit", "Órbita"),
+            5 => T("Ribbon", "Бантик", "Schleife", "Lacito"),
+            6 => T("Shades", "Стиляга", "Sonnenbrille", "Gafas de sol"),
+            7 => T("Scout", "Следопыт", "Späher", "Explorador"),
+            8 => T("Panda", "Панда", "Panda", "Panda"),
+            9 => T("Magician", "Фокусник", "Zauberer", "Mago"),
+            10 => T("Nova", "Нова", "Nova", "Nova"),
+            11 => T("Royal", "Монарх", "König", "Realeza"),
+            _ => T("Classic", "Классика", "Klassiker", "Clásico")
         };
         private static readonly Color[] CubeColors =
         {
@@ -32,32 +32,34 @@ namespace RenkYolu.Mobile
 
         private void ShowSettings()
         {
-            string title = T("Settings", "Настройки");
+            string title = T("Settings", "Настройки", "Einstellungen", "Ajustes");
             RectTransform card = OpenModal(title, privacyRequired ? 702 : 631);
-            Label(card, title, 27, 24, 350, 53, 42, RoadTheme.Cream, theme.Display);
-            Label(card, T("Interface language", "Язык интерфейса"), 28, 99, 411, 35, 22, RoadTheme.Muted, theme.Bold);
-            LanguageOption(RoadLanguage.English, "English", 147);
-            LanguageOption(RoadLanguage.Russian, "Русский", 214);
+            FitNumber(Label(card, title, 27, 24, 350, 53, 42, RoadTheme.Cream, theme.Display), 25);
+            Label(card, T("Interface language", "Язык интерфейса", "Sprache", "Idioma del juego"), 28, 99, 411, 35, 22, RoadTheme.Muted, theme.Bold);
+            LanguageOption(RoadLanguage.English, "English", 28, 147);
+            LanguageOption(RoadLanguage.Russian, "Русский", 240, 147);
+            LanguageOption(RoadLanguage.German, "Deutsch", 28, 214);
+            LanguageOption(RoadLanguage.Spanish, "Español", 240, 214);
             UpdateSoundButton(card, 28, 330, 412);
             if (AdultPlayer || InDemo)
-                theme.Button(card, T("Ad-free pass", "Без рекламы"), 28, 401, 412, 56,
+                theme.Button(card, T("Ad-free pass", "Без рекламы", "Werbefrei-Abo", "Pase sin anuncios"), 28, 401, 412, 56,
                     RoadTheme.Lilac, RoadTheme.Ink, ShowMembership, "crown");
             else
-                theme.Button(card, T("Restore purchases", "Восстановить покупки"), 28, 401, 412, 56,
+                theme.Button(card, T("Restore purchases", "Восстановить покупки", "Käufe wiederherstellen", "Restaurar compras"), 28, 401, 412, 56,
                     RoadTheme.Raised, RoadTheme.Cream, () => SendBilling("restore")).interactable =
                     BillingCommand != null && !billingBusy && billingState != "unconfigured";
-            theme.Button(card, InDemo ? ExitDemoLabel : T("Premium demo", "Премиум-демо"), 28, 472, 412, 56,
+            theme.Button(card, InDemo ? ExitDemoLabel : T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium"), 28, 472, 412, 56,
                 RoadTheme.Raised, RoadTheme.Mint, () => { if (InDemo) ExitDemo(); else ShowDemo(); });
-            theme.Button(card, T("Privacy policy", "Политика конфиденциальности"), 28, 543, 412, 56,
+            theme.Button(card, T("Privacy policy", "Политика конфиденциальности", "Datenschutz", "Política de privacidad"), 28, 543, 412, 56,
                 RoadTheme.Raised, RoadTheme.Cream, ShowPrivacy);
             if (privacyRequired)
-                theme.Button(card, T("Privacy choices", "Конфиденциальность"), 28, 614, 412, 56,
+                theme.Button(card, T("Privacy choices", "Конфиденциальность", "Datenschutzoptionen", "Opciones de privacidad"), 28, 614, 412, 56,
                     RoadTheme.Raised, RoadTheme.Cream, () => OpenAd("privacy", _ => ShowSettings()));
 
-            void LanguageOption(RoadLanguage option, string name, float y)
+            void LanguageOption(RoadLanguage option, string name, float x, float y)
             {
                 bool selected = option == language;
-                Button button = theme.Button(card, name, 28, y, 412, 56,
+                Button button = theme.Button(card, name, x, y, 200, 56,
                     selected ? RoadTheme.Mint : RoadTheme.Raised, selected ? RoadTheme.Ink : RoadTheme.Cream, () =>
                     {
                         if (option == language)
@@ -69,29 +71,43 @@ namespace RenkYolu.Mobile
                         ShowSettings();
                     });
                 if (selected)
-                    theme.Icon((RectTransform)button.transform, "diamond", 378, 18, 20, RoadTheme.Ink);
+                    theme.Icon((RectTransform)button.transform, "diamond", 167, 18, 20, RoadTheme.Ink);
             }
         }
 
         private void ShowTutorial()
         {
-            string title = T("How to Play", "Как играть");
+            string title = T("How to Play", "Как играть", "Spielanleitung", "Cómo jugar");
             RectTransform card = OpenModal(title, 741);
             Label(card, title, 27, 23, 350, 48, 39, RoadTheme.Cream, theme.Display);
-            TutorialRow(card, 91, "01", T("Memorize", "Запомни"),
+            TutorialRow(card, 91, "01", T("Memorize", "Запомни", "Einprägen", "Memoriza"),
                 T("Remember the numbers. Matching shapes mean matching colors.",
-                    "Запомни числа. Одинаковые значки означают один цвет."), RoadTheme.Amber);
-            TutorialRow(card, 204, "02", T("Draw a route", "Нарисуй маршрут"),
+                    "Запомни числа. Одинаковые значки означают один цвет.",
+                    "Merk dir die Zahlen. Gleiche Formen stehen für die gleiche Farbe.",
+                    "Recuerda los números. Las figuras iguales tienen el mismo color."), RoadTheme.Amber);
+            TutorialRow(card, 204, "02", T("Draw a route", "Нарисуй маршрут", "Weg zeichnen", "Traza una ruta"),
                 T("Start at the bottom left. Drag or tap one tile at a time. No diagonals.",
-                    "Начни снизу слева. Веди пальцем или нажимай по клеткам. По диагонали нельзя."), RoadTheme.Mint);
-            TutorialRow(card, 323, "03", T("Match your color", "Совпади по цвету"),
+                    "Начни снизу слева. Веди пальцем или нажимай по клеткам. По диагонали нельзя.",
+                    "Starte links unten. Wische oder tippe Feld für Feld. Nicht diagonal!",
+                    "Empieza abajo a la izquierda. Desliza o toca cada casilla. No valen diagonales."), RoadTheme.Mint);
+            TutorialRow(card, 323, "03", T("Match your color", "Совпади по цвету", "Startfarbe treffen", "Busca tu color"),
                 T("Finish on your starting color. Each match doubles your score after the tile's operation.",
-                    "Финишируй на цвете старта. Каждое совпадение удваивает счёт после хода."), RoadTheme.Pink);
-            Tip("eye", 456, RoadTheme.Sky, T("Tap the eye for one quick peek per round.", "Нажми на глаз, чтобы подсмотреть один раз за раунд."));
+                    "Финишируй на цвете старта. Каждое совпадение удваивает счёт после хода.",
+                    "Ende auf der Startfarbe. Jeder Farbtreffer verdoppelt nach dem Rechnen die Punkte.",
+                    "Acaba en el color de salida. Ese color duplica tus puntos tras la operación de cada casilla."), RoadTheme.Pink);
+            Tip("eye", 456, RoadTheme.Sky, T("Tap the eye for one quick peek per round.",
+                "Нажми на глаз, чтобы подсмотреть один раз за раунд.",
+                "Tippe einmal pro Runde aufs Auge, um zu spicken.",
+                "Toca el ojo para echar un vistazo una vez por ronda."));
             Tip("sun", 516, RoadTheme.Amber, T("Suns give bonus crystals. On the Daily Trail you need them all to win.",
-                "Солнца дают бонус. На тропе дня для победы нужны все солнца."));
-            Tip("gem", 577, RoadTheme.Mint, T("Collect crystals on winning routes to unlock new cubes.", "Собирай кристаллы за победы, чтобы открыть новые кубы."));
-            theme.Primary(card, phase == Phase.Memorizing ? T("Ready", "Начать") : T("Got It", "Понятно"),
+                "Солнца дают бонус. На тропе дня для победы нужны все солнца.",
+                "Sonnen geben Kristalle. Auf dem Tagespfad brauchst du alle.",
+                "Los soles dan cristales. En la ruta diaria necesitas todos."));
+            Tip("gem", 577, RoadTheme.Mint, T("Collect crystals on winning routes to unlock new cubes.",
+                "Собирай кристаллы за победы, чтобы открыть новые кубы.",
+                "Sammle bei Siegen Kristalle für neue Würfel.",
+                "Gana y recoge cristales para desbloquear cubos."));
+            theme.Primary(card, phase == Phase.Memorizing ? T("Ready", "Начать", "Bereit", "¡Listo!") : T("Got It", "Понятно", "Verstanden", "Entendido"),
                 27, 647, 414, 60, CloseModal, "check");
 
             void Tip(string icon, float y, Color accent, string note)
@@ -106,7 +122,7 @@ namespace RenkYolu.Mobile
             Image badge = theme.Box(parent, title, 27, y + 5, 49, 48, accent, 13);
             Label(badge.rectTransform, number, 0, 0, 49, 48, 19, RoadTheme.Ink, theme.Display, TextAnchor.MiddleCenter);
             Label(parent, title, 89, y, 348, 31, 23, RoadTheme.Cream, theme.Display);
-            Label(parent, description, 89, y + 31, 348, 68, 19, RoadTheme.Muted, theme.Body, TextAnchor.UpperLeft);
+            Label(parent, description, 89, y + 31, 348, 76, 19, RoadTheme.Muted, theme.Body, TextAnchor.UpperLeft);
         }
 
         private void ShowPause()
@@ -114,14 +130,14 @@ namespace RenkYolu.Mobile
             if (phase == Phase.Home || phase == Phase.Result)
                 return;
 
-            string title = T("Paused", "Пауза");
+            string title = T("Paused", "Пауза", "Pause", "Pausa");
             RectTransform card = OpenModal(title, 437);
             Label(card, title, 28, 25, 350, 51, 41, RoadTheme.Cream, theme.Display);
             Label(card, RoundTitle, 30, 79, 410, 32, 20, RoadTheme.Muted, theme.Body);
-            theme.Button(card, T("Resume", "Продолжить"), 28, 126, 412, 62, RoadTheme.Mint, RoadTheme.Ink, CloseModal);
-            theme.Button(card, T("Restart Level", "Начать заново"), 28, 202, 412, 54, RoadTheme.Raised,
+            theme.Button(card, T("Resume", "Продолжить", "Fortsetzen", "Continuar"), 28, 126, 412, 62, RoadTheme.Mint, RoadTheme.Ink, CloseModal);
+            theme.Button(card, T("Restart Level", "Начать заново", "Level neu starten", "Reiniciar nivel"), 28, 202, 412, 54, RoadTheme.Raised,
                 RoadTheme.Cream, Restart);
-            theme.Button(card, T("Main Menu", "Главное меню"), 28, 268, 412, 54, RoadTheme.Raised, RoadTheme.Cream, ShowHome);
+            theme.Button(card, T("Main Menu", "Главное меню", "Hauptmenü", "Menú principal"), 28, 268, 412, 54, RoadTheme.Raised, RoadTheme.Cream, ShowHome);
             UpdateSoundButton(card, 28, 344, 412);
         }
 
@@ -139,14 +155,14 @@ namespace RenkYolu.Mobile
             });
         }
 
-        private string SoundLabel() => progress.muted ? T("Sound Off", "Звук выключен") : T("Sound On", "Звук включён");
+        private string SoundLabel() => progress.muted ? T("Sound Off", "Звук выключен", "Ton aus", "Sonido desactivado") : T("Sound On", "Звук включён", "Ton an", "Sonido activado");
 
         private void ShowLevels(int batch)
         {
             int last = (progress.unlocked - 1) / 12;
             int visible = Math.Min(last + 1, (int.MaxValue - 1) / 12);
             batch = batch < 0 ? last : Math.Min(batch, visible);
-            string title = T("Levels", "Уровни");
+            string title = T("Levels", "Уровни", "Level", "Niveles");
             RectTransform card = OpenModal(title, 748);
             Label(card, title, 26, 22, 349, 52, 39, RoadTheme.Cream, theme.Display);
             Label(card, ChapterTitle(batch), 27, 82, 309, 34, 21, RoadTheme.Sky, theme.Bold);
@@ -202,14 +218,14 @@ namespace RenkYolu.Mobile
             }
 
             theme.Icon(card, "sun", 31, 571, 28, RoadTheme.Amber);
-            FitNumber(Label(card, T("Light every sun for 2 extra crystals.", "Зажги все солнца и получи 2 кристалла."),
+            FitNumber(Label(card, T("Light every sun for 2 extra crystals.", "Зажги все солнца и получи 2 кристалла.", "Sammle alle Sonnen für 2 Extrakristalle.", "Enciende todos los soles y gana 2 cristales extra."),
                 70, 568, 378, 34, 18, RoadTheme.Amber, theme.Bold), 14);
-            Label(card, T("Total score", "Общий счёт"), 30, 610, 165, 32, 19, RoadTheme.Muted, theme.Body);
+            Label(card, T("Total score", "Общий счёт", "Gesamtpunkte", "Puntos totales"), 30, 610, 165, 32, 19, RoadTheme.Muted, theme.Body);
             FitNumber(Label(card, Format(progress.TotalScore), 194, 607, 242, 37, 22,
                 RoadTheme.Cream, theme.Bold, TextAnchor.MiddleRight), 13);
-            theme.Button(card, T("Previous", "Назад"), 25, 661, 196, 59, RoadTheme.Raised,
+            theme.Button(card, T("Previous", "Назад", "Zurück", "Anterior"), 25, 661, 196, 59, RoadTheme.Raised,
                 RoadTheme.Cream, () => ShowLevels(batch - 1), "left").interactable = batch > 0;
-            theme.Button(card, T("Next", "Далее"), 247, 661, 196, 59, RoadTheme.Raised,
+            theme.Button(card, T("Next", "Далее", "Weiter", "Siguiente"), 247, 661, 196, 59, RoadTheme.Raised,
                 RoadTheme.Cream, () => ShowLevels(batch + 1), "right").interactable = batch < visible;
         }
 
@@ -217,7 +233,7 @@ namespace RenkYolu.Mobile
 
         private void ShowCollection(int batch)
         {
-            string title = T("Cubes", "Кубы");
+            string title = T("Cubes", "Кубы", "Würfel", "Cubos");
             RectTransform card = OpenModal(title, 712);
             Label(card, title, 25, 24, 360, 52, 40, RoadTheme.Cream, theme.Display);
             theme.Icon(card, "diamond", 26, 89, 22, RoadTheme.Mint);
@@ -246,7 +262,7 @@ namespace RenkYolu.Mobile
                 RectTransform box = (RectTransform)picker.transform;
                 new RoadCube(theme, box, 62, style).Draw(new Vector2(68, 74), 0, 0, 0, CubeColors[style]);
                 Label(box, CubeName(style), 2, 107, 132, 26, 19, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter);
-                string note = selected ? T("Selected", "Выбран") : owned ? T("Select", "Выбрать") : Format(RoadProgress.CubeCost(style));
+                string note = selected ? T("Selected", "Выбран", "Gewählt", "Elegido") : owned ? T("Select", "Выбрать", "Wählen", "Elegir") : Format(RoadProgress.CubeCost(style));
                 if (!owned)
                     theme.Icon(box, "diamond", 31, 139, 18, RoadTheme.Mint);
                 Label(box, note, owned ? 0 : 12, 134, 136, 26, 17, selected ? RoadTheme.Mint : RoadTheme.Muted,
@@ -255,15 +271,15 @@ namespace RenkYolu.Mobile
 
             string next = available < RoadProgress.CubeCount
                 ? CubeName(available) + "   " + Format(crystals) + " / " + Format(RoadProgress.CubeCost(available))
-                : T("Collection complete!", "Коллекция собрана!");
+                : T("Collection complete!", "Коллекция собрана!", "Sammlung komplett!", "¡Colección completa!");
             Label(card, next, 22, 515, 424, 30, 20, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
             theme.Box(card, "Track", 30, 557, 408, 9, RoadTheme.Rim, 5);
             float fill = available == RoadProgress.CubeCount ? 1 : (float)crystals / RoadProgress.CubeCost(available);
             if (fill > 0)
                 theme.Box(card, "Unlocked", 30, 557, 408 * fill, 9, RoadTheme.Mint, 5);
-            theme.Button(card, T("Previous", "Назад"), 22, 611, 205, 62, RoadTheme.Raised, RoadTheme.Cream,
+            theme.Button(card, T("Previous", "Назад", "Zurück", "Anterior"), 22, 611, 205, 62, RoadTheme.Raised, RoadTheme.Cream,
                 () => ShowCollection(batch - 1), "left").interactable = batch > 0;
-            theme.Button(card, T("Next", "Далее"), 241, 611, 205, 62, RoadTheme.Raised, RoadTheme.Cream,
+            theme.Button(card, T("Next", "Далее", "Weiter", "Siguiente"), 241, 611, 205, 62, RoadTheme.Raised, RoadTheme.Cream,
                 () => ShowCollection(batch + 1), "right").interactable = (batch + 1) * 6 < RoadProgress.CubeCount;
         }
 
@@ -308,10 +324,10 @@ namespace RenkYolu.Mobile
                 reserveBanner = true;
                 FitCanvas(false);
             }
-            string heading = !run.Won ? T("Try again", "Попробуй снова") :
-                daily ? T("Trail complete!", "Тропа пройдена!") : IsPractice ? T("Nice route!", "Отличный путь!") :
-                T("Level complete!", "Уровень пройден!");
-            Label(card, InDemo ? T("DEMO", "ДЕМО") + "  ·  " + RoundTitle : RoundTitle,
+            string heading = !run.Won ? T("Try again", "Попробуй снова", "Versuch’s noch mal", "Inténtalo de nuevo") :
+                daily ? T("Trail complete!", "Тропа пройдена!", "Pfad geschafft!", "¡Ruta completada!") : IsPractice ? T("Nice route!", "Отличный путь!", "Toller Weg!", "¡Buena ruta!") :
+                T("Level complete!", "Уровень пройден!", "Level geschafft!", "¡Nivel superado!");
+            Label(card, InDemo ? T("DEMO", "ДЕМО", "DEMO", "DEMO") + "  ·  " + RoundTitle : RoundTitle,
                 20, 21, 428, 27, 18, RoadTheme.Sky, theme.Bold, TextAnchor.MiddleCenter);
             FitNumber(Label(card, heading, 12, 52, 444, 56, 39, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter), 26);
             if (!run.Won)
@@ -322,33 +338,33 @@ namespace RenkYolu.Mobile
                 DrawStars(card, 128, 113, 67, stars, true);
 
             RectTransform stats = theme.Box(card, "Scores", 26, 208, 416, 111, RoadTheme.Background, 20).rectTransform;
-            ResultStat(stats, best ? T("NEW BEST", "РЕКОРД") : T("SCORE", "ОЧКИ"), Format(run.Score), 4, 200, RoadTheme.Cream);
+            ResultStat(stats, best ? T("NEW BEST", "РЕКОРД", "REKORD", "RÉCORD") : T("SCORE", "ОЧКИ", "PUNKTE", "PUNTOS"), Format(run.Score), 4, 200, RoadTheme.Cream);
             theme.Box(stats, "Divider", 207, 19, 2, 73, RoadTheme.Rim, 1);
-            ResultStat(stats, T("MAXIMUM", "МАКСИМУМ"), Format(Level.Solution.Maximum), 213, 198, RoadTheme.Amber);
+            ResultStat(stats, T("MAXIMUM", "МАКСИМУМ", "MAXIMUM", "MÁXIMO"), Format(Level.Solution.Maximum), 213, 198, RoadTheme.Amber);
 
             if (IsPractice)
-                Label(card, T("Try another route or play a new board.", "Попробуй другой маршрут или новое поле."),
+                Label(card, T("Try another route or play a new board.", "Попробуй другой маршрут или новое поле.", "Probiere einen anderen Weg oder ein neues Spielfeld.", "Prueba otra ruta o cambia de tablero."),
                     24, 329, 420, 70, 19, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
             else
             {
-                string note = run.Won && stars == 3 ? T("All three stars!", "Все три звезды!") :
-                    (stars < 2 ? T("2 stars at  ", "2 звезды за  ") + Format(Level.TwoStarScore) + "     " : "") +
-                    T("3 stars at  ", "3 звезды за  ") + Format(Level.ThreeStarScore);
+                string note = run.Won && stars == 3 ? T("All three stars!", "Все три звезды!", "Alle drei Sterne!", "¡Las tres estrellas!") :
+                    (stars < 2 ? T("2 stars at  ", "2 звезды за  ", "2 Sterne ab  ", "2 estrellas con  ") + Format(Level.TwoStarScore) + "     " : "") +
+                    T("3 stars at  ", "3 звезды за  ", "3 Sterne ab  ", "3 estrellas con  ") + Format(Level.ThreeStarScore);
                 FitNumber(Label(card, note, 18, 330, 432, 37, 18, RoadTheme.Amber, theme.Bold, TextAnchor.MiddleCenter), 13);
-                string info = !run.Won ? T("Review the board and try a new route.", "Изучи поле и попробуй другой путь.") :
-                    owned < progress.AvailableCubes ? T("New cube!  ", "Новый куб!  ") + CubeName(progress.AvailableCubes - 1) :
-                    quests < progress.journal.Completed ? T("Quest complete!", "Задание выполнено!") :
-                    earned > 0 ? T("Collected", "Собрано") : best ? T("Best score saved", "Рекорд сохранён") : T("Route complete", "Маршрут пройден");
+                string info = !run.Won ? T("Review the board and try a new route.", "Изучи поле и попробуй другой путь.", "Schau dir das Feld an und probiere einen anderen Weg.", "Revisa el tablero y prueba otra ruta.") :
+                    owned < progress.AvailableCubes ? T("New cube!  ", "Новый куб!  ", "Neuer Würfel!  ", "¡Nuevo cubo!  ") + CubeName(progress.AvailableCubes - 1) :
+                    quests < progress.journal.Completed ? T("Quest complete!", "Задание выполнено!", "Aufgabe erfüllt!", "¡Misión cumplida!") :
+                    earned > 0 ? T("Collected", "Собрано", "Gesammelt", "Has ganado") : best ? T("Best score saved", "Рекорд сохранён", "Rekord gespeichert", "Récord guardado") : T("Route complete", "Маршрут пройден", "Ziel erreicht", "Ruta completada");
                 if (earned > 0)
                     info += "   +" + CrystalCount(earned);
                 if (progress.Coins > coinsBefore)
-                    info += "   +" + Format(progress.Coins - coinsBefore) + T(" coins", " мон.");
+                    info += "   +" + Format(progress.Coins - coinsBefore) + T(" coins", " мон.", " Münzen", " monedas");
                 FitNumber(Label(card, info, 18, 374, 432, 34, 19, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter), 13);
             }
 
             bool next = run.Won && !daily && (IsPractice || number < int.MaxValue);
-            string action = next ? IsPractice ? T("New board", "Новое поле") : T("Next Level", "Следующий уровень")
-                : run.Won ? T("Replay", "Переиграть") : T("Try Again", "Попробовать снова");
+            string action = next ? IsPractice ? T("New board", "Новое поле", "Neues Spielfeld", "Nuevo tablero") : T("Next Level", "Следующий уровень", "Nächstes Level", "Siguiente nivel")
+                : run.Won ? T("Replay", "Переиграть", "Nochmal", "Repetir") : T("Try Again", "Попробовать снова", "Erneut versuchen", "Reintentar");
             theme.Primary(card, action, 27, 432, 414, 66, () =>
             {
                 if (!next)
@@ -359,10 +375,10 @@ namespace RenkYolu.Mobile
                     NextLevel(number + 1, due);
             }, next ? "right" : "undo");
             if (next)
-                theme.Button(card, T("Replay", "Переиграть"), 27, 526, 201, 55, RoadTheme.Raised, RoadTheme.Cream, Restart);
-            theme.Button(card, T("Main Menu", "Главное меню"), next ? 240 : 27, 526, next ? 201 : 414, 55,
+                theme.Button(card, T("Replay", "Переиграть", "Nochmal", "Repetir"), 27, 526, 201, 55, RoadTheme.Raised, RoadTheme.Cream, Restart);
+            theme.Button(card, T("Main Menu", "Главное меню", "Hauptmenü", "Menú principal"), next ? 240 : 27, 526, next ? 201 : 414, 55,
                 RoadTheme.Raised, RoadTheme.Cream, ShowHome);
-            theme.Button(card, T("Review route", "Разбор пути"), 27, 601, 414, 57, RoadTheme.Panel, RoadTheme.Sky, () => Review(run));
+            theme.Button(card, T("Review route", "Разбор пути", "Weg ansehen", "Revisar ruta"), 27, 601, 414, 57, RoadTheme.Panel, RoadTheme.Sky, () => Review(run));
             if (offer) VideoOffer(card, () => due = false);
         }
 
@@ -373,18 +389,18 @@ namespace RenkYolu.Mobile
             if (bannerRoom > 0) SendAdCommand("banner", 0, bannerInset);
             modal.gameObject.SetActive(false);
             boardView.DrawPath(route);
-            phaseTitle.text = T("Your route", "Твой маршрут");
+            phaseTitle.text = T("Your route", "Твой маршрут", "Dein Weg", "Tu ruta");
             countdown.text = "";
             timerFill.gameObject.SetActive(false);
             drawNote.color = run.Won ? RoadTheme.Mint : RoadTheme.Pink;
             drawNote.text = run.Won
-                ? T("Each color match doubles your score.", "Совпадение цвета удваивает счёт.")
+                ? T("Each color match doubles your score.", "Совпадение цвета удваивает счёт.", "Jeder Farbtreffer verdoppelt deine Punkte.", "Cada casilla de tu color duplica tus puntos.")
                 : FailureText(run.Failure);
 
             float y = 819 + extraHeight * .58f;
             bool hasSteps = run.Steps.Count > 1;
             RectTransform controls = RoadTheme.Place(page, "Review", 32, y, 476, 61);
-            returnToResult = theme.Button(controls, T("Back to results", "К результатам"),
+            returnToResult = theme.Button(controls, T("Back to results", "К результатам", "Zum Ergebnis", "Volver al resultado"),
                 hasSteps ? 79 : 0, 0, hasSteps ? 318 : 476, 61, RoadTheme.Mint, RoadTheme.Ink, null);
             returnToResult.onClick.AddListener(() =>
             {
@@ -396,15 +412,15 @@ namespace RenkYolu.Mobile
             });
             if (!hasSteps)
             {
-                phaseNote.text = T("Start in the bottom left corner.", "Начни в левом нижнем углу.");
+                phaseNote.text = T("Start in the bottom left corner.", "Начни в левом нижнем углу.", "Starte in der Ecke links unten.", "Empieza en la esquina inferior izquierda.");
                 return;
             }
 
             int position = run.Steps.Count - 1;
             Button previous = theme.Button(controls, "", 0, 0, 66, 61, RoadTheme.Raised, RoadTheme.Cream, null, "left");
             Button next = theme.Button(controls, "", 410, 0, 66, 61, RoadTheme.Raised, RoadTheme.Cream, null, "right");
-            previous.name = T("Previous step", "Шаг назад");
-            next.name = T("Next step", "Шаг вперёд");
+            previous.name = T("Previous step", "Шаг назад", "Voriger Schritt", "Paso anterior");
+            next.name = T("Next step", "Шаг вперёд", "Nächster Schritt", "Paso siguiente");
             previous.onClick.AddListener(() => DisplayStep(position - 1));
             next.onClick.AddListener(() => DisplayStep(position + 1));
             DisplayStep(position);
@@ -417,14 +433,14 @@ namespace RenkYolu.Mobile
                 RoadStep step = run.Steps[position];
                 int cell = step.Kind == RoadStepKind.Fall ? run.Steps[position - 1].Cell : step.Cell;
                 RoadTile tile = Board[cell];
-                string operation = position == 0 ? T("Start", "Старт") :
-                    step.Kind == RoadStepKind.Fall ? T("Missed landing", "Срыв прыжка") :
-                    step.Kind == RoadStepKind.ShortcutBonus ? T("Shortcut +50", "Прыжок +50") :
-                    tile.Kind == TileSpecialType.Launcher ? T("Launch", "Прыжок") :
+                string operation = position == 0 ? T("Start", "Старт", "Start", "Salida") :
+                    step.Kind == RoadStepKind.Fall ? T("Missed landing", "Срыв прыжка", "Landung verfehlt", "Salto fallido") :
+                    step.Kind == RoadStepKind.ShortcutBonus ? T("Shortcut +50", "Прыжок +50", "Abkürzung +50", "Atajo +50") :
+                    tile.Kind == TileSpecialType.Launcher ? T("Launch", "Прыжок", "Sprung", "Salto") :
                     tile.IsRegular ? RoadBoardView.OperationText(tile.Operation) : "−50";
                 if (step.ColorBonus)
-                    operation += T("   Color ×2", "   Цвет ×2");
-                phaseNote.text = T("Step ", "Шаг ") + (position + 1) + " / " + run.Steps.Count + "     " + operation;
+                    operation += T("   Color ×2", "   Цвет ×2", "   Farbe ×2", "   Color ×2");
+                phaseNote.text = T("Step ", "Шаг ", "Schritt ", "Paso ") + (position + 1) + " / " + run.Steps.Count + "     " + operation;
                 scoreValue.text = Format(step.Score);
                 if (!IsPractice)
                 {
@@ -481,7 +497,8 @@ namespace RenkYolu.Mobile
 
         private string CrystalCount(int count)
         {
-            string noun = "crystals";
+            string noun = count == 1 ? T("crystal", "кристалл", "Kristall", "cristal")
+                : T("crystals", "кристаллов", "Kristalle", "cristales");
             if (language == RoadLanguage.Russian)
             {
                 int ones = count % 10;
@@ -489,22 +506,29 @@ namespace RenkYolu.Mobile
                 noun = lastTwo is >= 11 and <= 14 ? "кристаллов" :
                     ones == 1 ? "кристалл" : ones is >= 2 and <= 4 ? "кристалла" : "кристаллов";
             }
-            else if (count == 1)
-                noun = "crystal";
 
             return Format(count) + " " + noun;
         }
 
         private string FailureText(RoadFailure failure) => failure switch
         {
-            RoadFailure.InvalidPath => T("Time's up.", "Время вышло."),
-            RoadFailure.MissedBeacon => T("Light every gold sun before finishing.", "Зажги все золотые солнца до финиша."),
-            RoadFailure.WrongColor => T("The cube finished on the wrong color.", "Куб финишировал на клетке другого цвета."),
-            RoadFailure.ObstacleFinish => T("The cube stopped on an obstacle.", "Куб остановился на препятствии."),
-            RoadFailure.LauncherOffBoard => T("The launcher sent the cube off the board.", "Стрелка перебросила куб за пределы поля."),
-            RoadFailure.LauncherBlocked => T("The launcher's landing tile was blocked.", "Клетка приземления была заблокирована."),
-            RoadFailure.LauncherMissedPath => T("The launcher's landing tile was outside your route.", "Клетка приземления не входила в маршрут."),
-            RoadFailure.LauncherRevisit => T("The launcher sent the cube to a tile it had already visited.", "Стрелка вернула куб на уже пройденную клетку."),
+            RoadFailure.InvalidPath => T("Time's up.", "Время вышло.", "Zeit abgelaufen.", "Se acabó el tiempo."),
+            RoadFailure.MissedBeacon => T("Light every gold sun before finishing.", "Зажги все золотые солнца до финиша.", "Sammle vor dem Ziel alle goldenen Sonnen.", "Enciende todos los soles dorados antes de terminar."),
+            RoadFailure.WrongColor => T("The cube finished on the wrong color.", "Куб финишировал на клетке другого цвета.", "Der Würfel ist auf der falschen Farbe gelandet.", "El cubo acabó en el color equivocado."),
+            RoadFailure.ObstacleFinish => T("The cube stopped on an obstacle.", "Куб остановился на препятствии.", "Der Würfel ist auf einem Hindernis stehen geblieben.", "El cubo se detuvo en un obstáculo."),
+            RoadFailure.LauncherOffBoard => T("The launcher sent the cube off the board.",
+                "Стрелка перебросила куб за пределы поля.",
+                "Der Pfeil hat dich aus dem Spielfeld geschleudert.",
+                "La flecha lanzó el cubo fuera del tablero."),
+            RoadFailure.LauncherBlocked => T("The launcher's landing tile was blocked.", "Клетка приземления была заблокирована.", "Das Landefeld war blockiert.", "El cubo no pudo aterrizar porque la casilla estaba bloqueada."),
+            RoadFailure.LauncherMissedPath => T("The launcher's landing tile was outside your route.",
+                "Клетка приземления не входила в маршрут.",
+                "Das Landefeld lag außerhalb deines Weges.",
+                "La flecha lanzó el cubo fuera de tu ruta."),
+            RoadFailure.LauncherRevisit => T("The launcher sent the cube to a tile it had already visited.",
+                "Стрелка вернула куб на уже пройденную клетку.",
+                "Der Pfeil hat dich auf ein bereits besuchtes Feld geschickt.",
+                "La flecha lanzó el cubo a una casilla por la que ya había pasado."),
             _ => ""
         };
 

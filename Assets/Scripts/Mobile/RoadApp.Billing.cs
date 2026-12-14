@@ -25,21 +25,25 @@ namespace RenkYolu.Mobile
         private string billingState, checkoutItem;
         internal Action<string> BillingCommand;
 
-        private string ExitDemoLabel => T("Exit demo", "Выйти из демо");
+        private string ExitDemoLabel => T("Exit demo", "Выйти из демо", "Demo beenden", "Salir de la demo");
 
         private void ShowDemo()
         {
-            string title = T("Premium demo", "Премиум-демо");
+            string title = T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium");
             var card = OpenModal(title, 483);
             FitNumber(Label(card, title, 26, 21, 350, 55, 37, Cream, theme.Display), 22);
             theme.Icon(card, "crown", 196, 87, 76, Amber);
             Label(card, T("Play without ads, collect rewards without videos and equip both premium sets in the Shop.",
-                "Играй без рекламы, получай награды без видео и примеряй оба набора в магазине."),
+                "Играй без рекламы, получай награды без видео и примеряй оба набора в магазине.",
+                "Spiel werbefrei, hol Belohnungen ohne Videos und probiere beide Sets im Shop an.",
+                "Juega sin anuncios, recibe premios sin vídeos y prueba ambos conjuntos prémium en la tienda."),
                 28, 170, 412, 105, 22, Cream, theme.Body, TextAnchor.MiddleCenter);
             Label(card, T("No purchases. Demo progress disappears when you exit. Your saved game stays safe.",
-                "Без покупок. Прогресс демо исчезнет при выходе. Твоя основная игра сохранится."),
+                "Без покупок. Прогресс демо исчезнет при выходе. Твоя основная игра сохранится.",
+                "Keine Käufe. Die Demo endet ohne Speichern. Dein Spielstand bleibt erhalten.",
+                "Sin compras. Al salir, solo se borra el progreso de la demo. Tu partida queda intacta."),
                 28, 279, 412, 90, 19, Muted, theme.Body, TextAnchor.MiddleCenter);
-            theme.Primary(card, T("Start demo", "Начать демо"), 24, 390, 420, 64, StartDemo, "play");
+            theme.Primary(card, T("Start demo", "Начать демо", "Demo starten", "Probar demo"), 24, 390, 420, 64, StartDemo, "play");
         }
 
         private void StartDemo()
@@ -172,7 +176,7 @@ namespace RenkYolu.Mobile
             refreshShop = () => ShowBundle(id);
             FitNumber(Label(card, PackName(id), 26, 21, 350, 55, 37, Cream, theme.Display), 22);
             FittingRoom(card, null, id);
-            Center(card, T("All four pieces are yours to keep", "Все четыре предмета навсегда"),
+            Center(card, T("All four pieces are yours to keep", "Все четыре предмета навсегда", "Alle vier Teile gehören dir für immer", "Las cuatro piezas son tuyas para siempre"),
                 23, 325, 422, 52, 22, Mint);
             int index = 0;
             foreach (var piece in RoadShop.Items)
@@ -184,14 +188,14 @@ namespace RenkYolu.Mobile
                 Center(card, ItemName(piece), x + 35, y + 1, 163, 46, 18, Cream);
                 index++;
             }
-            Center(card, T("One-time purchase via Google Play", "Разовая покупка в Google Play"), 20, 503, 428, 44, 19, Muted);
+            Center(card, T("One-time purchase via Google Play", "Разовая покупка в Google Play", "Einmaliger Kauf über Google Play", "Pago único en Google Play"), 20, 503, 428, 44, 19, Muted);
             Checkout(card, id, 560);
         }
 
         private void ShowMembership()
         {
             if (!AdultPlayer && !InDemo) return;
-            string title = InDemo ? T("Premium demo", "Премиум-демо") : T("Ad-free pass", "Без рекламы");
+            string title = InDemo ? T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium") : T("Ad-free pass", "Без рекламы", "Werbefrei-Abo", "Pase sin anuncios");
             var card = OpenModal(title, InDemo ? 640 : 821);
             refreshShop = ShowMembership;
             FitNumber(Label(card, title, 26, 21, 350, 55, 37, Cream, theme.Display), 22);
@@ -199,22 +203,26 @@ namespace RenkYolu.Mobile
             theme.Icon(card, "spark", 124, 139, 33, Lilac);
             theme.Icon(card, "spark", 317, 119, 25, Mint);
             theme.Icon(card, "crown", 190, 105, 88, Amber);
-            Center(card, InDemo ? T("Demo mode", "Деморежим") :
-                AdFree ? T("Active", "Подписка активна") : T("Monthly subscription", "Ежемесячная подписка"),
+            Center(card, InDemo ? T("Demo mode", "Деморежим", "Demomodus", "Modo demo") :
+                AdFree ? T("Active", "Подписка активна", "Aktiv", "Activo") : T("Monthly subscription", "Ежемесячная подписка", "Monatsabo", "Suscripción mensual"),
                 35, 193, 398, 49, 26, Cream);
-            Benefit(280, T("No banners or ad breaks", "Без баннеров и рекламных пауз"));
-            Benefit(333, T("Claim rewards without videos", "Награды без просмотра видео"));
-            Benefit(386, T("Same daily reward limits", "Дневные лимиты не меняются"));
+            Benefit(280, T("No banners or ad breaks", "Без баннеров и рекламных пауз", "Keine Banner oder Werbepausen", "Sin banners ni pausas publicitarias"));
+            Benefit(333, T("Claim rewards without videos", "Награды без просмотра видео", "Belohnungen ohne Videos", "Recibe premios sin ver vídeos"));
+            Benefit(386, T("Same daily reward limits", "Дневные лимиты не меняются", "Unveränderte Tageslimits", "Se mantienen los límites diarios"));
             if (InDemo)
             {
                 Label(card, T("Both sets are available in the Shop. Items and rewards stay in this demo only.",
-                    "Оба набора доступны в магазине. Предметы и награды действуют только в демо."),
+                    "Оба набора доступны в магазине. Предметы и награды действуют только в демо.",
+                    "Beide Sets sind im Shop. Gegenstände und Belohnungen bleiben in der Demo.",
+                    "Los dos conjuntos están en la tienda. Los objetos y premios de la demo solo se pueden usar en ella."),
                     27, 439, 414, 92, 20, Muted, theme.Body, TextAnchor.MiddleCenter);
-                theme.Button(card, T("Wardrobe", "Гардероб"), 22, 548, 424, 61, Raised, Mint, ShowShop, "left");
+                theme.Button(card, T("Wardrobe", "Гардероб", "Garderobe", "Vestuario"), 22, 548, 424, 61, Raised, Mint, ShowShop, "left");
                 return;
             }
             Label(card, T("Playing is free. This pass renews monthly until cancelled in Google Play. Benefits last until the end of the paid period.",
-                "Играть можно бесплатно. Автопродление каждый месяц до отмены в Google Play. Бонусы действуют до конца оплаченного периода."),
+                "Играть можно бесплатно. Автопродление каждый месяц до отмены в Google Play. Бонусы действуют до конца оплаченного периода.",
+                "Spielen ist gratis. Monatliche Verlängerung bis zur Kündigung bei Google Play. Vorteile gelten bis zum Ende des bezahlten Zeitraums.",
+                "Jugar es gratis. El pase se renueva cada mes hasta que lo canceles en Google Play. Conservas las ventajas hasta que acabe el periodo pagado."),
                 27, 441, 414, 103, 18, Muted, theme.Body, TextAnchor.MiddleCenter);
             Checkout(card, RoadShop.AdFree, 560);
 
@@ -232,11 +240,11 @@ namespace RenkYolu.Mobile
             bool owned = packs.Contains(id);
             bool waitingForPayment = !owned && pending.Contains(id);
             bool available = prices.TryGetValue(id, out string price) && BillingCommand != null;
-            string label = owned ? (sub ? T("Manage in Google Play", "Управлять в Google Play") : T("Equip set", "Надеть набор")) :
-                waitingForPayment ? T("Payment pending", "Ожидание оплаты") :
-                !available ? T("Price unavailable", "Цена недоступна") :
-                sub ? T("Subscribe  ·  ", "Подписка  ·  ") + price + T(" / month", " / мес.") :
-                T("Buy set  ·  ", "Купить набор  ·  ") + price;
+            string label = owned ? (sub ? T("Manage in Google Play", "Управлять в Google Play", "In Google Play verwalten", "Gestionar en Google Play") : T("Equip set", "Надеть набор", "Set anlegen", "Equipar conjunto")) :
+                waitingForPayment ? T("Payment pending", "Ожидание оплаты", "Zahlung ausstehend", "Pago pendiente") :
+                !available ? T("Price unavailable", "Цена недоступна", "Preis nicht verfügbar", "Precio no disponible") :
+                sub ? T("Subscribe  ·  ", "Подписка  ·  ", "Abonnieren  ·  ", "Suscribirme  ·  ") + price + T(" / month", " / мес.", " / Monat", " / mes") :
+                T("Buy set  ·  ", "Купить набор  ·  ", "Set kaufen  ·  ", "Comprar conjunto  ·  ") + price;
             theme.Primary(card, label, 22, y, 424, 64, () =>
             {
                 if (!owned) { Request(id); return; }
@@ -246,21 +254,21 @@ namespace RenkYolu.Mobile
                     if (piece.Pack == id && Wearing(piece.Slot) != piece.Id) progress.ToggleWear(piece.Id, packs);
                 SaveLook();
             }, "crown").interactable = !billingBusy && !waitingForPayment && (owned || available);
-            string hint = billingBusy ? T("Checking Google Play…", "Проверка в Google Play…") :
-                waitingForPayment ? T("Awaiting payment confirmation", "Ожидается подтверждение оплаты") : billingState switch
+            string hint = billingBusy ? T("Checking Google Play…", "Проверка в Google Play…", "Google Play wird geprüft…", "Consultando Google Play…") :
+                waitingForPayment ? T("Awaiting payment confirmation", "Ожидается подтверждение оплаты", "Warte auf Zahlungsbestätigung", "Esperando la confirmación del pago") : billingState switch
             {
-                "cancelled" when checkoutItem == id => T("Purchase cancelled", "Покупка отменена"),
-                "failed" when checkoutItem == id => T("Could not verify. Try restoring.", "Ошибка проверки. Восстанови покупки."),
-                "restored" => T("Purchases checked", "Покупки проверены"),
-                "unavailable" => T("Google Play unavailable. Try again.", "Google Play недоступен. Повтори позже."),
-                _ => owned ? T("Active on your Play account", "Доступно в твоём аккаунте Play") :
-                    available ? T("Payment through Google Play", "Оплата через Google Play") :
-                    T("No offer from Google Play right now.", "Сейчас в Google Play нет предложения.")
+                "cancelled" when checkoutItem == id => T("Purchase cancelled", "Покупка отменена", "Kauf abgebrochen", "Compra cancelada"),
+                "failed" when checkoutItem == id => T("Could not verify. Try restoring.", "Ошибка проверки. Восстанови покупки.", "Prüfung fehlgeschlagen. Bitte wiederherstellen.", "No se pudo verificar. Restaura las compras."),
+                "restored" => T("Purchases checked", "Покупки проверены", "Käufe geprüft", "Compras verificadas"),
+                "unavailable" => T("Google Play unavailable. Try again.", "Google Play недоступен. Повтори позже.", "Google Play nicht erreichbar. Versuch es erneut.", "Google Play no está disponible. Vuelve a intentarlo."),
+                _ => owned ? T("Active on your Play account", "Доступно в твоём аккаунте Play", "In deinem Play-Konto aktiv", "Activo en tu cuenta de Google Play") :
+                    available ? T("Payment through Google Play", "Оплата через Google Play", "Zahlung über Google Play", "Pago a través de Google Play") :
+                    T("No offer from Google Play right now.", "Сейчас в Google Play нет предложения.", "Derzeit kein Angebot bei Google Play.", "Google Play no tiene ofertas ahora.")
             };
             Center(card, hint, 20, y + 77, 428, 42, 17, Muted);
-            theme.Button(card, T("Restore purchases", "Восстановить покупки"), 22, y + 128, 424, 51, Raised,
+            theme.Button(card, T("Restore purchases", "Восстановить покупки", "Käufe wiederherstellen", "Restaurar compras"), 22, y + 128, 424, 51, Raised,
                 Cream, () => Request("restore")).interactable = !billingBusy && BillingCommand != null && billingState != "unconfigured";
-            theme.Button(card, T("Wardrobe", "Гардероб"), 22, y + 187, 424, 51, Background, Mint, ShowShop, "left");
+            theme.Button(card, T("Wardrobe", "Гардероб", "Garderobe", "Vestuario"), 22, y + 187, 424, 51, Background, Mint, ShowShop, "left");
 
             void Request(string action)
             {

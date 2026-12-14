@@ -8,8 +8,8 @@ namespace RenkYolu.Mobile
     {
         private string RoundTitle => CurrentRound.Mode switch
         {
-            RoadMode.Daily => T("Daily Trail", "Тропа дня"),
-            RoadMode.Practice => T("Practice", "Тренировка"),
+            RoadMode.Daily => T("Daily Trail", "Тропа дня", "Tagespfad", "Ruta diaria"),
+            RoadMode.Practice => T("Practice", "Тренировка", "Üben", "Práctica"),
             _ => LevelTitle(Difficulty.Level)
         };
 
@@ -18,30 +18,35 @@ namespace RenkYolu.Mobile
             RefreshDay();
             RoadJournal today = progress.journal;
             RoadRound challenge = RoadRound.Daily(today.day);
-            string title = T("Daily Trail", "Тропа дня");
+            string title = T("Daily Trail", "Тропа дня", "Tagespfad", "Ruta diaria");
             RectTransform card = OpenModal(title, 655);
             theme.Icon(card, "sun", 199, 35, 70, RoadTheme.Amber);
             Label(card, title, 22, 117, 424, 48, 40, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter);
             string goal = T("Pass through every gold sun and finish on your starting color.",
-                "Пройди через все золотые солнца и финишируй на цвете старта.");
+                "Пройди через все золотые солнца и финишируй на цвете старта.",
+                "Sammle alle goldenen Sonnen und lande auf deiner Startfarbe.",
+                "Pasa por todos los soles dorados y termina en el color de salida.");
             Label(card, goal, 32, 181, 404, 83, 21, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
             RectTransform stats = theme.Box(card, "Trail records", 26, 282, 416, 111, RoadTheme.Background, 20).rectTransform;
-            ResultStat(stats, T("STREAK", "СЕРИЯ"), Format(progress.trailStreak), 2, 132, RoadTheme.Amber);
-            ResultStat(stats, T("LONGEST", "РЕКОРД"), Format(progress.longestStreak), 140, 136, RoadTheme.Pink);
-            ResultStat(stats, T("CLEARS", "ПОБЕДЫ"), Format(progress.trailsCleared), 282, 128, RoadTheme.Mint);
+            ResultStat(stats, T("STREAK", "СЕРИЯ", "SERIE", "RACHA"), Format(progress.trailStreak), 2, 132, RoadTheme.Amber);
+            ResultStat(stats, T("LONGEST", "РЕКОРД", "REKORD", "RÉCORD"), Format(progress.longestStreak), 140, 136, RoadTheme.Pink);
+            ResultStat(stats, T("CLEARS", "ПОБЕДЫ", "SIEGE", "VICTORIAS"), Format(progress.trailsCleared), 282, 128, RoadTheme.Mint);
             if (today.stars > 0)
             {
                 DrawStars(card, 172, 412, 38, today.stars);
-                Label(card, T("Best  ", "Лучший счёт  ") + Format(today.best), 20, 458, 428, 31,
+                Label(card, T("Best  ", "Лучший счёт  ", "Rekord  ", "Récord  ") + Format(today.best), 20, 458, 428, 31,
                     22, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
             }
             else
             {
                 theme.Icon(card, "gem", 220, 409, 28, RoadTheme.Mint);
-                Label(card, T("2 crystals for the first win, plus 1 for each star.", "2 кристалла за первую победу и ещё 1 за каждую звезду."),
+                Label(card, T("2 crystals for the first win, plus 1 for each star.",
+                    "2 кристалла за первую победу и ещё 1 за каждую звезду.",
+                    "2 Kristalle für den ersten Sieg und 1 für jeden Stern.",
+                    "2 cristales por la primera victoria y 1 más por cada estrella."),
                     34, 437, 400, 58, 19, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
             }
-            theme.Primary(card, today.stars > 0 ? T("Replay", "Переиграть") : T("Start Trail", "Начать маршрут"),
+            theme.Primary(card, today.stars > 0 ? T("Replay", "Переиграть", "Nochmal", "Repetir") : T("Start Trail", "Начать маршрут", "Pfad starten", "Empezar ruta"),
                 28, 513, 412, 64, () =>
                 {
                     if (RoadJournal.Today > challenge.Day)
@@ -54,11 +59,13 @@ namespace RenkYolu.Mobile
 
         private void ShowPractice()
         {
-            string title = T("Practice", "Тренировка");
+            string title = T("Practice", "Тренировка", "Üben", "Práctica");
             RectTransform card = OpenModal(title, 572);
             Label(card, title, 24, 25, 355, 50, 37, RoadTheme.Cream, theme.Display);
             Label(card, T("Take your time. Tiles stay visible and the score updates as you draw.",
-                "Играй без спешки. Клетки видны, а счёт меняется по мере рисования."),
+                "Играй без спешки. Клетки видны, а счёт меняется по мере рисования.",
+                "Lass dir Zeit. Die Felder bleiben sichtbar und du siehst beim Zeichnen deinen Punktestand.",
+                "Sin prisas. Las casillas siguen visibles y los puntos se actualizan al trazar la ruta."),
                 28, 93, 405, 87, 20, RoadTheme.Muted, theme.Body);
             for (int i = 0; i < 4; i++)
             {
@@ -73,7 +80,10 @@ namespace RenkYolu.Mobile
                         n == 4 ? RoadTheme.Muted : color, 3);
                 Label(tile, picker.name, 70, 25, 113, 61, 28, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter);
             }
-            Label(card, T("Practice boards give no stars or crystals.", "В тренировке звёзды и кристаллы не начисляются."),
+            Label(card, T("Practice boards give no stars or crystals.",
+                "В тренировке звёзды и кристаллы не начисляются.",
+                "Beim Üben gibt es keine Sterne oder Kristalle.",
+                "En la práctica no ganas estrellas ni cristales."),
                 32, 464, 404, 68, 18, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
         }
 
@@ -81,10 +91,10 @@ namespace RenkYolu.Mobile
         {
             RefreshDay();
             RoadJournal journal = progress.journal;
-            string title = T("Daily quests", "Задания дня");
+            string title = T("Daily quests", "Задания дня", "Tagesaufgaben", "Misiones diarias");
             RectTransform card = OpenModal(title, 730);
             Label(card, title, 26, 25, 350, 53, 36, RoadTheme.Cream, theme.Display);
-            Label(card, T("Win rounds to earn extra crystals.", "Побеждай и получай больше кристаллов."),
+            Label(card, T("Win rounds to earn extra crystals.", "Побеждай и получай больше кристаллов.", "Gewinne Runden für zusätzliche Kristalle.", "Gana rondas para conseguir más cristales."),
                 28, 88, 410, 49, 19, RoadTheme.Muted, theme.Body);
             for (int i = 0; i < 3; i++)
             {
@@ -103,23 +113,23 @@ namespace RenkYolu.Mobile
                 if (count > 0)
                     theme.Box(item, "Progress", 98, 87, 299f * count / goal, 10, done ? RoadTheme.Mint : RoadTheme.Amber, 5);
             }
-            Label(card, T("Rewards are collected automatically.", "Награды зачисляются автоматически."),
+            Label(card, T("Rewards are collected automatically.", "Награды зачисляются автоматически.", "Du bekommst Belohnungen automatisch.", "Los premios se recogen automáticamente."),
                 22, 594, 424, 55, 18, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter);
             ResetTimeLabel(card, 662);
         }
 
         private void ResetTimeLabel(RectTransform card, int y) =>
-            Label(card, T("New every day at 00:00 UTC", "Обновление в 00:00 UTC"), 20, y, 428, 31, 16,
+            Label(card, T("New every day at 00:00 UTC", "Обновление в 00:00 UTC", "Täglich neu um 00:00 Uhr UTC", "Cada día a las 00:00 UTC"), 20, y, 428, 31, 16,
                 RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter);
 
         private string QuestName(RoadQuest quest) => quest switch
         {
-            RoadQuest.Wins => T("Win 3 rounds", "Выиграй 3 раунда"),
-            RoadQuest.NoPeek => T("Win twice without a peek", "Выиграй дважды без подсказки"),
-            RoadQuest.LongRoute => T("Win with 8 or more tiles", "Пройди 8 клеток за победу"),
-            RoadQuest.Combo => T("Chain 4 additions in a win", "Сложи 4 числа подряд и победи"),
-            RoadQuest.TwoStars => T("Earn at least 2 stars in a round", "Получи 2 звезды за раунд"),
-            _ => T("Pick up 2 crystals on winning routes", "Подбери 2 кристалла в победных раундах")
+            RoadQuest.Wins => T("Win 3 rounds", "Выиграй 3 раунда", "Gewinne 3 Runden", "Gana 3 rondas"),
+            RoadQuest.NoPeek => T("Win twice without a peek", "Выиграй дважды без подсказки", "Gewinne zweimal ohne zu spicken", "Gana 2 veces sin usar el ojo"),
+            RoadQuest.LongRoute => T("Win with 8 or more tiles", "Пройди 8 клеток за победу", "Gewinne mit mindestens 8 Feldern", "Gana con 8 casillas o más"),
+            RoadQuest.Combo => T("Chain 4 additions in a win", "Сложи 4 числа подряд и победи", "Gewinne mit 4 Additionen in Folge", "Encadena 4 sumas y gana"),
+            RoadQuest.TwoStars => T("Earn at least 2 stars in a round", "Получи 2 звезды за раунд", "Hol in einer Runde mindestens 2 Sterne", "Gana al menos 2 estrellas en una ronda"),
+            _ => T("Pick up 2 crystals on winning routes", "Подбери 2 кристалла в победных раундах", "Sammle bei Siegen 2 Kristalle", "Recoge 2 cristales en rutas ganadoras")
         };
     }
 }
