@@ -19,7 +19,7 @@ namespace RenkYolu.Mobile
             homeDirty = false;
             Application.targetFrameRate = 30;
             phase = Phase.Home;
-            reserveBanner = adsAllowed && !AdFree && Application.platform == RuntimePlatform.Android &&
+            reserveBanner = AdultPlayer && adsAllowed && !AdFree && Application.platform == RuntimePlatform.Android &&
                 Application.internetReachability != NetworkReachability.NotReachable;
             FitCanvas(false);
             RefreshDay();
@@ -86,8 +86,10 @@ namespace RenkYolu.Mobile
             ModeButton(27, modeY, T("Daily Trail", "Тропа дня"), "sun", RoadTheme.Amber,
                 progress.journal.stars > 0 ? T("Best  ", "Рекорд  ") + Format(progress.journal.best) :
                 T("New puzzle", "Новая задача"), ShowDaily);
-            ModeButton(277, modeY, T("Practice", "Тренировка"), "infinity", RoadTheme.Sky,
+            ModeButton(193, modeY, T("Practice", "Тренировка"), "infinity", RoadTheme.Sky,
                 T("No timer", "Без таймера"), ShowPractice);
+            ModeButton(359, modeY, JuniorTitle, "star", RoadTheme.Mint,
+                T("Match shapes", "Найди фигуры"), ShowJunior);
 
             float bottom = 772 + extraHeight;
             theme.Box(page, "Divider", 36, bottom - 7, 468, 1, RoadTheme.Rim, 0);
@@ -142,12 +144,13 @@ namespace RenkYolu.Mobile
 
         private void ModeButton(float x, float y, string title, string icon, Color accent, string note, Action open)
         {
-            Button button = theme.Button(page, "", x, y, 236, 115, RoadTheme.Raised, accent, open);
+            Button button = theme.Button(page, "", x, y, 154, 115, RoadTheme.Raised, accent, open);
             button.name = title;
             RectTransform card = (RectTransform)button.transform;
-            theme.Icon(card, icon, 15, 18, 38, accent);
-            FitNumber(Label(card, title, 61, 15, 166, 43, 23, RoadTheme.Cream, theme.Display), 17);
-            FitNumber(Label(card, note, 22, 66, 192, 28, 18, accent, theme.Bold), 14);
+            theme.Icon(card, icon, 60, 10, 34, accent);
+            FitNumber(Label(card, title, 5, 45, 144, 34, 21, RoadTheme.Cream, theme.Display,
+                TextAnchor.MiddleCenter), 15);
+            FitNumber(Label(card, note, 6, 79, 142, 26, 16, accent, theme.Bold, TextAnchor.MiddleCenter), 12);
         }
 
         private string ChapterTitle(int chapter) => (chapter % 6) switch

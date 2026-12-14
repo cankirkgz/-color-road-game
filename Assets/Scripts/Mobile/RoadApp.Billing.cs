@@ -92,6 +92,8 @@ namespace RenkYolu.Mobile
 
         private void SendBilling(string action)
         {
+            if ((!AdultPlayer || InDemo) && action != "start" && action != "resume" &&
+                action != "restore" && action != "dispose") return;
             if (BillingCommand == null) return;
             try { BillingCommand(action); }
             catch (AndroidJavaException) { OnBillingEvent("status:unavailable"); }
@@ -165,6 +167,7 @@ namespace RenkYolu.Mobile
 
         private void ShowBundle(string id)
         {
+            if (!AdultPlayer) return;
             var card = OpenModal(PackName(id), 821);
             refreshShop = () => ShowBundle(id);
             FitNumber(Label(card, PackName(id), 26, 21, 350, 55, 37, Cream, theme.Display), 22);
@@ -187,6 +190,7 @@ namespace RenkYolu.Mobile
 
         private void ShowMembership()
         {
+            if (!AdultPlayer && !InDemo) return;
             string title = InDemo ? T("Premium demo", "Премиум-демо") : T("Ad-free pass", "Без рекламы");
             var card = OpenModal(title, InDemo ? 640 : 821);
             refreshShop = ShowMembership;
@@ -223,7 +227,7 @@ namespace RenkYolu.Mobile
 
         private void Checkout(RectTransform card, string id, int y)
         {
-            if (InDemo) return;
+            if (InDemo || !AdultPlayer) return;
             bool sub = id == RoadShop.AdFree;
             bool owned = packs.Contains(id);
             bool waitingForPayment = !owned && pending.Contains(id);
@@ -260,7 +264,7 @@ namespace RenkYolu.Mobile
 
             void Request(string action)
             {
-                if (InDemo || billingBusy || BillingCommand == null || (action != "restore" &&
+                if (!AdultPlayer || InDemo || billingBusy || BillingCommand == null || (action != "restore" &&
                     (!available || !prices.ContainsKey(id) || packs.Contains(id) || pending.Contains(id)))) return;
                 checkoutItem = id;
                 billingBusy = true;

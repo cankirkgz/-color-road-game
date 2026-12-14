@@ -58,7 +58,8 @@ namespace RenkYolu.Editor
                     activity.SetAttributeValue(android + "hardwareAccelerated", "true");
             Meta("com.google.android.gms.ads.APPLICATION_ID", app);
             Meta("com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT", "true");
-            document.Save(manifest);
+            File.WriteAllText(manifest, document.ToString());
+            RestrictAdStartup(Path.Combine(path, "..", "launcher", "src", "main", "AndroidManifest.xml"));
             Debug.Log("Huehop AdMob build " + (live ? "LIVE" : "TEST"));
 
             void Meta(string name, string value)
@@ -77,6 +78,38 @@ namespace RenkYolu.Editor
                     !Regex.IsMatch(value, @"\Aca-app-pub-[0-9]{16}" + suffix[0] + @"[0-9]{10}\z"))
                     throw new BuildFailedException("Missing or invalid live AdMob ID in " + key);
                 return value;
+            }
+        }
+
+        // Use the application manifest. A library's merge rules can lose to
+        // permissions added by a sibling dependency such as play-services-ads.
+        private static void RestrictAdStartup(string manifest)
+        {
+            XNamespace android = "http://schemas.android.com/apk/res/android";
+            XNamespace tools = "http://schemas.android.com/tools";
+            var doc = XDocument.Load(manifest);
+            var root = doc.Root;
+            root.SetAttributeValue(XNamespace.Xmlns + "tools", tools.NamespaceName);
+            foreach (string permission in new[]
+            {
+                "com.google.android.gms.permission.AD_ID",
+                "android.permission.ACCESS_ADSERVICES_AD_ID",
+                "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+                "android.permission.ACCESS_ADSERVICES_TOPICS"
+            })
+                RemoveFromMerge(root, "uses-permission", permission);
+
+            // No Mobile Ads provider should start when Android creates the process.
+            // HuehopAds explicitly initializes the SDK only for consent-eligible adults.
+            RemoveFromMerge(root.Element("application"), "provider", "com.google.android.gms.ads.MobileAdsInitProvider");
+            // AGP reads the launcher manifest as text when resolving versionCode.
+            // Write UTF-8 without a byte order mark so its XML parser sees '<' first.
+            File.WriteAllText(manifest, doc.ToString());
+
+            void RemoveFromMerge(XElement parent, string kind, string name)
+            {
+                parent.Elements(kind).Where(node => (string)node.Attribute(android + "name") == name).Remove();
+                parent.Add(new XElement(kind, new XAttribute(android + "name", name), new XAttribute(tools + "node", "remove")));
             }
         }
 

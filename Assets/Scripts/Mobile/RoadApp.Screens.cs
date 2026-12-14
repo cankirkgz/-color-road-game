@@ -39,8 +39,13 @@ namespace RenkYolu.Mobile
             LanguageOption(RoadLanguage.English, "English", 147);
             LanguageOption(RoadLanguage.Russian, "Русский", 214);
             UpdateSoundButton(card, 28, 330, 412);
-            theme.Button(card, T("Ad-free pass", "Без рекламы"), 28, 401, 412, 56,
-                RoadTheme.Lilac, RoadTheme.Ink, ShowMembership, "crown");
+            if (AdultPlayer || InDemo)
+                theme.Button(card, T("Ad-free pass", "Без рекламы"), 28, 401, 412, 56,
+                    RoadTheme.Lilac, RoadTheme.Ink, ShowMembership, "crown");
+            else
+                theme.Button(card, T("Restore purchases", "Восстановить покупки"), 28, 401, 412, 56,
+                    RoadTheme.Raised, RoadTheme.Cream, () => SendBilling("restore")).interactable =
+                    BillingCommand != null && !billingBusy && billingState != "unconfigured";
             theme.Button(card, InDemo ? ExitDemoLabel : T("Premium demo", "Премиум-демо"), 28, 472, 412, 56,
                 RoadTheme.Raised, RoadTheme.Mint, () => { if (InDemo) ExitDemo(); else ShowDemo(); });
             theme.Button(card, T("Privacy policy", "Политика конфиденциальности"), 28, 543, 412, 56,
@@ -285,8 +290,8 @@ namespace RenkYolu.Mobile
             bool firstClear = run.Won && !IsPractice && (daily
                 ? progress.journal.stars == 0 && CurrentRound.Day == progress.journal.day
                 : prior == null && number == progress.unlocked);
-            bool due = firstClear && !daily && !AdFree && Cadence.NewCampaignWin();
-            bool offer = firstClear && (videoReady || AdFree) && progress.CanClaimVideo;
+            bool due = firstClear && AdultPlayer && !daily && !AdFree && Cadence.NewCampaignWin();
+            bool offer = firstClear && ((AdultPlayer && videoReady) || AdFree) && progress.CanClaimVideo;
             bool best = run.Won && !IsPractice && (daily ? run.Score > progress.journal.best :
                 prior == null || run.Score > prior.best);
             if (run.Won && !IsPractice)
@@ -498,7 +503,8 @@ namespace RenkYolu.Mobile
 
         private RectTransform OpenModal(string title, float height, bool closeButton = true)
         {
-            CloseModal();
+            if (modal == null && bannerRoom > 0) SendAdCommand("banner", 0, bannerInset);
+            RemoveModal();
             pointer = NoPointer;
             modal = RoadTheme.Place(surface, title, 0, 0, Width, Height);
             float opacity = phase == Phase.Memorizing || peeking ? 1 : .86f;
@@ -513,6 +519,13 @@ namespace RenkYolu.Mobile
         }
 
         private void CloseModal()
+        {
+            RemoveModal();
+            if (bannerRoom > 0 && AdultPlayer && !AdFree && adsAllowed)
+                SendAdCommand("banner", bannerRoom, bannerInset);
+        }
+
+        private void RemoveModal()
         {
             refreshShop = null;
             shopDirty = false;

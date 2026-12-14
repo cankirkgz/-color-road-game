@@ -32,15 +32,15 @@ namespace RenkYolu.Mobile
 
         private void StartAds()
         {
-            if (platform != null || !adsAllowed || AdFree) return;
+            if (!AdultPlayer || platform != null || !adsAllowed || AdFree) return;
             try
             {
                 using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                 using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
-                platform = new AndroidJavaObject("com.cankirkgz.huehop.HuehopAds", activity, gameObject.name);
+                platform = new AndroidJavaObject("com.cankirkgz.huehop.HuehopAds", activity, gameObject.name, AdultPlayer);
                 AdCommand = (command, value, extra) => platform.Call("command", command, value, extra);
                 SendAdCommand("start");
-                SendAdCommand("banner", bannerRoom, bannerInset);
+                SendAdCommand("banner", modal == null ? bannerRoom : 0, bannerInset);
             }
             catch (AndroidJavaException error)
             {
@@ -60,7 +60,7 @@ namespace RenkYolu.Mobile
 
         private bool SendAdCommand(string command, int value = 0, int extra = 0)
         {
-            if (AdCommand == null) return false;
+            if (!AdultPlayer || AdCommand == null) return false;
             try
             {
                 AdCommand(command, value, extra);
@@ -81,7 +81,7 @@ namespace RenkYolu.Mobile
             if (bannerRoom == room && bannerInset == inset) return;
             bannerRoom = room;
             bannerInset = inset;
-            SendAdCommand("banner", room, inset);
+            SendAdCommand("banner", modal == null ? room : 0, inset);
         }
 
         private bool UpdateAds()
@@ -94,13 +94,13 @@ namespace RenkYolu.Mobile
                     FinishAd();
                 return true;
             }
-            if (!InDemo && needsConsent && phase == Phase.Home && modal == null)
+            if (AdultPlayer && !InDemo && needsConsent && phase == Phase.Home && modal == null)
             {
                 needsConsent = false;
                 OpenAd("consent", null);
                 return true;
             }
-            if (!AdFree && modal == null && phase != Phase.Home && phase != Phase.Result &&
+            if (AdultPlayer && !AdFree && modal == null && phase != Phase.Home && phase != Phase.Result &&
                 CurrentRound.Mode == RoadMode.Campaign && Difficulty.Level == progress.unlocked)
                 Cadence.Play(PlayDelta);
             return false;
@@ -108,6 +108,7 @@ namespace RenkYolu.Mobile
 
         private void OpenAd(string format, Action<bool> finished)
         {
+            if (!AdultPlayer) { finished?.Invoke(false); return; }
             if (activeAd != null) return;
             activeAd = format;
             onFinished = finished;
@@ -135,6 +136,7 @@ namespace RenkYolu.Mobile
         [Preserve]
         public void OnAdEvent(string message)
         {
+            if (!AdultPlayer) return;
             if (packs.Contains(RoadShop.AdFree) && activeAd == null) return;
             int split = message.IndexOf(':');
             if (split < 1 || !int.TryParse(message.Substring(split + 1), out int value)) return;
@@ -168,7 +170,7 @@ namespace RenkYolu.Mobile
         private void NextLevel(int number, bool due)
         {
             if (activeAd != null) return;
-            if (AdFree || !due || !breakReady)
+            if (!AdultPlayer || AdFree || !due || !breakReady)
             {
                 StartLevel(number);
                 return;

@@ -113,6 +113,12 @@ namespace RenkYolu.Mobile
                     if (progress.ToggleWear(item.Id, WardrobePacks)) SaveLook();
                 }, equipped ? "undo" : "check");
             }
+            else if (item.Pack != null && !AdultPlayer)
+            {
+                Center(card, T("Try this look in a separate game.", "Примерь этот образ в отдельной игре."),
+                    20, 583, 428, 35, 18, Muted);
+                theme.Primary(card, T("Premium demo", "Премиум-демо"), 22, 627, 424, 62, ShowDemo);
+            }
             else if (item.Pack != null)
             {
                 Center(card, T("One purchase unlocks all four pieces.", "Одна покупка откроет все четыре предмета."),
@@ -121,6 +127,13 @@ namespace RenkYolu.Mobile
             }
             else CoinOffer(card, item);
 
+            if (!AdultPlayer && !InDemo)
+            {
+                theme.Button(card, T("Quests", "Задания"), 22, 719, 424, 71, Hex(0x403770), Cream, ShowQuests, "star");
+                Center(card, T("Earn coins from levels, stars and crystals.", "Монеты за уровни, звёзды и кристаллы."),
+                    20, 797, 428, 43, 18, Muted);
+                return;
+            }
             var row = theme.Button(card, "", 22, 719, 424, 71, Hex(0x403770), Cream, ShowMembership);
             row.name = "Ad-free";
             var strip = (RectTransform)row.transform;
@@ -175,7 +188,7 @@ namespace RenkYolu.Mobile
             {
                 Coin(tile, 15, 98, 20);
                 Center(tile, Format(option.Price), 36, 92, 51, 32, 21, Amber);
-                if (option.Stamps > 0) theme.Icon(tile, "play", 74, 9, 17, Mint);
+                    if (option.Stamps > 0 && (AdultPlayer || AdFree)) theme.Icon(tile, "play", 74, 9, 17, Mint);
             }
         }
 
@@ -188,7 +201,7 @@ namespace RenkYolu.Mobile
 
         private void CoinOffer(RectTransform card, WearItem item)
         {
-            bool alternate = item.Stamps > 0;
+            bool alternate = item.Stamps > 0 && (AdultPlayer || AdFree);
             bool enough = progress.Coins >= item.Price;
             string info = enough ? T("Buy once and keep it.", "Предмет останется у тебя.") :
                 T("Coins needed: ", "Не хватает монет: ") + Format(item.Price - progress.Coins);

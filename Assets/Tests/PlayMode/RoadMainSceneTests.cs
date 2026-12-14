@@ -19,6 +19,8 @@ namespace RenkYolu.Tests
         private bool hadSave;
         private string oldLanguage;
         private bool hadLanguage;
+        private const string Audience = "Huehop.Audience.1";
+        private int previousAudience;
 
         [UnitySetUp]
         public IEnumerator OpenGame()
@@ -27,6 +29,8 @@ namespace RenkYolu.Tests
             oldSave = PlayerPrefs.GetString(Key);
             hadLanguage = PlayerPrefs.HasKey(RoadLocale.PreferenceKey);
             oldLanguage = PlayerPrefs.GetString(RoadLocale.PreferenceKey);
+            previousAudience = PlayerPrefs.GetInt(Audience, -1);
+            PlayerPrefs.SetInt(Audience, 1);
             RoadLocale.Save(RoadLanguage.English);
             PlayerPrefs.SetString(Key, JsonUtility.ToJson(new RoadProgress(Seed) { muted = true }));
             yield return SceneManager.LoadSceneAsync("MainScene");
@@ -36,6 +40,8 @@ namespace RenkYolu.Tests
         [TearDown]
         public void RestoreSave()
         {
+            if (previousAudience < 0) PlayerPrefs.DeleteKey(Audience);
+            else PlayerPrefs.SetInt(Audience, previousAudience);
             if (hadSave)
                 PlayerPrefs.SetString(Key, oldSave);
             else
@@ -450,6 +456,63 @@ namespace RenkYolu.Tests
             Click("pet_4");
             Click("Equip");
             Assert.IsTrue(Exists("Equipped"));
+        }
+
+        [UnityTest]
+        public IEnumerator FirstRunKeepsChildrenAndUnknownPlayersAwayFromAdsAndRealPurchases()
+        {
+            string firstRun = PlayerPrefs.GetString(Key);
+            foreach (string response in new[] { "5 or under", "6–8", "9–12", "13–15", "16–17", "Skip" })
+            {
+                // A preceding case may have equipped the restored set in its own save.
+                PlayerPrefs.SetString(Key, firstRun);
+                PlayerPrefs.DeleteKey(Audience);
+                yield return SceneManager.LoadSceneAsync("MainScene");
+                yield return null;
+                Assert.IsTrue(Exists("Your age group"));
+                var app = Object.FindAnyObjectByType<RoadApp>();
+                app.AdCommand = (_, _, _) => Assert.Fail("Unexpected ad or consent command");
+                app.BillingCommand = action => Assert.AreEqual("restore", action);
+                app.OnBillingEvent("owned:huehop_no_ads:0");
+                app.OnBillingEvent("price:huehop_woodland:€1.99");
+                app.OnAdEvent("consent:1");
+                Click(response);
+                yield return null;
+                Assert.AreEqual(0, PlayerPrefs.GetInt(Audience));
+                Assert.IsFalse(Exists("Your age group"));
+                Click("Settings");
+                Assert.IsFalse(Exists("Ad-free pass"));
+                Click("Restore purchases");
+                CloseModal();
+                Click("Shop");
+                Click("pet_2");
+                Assert.IsFalse(Exists("Watch ad  0/3"));
+                Click("pet_4");
+                Assert.IsFalse(Exists("View set"));
+                Assert.IsTrue(Exists("Premium demo"));
+                app.OnBillingEvent("owned:huehop_woodland:1");
+                yield return null;
+                Click("Equip");
+                Assert.IsTrue(Exists("Equipped"));
+                app.BillingCommand = null;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FirstRunStoresOnlyTheAgeDecisionAndLoadsItBeforeBilling()
+        {
+            PlayerPrefs.DeleteKey(Audience);
+            RoadLocale.Save(RoadLanguage.Russian);
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Assert.IsTrue(Exists("Твой возраст"));
+            Click("18+");
+            Assert.AreEqual(1, PlayerPrefs.GetInt(Audience));
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Assert.IsFalse(Exists("Твой возраст"));
+            Click("Настройки");
+            Assert.IsTrue(Exists("Без рекламы"));
         }
 
         [UnityTest]

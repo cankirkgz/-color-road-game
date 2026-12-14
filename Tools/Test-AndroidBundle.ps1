@@ -34,6 +34,14 @@ if ($app.package -ne 'com.cankirkgz.renkyolu') { throw "Unexpected package $($ap
 if ([int]$app.'uses-sdk'.targetSdkVersion -lt 36) { throw 'Expected target API 36 or above.' }
 if ($app.application.debuggable -eq 'true') { throw 'Debuggable app.' }
 $permissions = $app.'uses-permission'.name
+foreach ($permission in $permissions) {
+    if ($permission -eq 'com.google.android.gms.permission.AD_ID' -or $permission -like 'android.permission.ACCESS_ADSERVICES_*') {
+        throw "Unexpected advertising permission $permission"
+    }
+}
+if ($app.application.provider.name -contains 'com.google.android.gms.ads.MobileAdsInitProvider') {
+    throw 'Mobile Ads must not start before the local audience decision.'
+}
 foreach ($permission in 'com.android.vending.BILLING', 'android.permission.INTERNET') {
     if ($permissions -notcontains $permission) { throw "Missing permission $permission" }
 }
