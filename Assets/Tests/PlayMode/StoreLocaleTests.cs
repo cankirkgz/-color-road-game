@@ -30,6 +30,35 @@ namespace RenkYolu.Tests
         }
 
         [UnityTest]
+        public IEnumerator NegativeFinishStaysOnLevelTwelveInTurkish()
+        {
+            RoadLocale.Save(RoadLanguage.Turkish);
+            var before = new RoadProgress(Seed) { muted = true, unlocked = 12 };
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(before));
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Click("Devam et  ·  Bölüm 12");
+            Click("Çizime başla");
+            foreach (int cell in new[] { 0, 4, 5, 6, 10, 14, 15 })
+                Drag(cell, cell);
+            Click("Rotayı onayla");
+            yield return WaitForResult("Kazanmak için en az 1 puanla bitir.");
+            yield return new WaitForSecondsRealtime(.5f);
+            Assert.IsTrue(Exists("-70"));
+            Assert.IsFalse(Exists("Sonraki bölüm"));
+            Assert.IsTrue(Exists("Tekrar dene"));
+            var after = SavedGame();
+            Assert.AreEqual(12, after.unlocked);
+            Assert.AreEqual(0, after.TotalStars);
+            Assert.AreEqual(before.Coins, after.Coins);
+            Assert.AreEqual(0, after.TotalShards);
+            RenderStoreScreen("tr-TR", "NegativeFinish");
+            Click("Tekrar dene");
+            Assert.IsTrue(Exists("Bölüm 12"));
+            Assert.IsTrue(Exists("Tahtayı ezberle"));
+        }
+
+        [UnityTest]
         public IEnumerator LocalizedJourney()
         {
             foreach (string locale in new[] { "de-DE", "es-ES", "tr-TR" })
