@@ -133,9 +133,15 @@ PowerShell 7.3 ve üzeriyle paket doğrulaması çalıştırılabilir. İlk komu
 
 Android ödeme köprüsü için `pwsh -NoProfile -File Native/Tests/Test-Billing.ps1` komutu gerçek Billing sınıfları ve geçici, bellekte üretilen bir anahtarla imza denetimlerini, bekleyen ödemeleri, geri yüklemeyi, eşzamanlı fiyat sorgularını ve işlem onaylarını sınar. Bağımlılıkları ilk çalıştırmada indirip SHA-256 değerlerini denetler. Play hesabı kullanmaz.
 
+### Google Play incelemesi için erişim
+
+Ana ekrandaki dişli simgesi → **Settings → Premium demo → Start demo** yolu herkes için çevrimdışı çalışır. Hesap, ödeme veya süre sınırlaması yoktur. Shop ekranında her sekmenin üçüncü ve dördüncü eşyalarını **Equip** ile kullan. Damga ödülünü ve bir bölümü ilk kez bitirince gelen kristalleri video izlemeden alabilirsin. **Exit demo** önceki kaydı geri getirir. Demo ilerlemesi, seçilen eşyalar ve ödüller ana kayda eklenmez. Demo gerçek abonelik başlatmaz veya satın alma hakkı tanımlamaz.
+
+[Play erişim beyanındaki](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en) yolu yükleyeceğin imzalı pakette de dene. Demo eklenmeden önce alınmış paketleri bu beyanla gönderme.
+
 ### Play Console öncesi kontrol
 
-1. [Gizlilik sayfası taslağında](Docs/privacy.html) `{{PUBLISHER_NAME}}` ve `{{PRIVACY_EMAIL}}` alanlarını doldur. Uygulama içindeki metinle iletişim ve saklama koşullarının tutarlı olduğunu doğrula. Sayfayı herkese açık bir HTTPS adresinde yayımla ve [veri politikasına](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) göre mağazaya ekle.
+1. [Gizlilik sayfası taslağında](Docs/privacy.html) yayıncı adını doğrula ve `{{PRIVACY_EMAIL}}` alanlarını doldur. Uygulama içindeki metinle iletişim ve saklama koşullarının tutarlı olduğunu doğrula. Sayfayı herkese açık bir HTTPS adresinde yayımla ve [veri politikasına](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) göre mağazaya ekle.
 2. [AdMob veri açıklamaları](https://developers.google.com/admob/android/privacy/play-data-disclosure), UMP, Google Play ödemeleri ve gerçek veri kullanımını dikkate alarak veri güvenliği, reklam, hedef kitle ve yaş derecelendirmesi formlarını doldur. Hedef kitle çocukları kapsıyorsa reklam ve onay ayarlarını ayrıca değerlendir.
 3. Dahili test kanalında iki dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
 
