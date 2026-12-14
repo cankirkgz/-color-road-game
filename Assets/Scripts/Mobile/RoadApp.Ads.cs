@@ -190,7 +190,7 @@ namespace RenkYolu.Mobile
 
         private void VideoOffer(RectTransform card, Action waiveBreak)
         {
-            RectTransform offer = theme.Box(card, "Video reward", 27, 673, 414, 114,
+            RectTransform offer = theme.Box(card, "Video reward", 27, card.rect.height - 137, 414, 114,
                 RoadTheme.Background, 23).rectTransform;
             string title = (AdFree ? T("Collect", "Забрать", "Abholen", "Recoger", "Topla") : T("Watch ad", "Смотреть рекламу", "Werbespot", "Ver anuncio", "Reklam izle")) + "   +" + RoadProgress.VideoCrystals +
                 T(" crystals", " кристалла", " Kristalle", " cristales", " kristal");

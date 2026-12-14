@@ -67,17 +67,25 @@ namespace RenkYolu.Mobile
                 Color.clear, Color.clear, () => { bounce = .52f; sounds.Hop(); });
             pet.name = "Hop";
 
-            int chapter = (ContinueAt - 1) / 12;
-            int completed = (ContinueAt - 1) % 12;
-            RectTransform panel = theme.Box(page, "Journey", 27, y, 486, 153, RoadTheme.Panel, 28).rectTransform;
+            RoadStarGoal goal = progress.StarGoal;
+            int chapter = (ContinueAt - 1) / RoadStarGoal.ChapterSize;
+            int completed = (ContinueAt - 1) % RoadStarGoal.ChapterSize + (goal.Blocked ? 1 : 0);
+            float inset = goal.Active ? 49 : 0;
+            RectTransform panel = theme.Box(page, "Journey", 27, y - inset, 486, 153 + inset, RoadTheme.Panel, 28).rectTransform;
             Label(panel, ChapterTitle(chapter), 23, 11, 346, 29, 20, RoadTheme.Cream, theme.Bold);
-            Label(panel, completed + " / 12", 365, 11, 98, 29, 18, RoadTheme.Muted, theme.Bold, TextAnchor.MiddleRight);
-            for (int i = 0; i < 12; i++)
+            Label(panel, completed + " / " + RoadStarGoal.ChapterSize, 365, 11, 98, 29, 18, RoadTheme.Muted, theme.Bold, TextAnchor.MiddleRight);
+            for (int i = 0; i < RoadStarGoal.ChapterSize; i++)
                 theme.Box(panel, "Progress", 24 + i * 36.9f, 47, 32, 6,
                     i < completed ? RoadTheme.Mint : i == completed ? RoadTheme.Amber : RoadTheme.Rim, 3);
 
-            string action = ContinueAt == 1 ? T("Play", "Играть", "Spielen", "Jugar", "Oyna") : T("Continue to Level ", "Продолжить с уровня ", "Weiter mit Level ", "Ir al nivel ", "Devam et  ·  Bölüm ") + Format(ContinueAt);
-            Button play = theme.Primary(panel, action, 14, 68, 458, 66, () => StartLevel(ContinueAt), "play");
+            if (goal.Active)
+                DrawStarGoal(panel, goal, 16, 63, 454);
+            string action = goal.Blocked ? ChooseLevelLabel : ContinueAt == 1 ? T("Play", "Играть", "Spielen", "Jugar", "Oyna") : T("Continue to Level ", "Продолжить с уровня ", "Weiter mit Level ", "Ir al nivel ", "Devam et  ·  Bölüm ") + Format(ContinueAt);
+            Button play = theme.Primary(panel, action, 14, 68 + inset, 458, 66, () =>
+            {
+                if (goal.Blocked) ShowLevels(-1);
+                else StartLevel(ContinueAt);
+            }, goal.Blocked ? "list" : "play");
             if (ContinueAt == 1)
                 play.GetComponentInChildren<Text>().resizeTextMaxSize = 29;
 
@@ -129,6 +137,29 @@ namespace RenkYolu.Mobile
                     theme.Icon(box, icon, 44, 14, 42, accent);
                 Label(box, title, 0, 60, 130, 30, 20, RoadTheme.Cream, theme.Bold, TextAnchor.MiddleCenter);
             }
+        }
+
+        private string ChooseLevelLabel => T("Choose a level", "Выбрать уровень", "Level wählen", "Elegir nivel", "Bölüm seç");
+
+        private void DrawStarGoal(RectTransform parent, RoadStarGoal goal, float x, float y, float width)
+        {
+            bool met = goal.Missing == 0;
+            Color accent = met ? RoadTheme.Mint : RoadTheme.Amber;
+            RectTransform strip = theme.Box(parent, "Star goal", x, y, width, 43, RoadTheme.Background, 16).rectTransform;
+            theme.Icon(strip, "star", 11, 9, 25, RoadTheme.Amber);
+            Label(strip, goal.Stars + " / " + goal.Required, 41, 1, 78, 40, 17, accent, theme.Display);
+            theme.Box(strip, "Divider", 121, 10, 2, 23, RoadTheme.Rim, 1);
+            string message = goal.Blocked
+                ? T("Stars needed for Level {0} · {1}", "До уровня {0} не хватает звёзд · {1}",
+                    "Fehlende Sterne für Level {0} · {1}", "Faltan {1} para el nivel {0}", "Bölüm {0} için {1} yıldız daha")
+                : goal.ClearedLast
+                    ? T("Level {0} unlocked!", "Уровень {0} открыт!", "Level {0} freigeschaltet!", "¡Nivel {0} desbloqueado!", "Bölüm {0} açıldı!")
+                    : met ? T("Star goal reached!", "Звёзды собраны!", "Sternziel erreicht!", "¡Meta de estrellas lograda!", "Yıldız hedefi tamam!")
+                    : T("Goal for Level {0}", "Цель для уровня {0}", "Ziel für Level {0}", "Objetivo del nivel {0}", "Bölüm {0} için yıldız hedefi");
+            FitNumber(Label(strip, string.Format(message, Format(goal.Last + 1), goal.Missing),
+                134, 2, width - (met ? 177 : 146), 39, 17, met ? accent : RoadTheme.Cream, theme.Bold,
+                TextAnchor.MiddleCenter), 12);
+            if (met) theme.Icon(strip, "check", width - 34, 10, 23, accent);
         }
 
         private void AnimateHome()

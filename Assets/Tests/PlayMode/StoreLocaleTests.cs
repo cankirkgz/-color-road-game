@@ -30,6 +30,56 @@ namespace RenkYolu.Tests
         }
 
         [UnityTest]
+        public IEnumerator TurkishStarGoalBlocksContinueAndOpensTheRightLevelAfterAReplay()
+        {
+            const int seed = 48;
+            var p = new RoadProgress(seed) { muted = true };
+            for (int i = 1; i <= 5; i++)
+            {
+                var round = RoadRound.Campaign(seed, i);
+                p.Complete(round, round.Play(round.Level.Solution.ShortRoute), false);
+            }
+            RoadLocale.Save(RoadLanguage.Turkish);
+            PlayerPrefs.SetString(Key, JsonUtility.ToJson(p));
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Click("Devam et  ·  Bölüm 6");
+            var app = Object.FindAnyObjectByType<RoadApp>();
+            Click("Çizime başla");
+            foreach (int cell in app.CurrentRound.Level.Solution.ShortRoute)
+                Drag(cell, cell);
+            Click("Rotayı onayla");
+            yield return WaitForResult("Bölüm 7 için 1 yıldız daha");
+            yield return new WaitForSecondsRealtime(.7f);
+            Assert.IsTrue(Exists("7 / 8"));
+            Assert.IsFalse(Exists("Sonraki bölüm"));
+            Assert.AreEqual(6, SavedGame().unlocked);
+            RenderStoreScreen("tr-TR", "StarResult");
+            Click("Bölüm seç");
+            Assert.IsFalse(ButtonNamed("Bölüm 7").interactable);
+            CloseModal();
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            Assert.IsTrue(Exists("Bölüm 7 için 1 yıldız daha"));
+            RenderStoreScreen("tr-TR", "StarHome");
+            Click("Bölüm seç");
+            RenderStoreScreen("tr-TR", "StarLevels");
+            Click("Bölüm 1");
+            app = Object.FindAnyObjectByType<RoadApp>();
+            Click("Çizime başla");
+            foreach (int cell in app.CurrentRound.Level.Solution.BestRoute)
+                Drag(cell, cell);
+            Click("Rotayı onayla");
+            yield return WaitForResult("Bölüm 7 açıldı!");
+            yield return new WaitForSecondsRealtime(.7f);
+            Assert.AreEqual(7, SavedGame().unlocked);
+            Assert.AreEqual(9, SavedGame().TotalStars);
+            RenderStoreScreen("tr-TR", "StarUnlock");
+            Click("Bölüm 7");
+            Assert.AreEqual(7, app.CurrentRound.Level.Difficulty.Level);
+        }
+
+        [UnityTest]
         public IEnumerator NegativeFinishStaysOnLevelTwelveInTurkish()
         {
             RoadLocale.Save(RoadLanguage.Turkish);

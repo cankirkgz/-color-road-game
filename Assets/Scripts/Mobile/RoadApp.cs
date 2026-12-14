@@ -298,7 +298,7 @@ namespace RenkYolu.Mobile
             float shift = extraHeight * .58f;
             theme.Scenery(page, -extraHeight - 40, 620 + 2 * extraHeight, true);
             float top = 18 - shift;
-            string header = CurrentRound.Mode == RoadMode.Campaign ? ChapterTitle((Difficulty.Level - 1) / 12) : Application.productName;
+            string header = CurrentRound.Mode == RoadMode.Campaign ? ChapterTitle((Difficulty.Level - 1) / RoadStarGoal.ChapterSize) : Application.productName;
             if (InDemo) header = T("Demo  ·  Progress not saved", "Демо  ·  Игра не сохраняется", "Demo  ·  Ohne Speichern", "Demo  ·  No se guarda el progreso", "Demo  ·  İlerleme kaydedilmez");
             Label(page, header.ToUpper(numberCulture), 30, top, 354, 23, 16, RoadTheme.Sky, theme.Bold);
             FitNumber(Label(page, RoundTitle, 29, top + 22, 304, 52, 37, RoadTheme.Cream, theme.Display), 20);
@@ -348,9 +348,11 @@ namespace RenkYolu.Mobile
             confirmButton = theme.Button(page, T("Confirm Route", "Подтвердить маршрут", "Weg bestätigen", "Confirmar ruta", "Rotayı onayla"), confirmX, actions, 508 - confirmX, 61,
                 RoadTheme.Mint, RoadTheme.Ink, ConfirmRoute);
             skipButton = theme.Button(page, T("Draw now", "Рисовать", "Jetzt zeichnen", "Trazar ahora", "Çizime başla"), 32, actions, 476, 61, RoadTheme.Mint, RoadTheme.Ink, StartDrawing, "right");
+            int savedStars = CurrentRound.Mode == RoadMode.Campaign ? progress.Find(Difficulty.Level)?.stars ?? 0 : 0;
             SetPhase(Phase.Memorizing, memorySeconds, T("Memorize the board", "Запомни поле", "Präge dir das Feld ein", "Memoriza el tablero", "Tahtayı ezberle"),
                 memorySeconds > Difficulty.MemorySeconds ? T("Memory bonus   +5s", "Бонус памяти   +5 с", "Mehr Zeit zum Merken   +5s", "Tiempo extra   +5 s", "Ezber bonusu   +5 sn") :
                     T("Remember the starting color and values.", "Запомни цвет старта и числа.", "Merk dir die Startfarbe und die Zahlen.", "Recuerda el color de salida y los números.", "Başlangıç rengini ve sayıları aklında tut."),
+                savedStars is 1 or 2 ? StarThresholds(savedStars) :
                 T("Aim for 3 stars", "Цель на 3 звезды", "Ziel für 3 Sterne", "Objetivo de 3 estrellas", "3 yıldız hedefi") + "   " + Format(Level.ThreeStarScore), RoadTheme.Amber);
             UpdateGoal();
         }

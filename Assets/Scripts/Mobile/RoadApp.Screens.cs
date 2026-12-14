@@ -161,15 +161,18 @@ namespace RenkYolu.Mobile
 
         private void ShowLevels(int batch)
         {
-            int last = (progress.unlocked - 1) / 12;
-            int visible = Math.Min(last + 1, (int.MaxValue - 1) / 12);
+            RoadStarGoal goal = progress.StarGoal;
+            int last = (progress.unlocked - 1) / RoadStarGoal.ChapterSize;
+            int visible = Math.Min(last + 1, (int.MaxValue - 1) / RoadStarGoal.ChapterSize);
             batch = batch < 0 ? last : Math.Min(batch, visible);
+            bool showGoal = goal.Active && batch == last;
+            float offset = showGoal ? 85 : 0;
             string title = T("Levels", "Уровни", "Level", "Niveles", "Bölümler");
-            RectTransform card = OpenModal(title, 748);
+            RectTransform card = OpenModal(title, 748 + offset);
             Label(card, title, 26, 22, 349, 52, 39, RoadTheme.Cream, theme.Display);
             Label(card, ChapterTitle(batch), 27, 82, 309, 34, 21, RoadTheme.Sky, theme.Bold);
-            long first = (long)batch * 12 + 1;
-            long end = Math.Min(first + 11, int.MaxValue);
+            long first = (long)batch * RoadStarGoal.ChapterSize + 1;
+            long end = Math.Min(first + RoadStarGoal.ChapterSize - 1, int.MaxValue);
             FitNumber(Label(card, Format(first) + "–" + Format(end), 276, 82, 163, 34, 18, RoadTheme.Muted,
                 theme.Bold, TextAnchor.MiddleRight), 12);
 
@@ -195,10 +198,11 @@ namespace RenkYolu.Mobile
             {
                 int number = (int)(first + i);
                 bool active = number <= progress.unlocked;
-                bool current = number == progress.unlocked;
+                bool current = number == progress.unlocked && !goal.Blocked;
                 RoadLevelRecord record = active ? progress.Find(number) : null;
+                bool improve = goal.Blocked && goal.Includes(number) && (record?.stars ?? 0) < 3;
                 Vector2 pos = Point(i);
-                if (current)
+                if (current || improve)
                     theme.Box(card, "Halo", pos.x - 56, pos.y - 43, 112, 86, RoadTheme.Amber, 27);
                 Button tile = theme.Button(card, "", pos.x - 51, pos.y - 38, 102, 76,
                     current ? RoadTheme.Mint : active ? RoadTheme.Raised : RoadTheme.Rim, RoadTheme.Ink, () => StartLevel(number));
@@ -219,15 +223,26 @@ namespace RenkYolu.Mobile
                 }
             }
 
-            theme.Icon(card, "sun", 31, 571, 28, RoadTheme.Amber);
+            if (showGoal)
+            {
+                DrawStarGoal(card, goal, 25, 563, 418);
+                string hint = goal.Blocked
+                    ? T("Replay a highlighted level to earn more stars.", "Переиграй выделенный уровень, чтобы получить больше звёзд.",
+                        "Hol mehr Sterne in einem markierten Level.", "Repite un nivel marcado para mejorar.", "Daha çok yıldız için sarı çerçeveli bir bölüm seç.")
+                    : T("Your best stars count once per level in this region.", "В этой области учитывается лучший результат каждого уровня.",
+                        "Pro Level dieser Region zählen deine besten Sterne.", "Cuenta tu mejor resultado de cada nivel de esta zona.",
+                        "Bu bölgede her bölümün en iyi yıldız sayısı geçerli.");
+                FitNumber(Label(card, hint, 24, 610, 420, 39, 16, RoadTheme.Muted, theme.Body, TextAnchor.MiddleCenter), 13);
+            }
+            theme.Icon(card, "sun", 31, 571 + offset, 28, RoadTheme.Amber);
             FitNumber(Label(card, T("Light every sun for 2 extra crystals.", "Зажги все солнца и получи 2 кристалла.", "Sammle alle Sonnen für 2 Extrakristalle.", "Enciende todos los soles y gana 2 cristales extra.", "2 ek kristal için tüm güneşleri yak."),
-                70, 568, 378, 34, 18, RoadTheme.Amber, theme.Bold), 14);
-            Label(card, T("Total score", "Общий счёт", "Gesamtpunkte", "Puntos totales", "Toplam puan"), 30, 610, 165, 32, 19, RoadTheme.Muted, theme.Body);
-            FitNumber(Label(card, Format(progress.TotalScore), 194, 607, 242, 37, 22,
+                70, 568 + offset, 378, 34, 18, RoadTheme.Amber, theme.Bold), 14);
+            Label(card, T("Total score", "Общий счёт", "Gesamtpunkte", "Puntos totales", "Toplam puan"), 30, 610 + offset, 165, 32, 19, RoadTheme.Muted, theme.Body);
+            FitNumber(Label(card, Format(progress.TotalScore), 194, 607 + offset, 242, 37, 22,
                 RoadTheme.Cream, theme.Bold, TextAnchor.MiddleRight), 13);
-            theme.Button(card, T("Previous", "Назад", "Zurück", "Anterior", "Önceki"), 25, 661, 196, 59, RoadTheme.Raised,
+            theme.Button(card, T("Previous", "Назад", "Zurück", "Anterior", "Önceki"), 25, 661 + offset, 196, 59, RoadTheme.Raised,
                 RoadTheme.Cream, () => ShowLevels(batch - 1), "left").interactable = batch > 0;
-            theme.Button(card, T("Next", "Далее", "Weiter", "Siguiente", "Sonraki"), 247, 661, 196, 59, RoadTheme.Raised,
+            theme.Button(card, T("Next", "Далее", "Weiter", "Siguiente", "Sonraki"), 247, 661 + offset, 196, 59, RoadTheme.Raised,
                 RoadTheme.Cream, () => ShowLevels(batch + 1), "right").interactable = batch < visible;
         }
 
@@ -285,6 +300,10 @@ namespace RenkYolu.Mobile
                 () => ShowCollection(batch + 1), "right").interactable = (batch + 1) * 6 < RoadProgress.CubeCount;
         }
 
+        private string StarThresholds(int stars) =>
+            (stars < 2 ? T("2 stars at  ", "2 звезды за  ", "2 Sterne ab  ", "2 estrellas con  ", "2 yıldız için  ") + Format(Level.TwoStarScore) + "     " : "") +
+            T("3 stars at  ", "3 звезды за  ", "3 Sterne ab  ", "3 estrellas con  ", "3 yıldız için  ") + Format(Level.ThreeStarScore);
+
         private void ShowResult(RoadRun run)
         {
             phase = Phase.Result;
@@ -299,6 +318,7 @@ namespace RenkYolu.Mobile
                 for (int i = 0; i < 3; i++)
                     scoreStars[i].color = stars > i ? RoadTheme.Amber : RoadTheme.Rim;
             int number = Difficulty.Level;
+            int frontier = progress.unlocked;
             int before = progress.TotalShards;
             long coinsBefore = progress.Coins;
             int owned = progress.AvailableCubes;
@@ -308,7 +328,6 @@ namespace RenkYolu.Mobile
             bool firstClear = run.Won && !IsPractice && (daily
                 ? progress.journal.stars == 0 && CurrentRound.Day == progress.journal.day
                 : prior == null && number == progress.unlocked);
-            bool due = firstClear && AdultPlayer && !daily && !AdFree && Cadence.NewCampaignWin();
             bool offer = firstClear && ((AdultPlayer && videoReady) || AdFree) && progress.CanClaimVideo;
             bool best = run.Won && !IsPractice && (daily ? run.Score > progress.journal.best :
                 prior == null || run.Score > prior.best);
@@ -318,9 +337,15 @@ namespace RenkYolu.Mobile
                 SaveProgress();
             }
 
+            RoadStarGoal goal = run.Won && CurrentRound.Mode == RoadMode.Campaign ? progress.StarGoalAt(frontier) : default;
+            bool showGoal = goal.Includes(number);
+            bool choose = showGoal && goal.Blocked;
+            bool opened = showGoal && goal.ClearedLast && !choose;
+            bool due = firstClear && !choose && AdultPlayer && !daily && !AdFree && Cadence.NewCampaignWin();
+            float offset = showGoal ? 55 : 0;
             int earned = progress.TotalShards - before;
             sounds.Result(run.Won);
-            RectTransform card = OpenModal("Result", offer ? 810 : 690, false);
+            RectTransform card = OpenModal("Result", (offer ? 810 : 690) + offset, false);
             if (firstClear && FamilyPlayer && CanReserveBanner)
             {
                 reserveBanner = true;
@@ -350,8 +375,7 @@ namespace RenkYolu.Mobile
             else
             {
                 string note = run.Won && stars == 3 ? T("All three stars!", "Все три звезды!", "Alle drei Sterne!", "¡Las tres estrellas!", "Üç yıldız da senin!") :
-                    (stars < 2 ? T("2 stars at  ", "2 звезды за  ", "2 Sterne ab  ", "2 estrellas con  ", "2 yıldız için  ") + Format(Level.TwoStarScore) + "     " : "") +
-                    T("3 stars at  ", "3 звезды за  ", "3 Sterne ab  ", "3 estrellas con  ", "3 yıldız için  ") + Format(Level.ThreeStarScore);
+                    StarThresholds(stars);
                 FitNumber(Label(card, note, 18, 330, 432, 37, 18, RoadTheme.Amber, theme.Bold, TextAnchor.MiddleCenter), 13);
                 string info = !run.Won ? T("Review the board and try a new route.", "Изучи поле и попробуй другой путь.", "Schau dir das Feld an und probiere einen anderen Weg.", "Revisa el tablero y prueba otra ruta.", "Tahtayı incele ve yeni bir rota dene.") :
                     owned < progress.AvailableCubes ? T("New cube!  ", "Новый куб!  ", "Neuer Würfel!  ", "¡Nuevo cubo!  ", "Yeni küp!  ") + CubeName(progress.AvailableCubes - 1) :
@@ -364,23 +388,31 @@ namespace RenkYolu.Mobile
                 FitNumber(Label(card, info, 18, 374, 432, 34, 19, RoadTheme.Mint, theme.Bold, TextAnchor.MiddleCenter), 13);
             }
 
-            bool next = run.Won && !daily && (IsPractice || number < int.MaxValue);
-            string action = next ? IsPractice ? T("New board", "Новое поле", "Neues Spielfeld", "Nuevo tablero", "Yeni tahta") : T("Next Level", "Следующий уровень", "Nächstes Level", "Siguiente nivel", "Sonraki bölüm")
+            if (showGoal) DrawStarGoal(card, goal, 27, 420, 414);
+            bool next = run.Won && !daily && (IsPractice || number < progress.unlocked);
+            bool secondaryReplay = choose || next;
+            string action = choose ? ChooseLevelLabel : opened ? LevelTitle(progress.unlocked) :
+                next ? IsPractice ? T("New board", "Новое поле", "Neues Spielfeld", "Nuevo tablero", "Yeni tahta") : T("Next Level", "Следующий уровень", "Nächstes Level", "Siguiente nivel", "Sonraki bölüm")
                 : run.Won ? T("Replay", "Переиграть", "Nochmal", "Repetir", "Tekrar oyna") : T("Try Again", "Попробовать снова", "Erneut versuchen", "Reintentar", "Tekrar dene");
-            theme.Primary(card, action, 27, 432, 414, 66, () =>
+            theme.Primary(card, action, 27, 432 + offset, 414, 66, () =>
             {
-                if (!next)
+                if (choose)
+                {
+                    ShowHome();
+                    ShowLevels(-1);
+                }
+                else if (!next)
                     Restart();
                 else if (IsPractice)
                     StartPractice(Board.Size);
                 else
-                    NextLevel(number + 1, due);
-            }, next ? "right" : "undo");
-            if (next)
-                theme.Button(card, T("Replay", "Переиграть", "Nochmal", "Repetir", "Tekrar oyna"), 27, 526, 201, 55, RoadTheme.Raised, RoadTheme.Cream, Restart);
-            theme.Button(card, T("Main Menu", "Главное меню", "Hauptmenü", "Menú principal", "Ana menü"), next ? 240 : 27, 526, next ? 201 : 414, 55,
+                    NextLevel(opened ? progress.unlocked : number + 1, due);
+            }, choose ? "list" : next ? "right" : "undo");
+            if (secondaryReplay)
+                theme.Button(card, T("Replay", "Переиграть", "Nochmal", "Repetir", "Tekrar oyna"), 27, 526 + offset, 201, 55, RoadTheme.Raised, RoadTheme.Cream, Restart);
+            theme.Button(card, T("Main Menu", "Главное меню", "Hauptmenü", "Menú principal", "Ana menü"), secondaryReplay ? 240 : 27, 526 + offset, secondaryReplay ? 201 : 414, 55,
                 RoadTheme.Raised, RoadTheme.Cream, ShowHome);
-            theme.Button(card, T("Review route", "Разбор пути", "Weg ansehen", "Revisar ruta", "Rotayı incele"), 27, 601, 414, 57, RoadTheme.Panel, RoadTheme.Sky, () => Review(run));
+            theme.Button(card, T("Review route", "Разбор пути", "Weg ansehen", "Revisar ruta", "Rotayı incele"), 27, 601 + offset, 414, 57, RoadTheme.Panel, RoadTheme.Sky, () => Review(run));
             if (offer) VideoOffer(card, () => due = false);
         }
 
