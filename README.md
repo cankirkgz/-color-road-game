@@ -56,7 +56,9 @@ Bakiyeyi kayıtlı başarılardan ve toplam harcamadan hesaplıyoruz. Eski oyunc
 
 Android derlemesi Google Mobile Ads 25.5.0 ve User Messaging Platform 4.0.0 kullanır. `Assets/Editor/RoadAdsBuild.cs` Unity'nin ürettiği Gradle projesine bağımlılıkları, manifest ayarlarını ve `Native/Android/HuehopAds.java` dosyasını ekler. Unity Editor ve Windows sürümleri reklam istemez.
 
-İlk menü karesi çizildikten sonra Play aboneliği kontrol edilir. Reklamsız kullanım hakkı yoksa veya ödeme kapalı bir test sürümündeysek UMP izin durumu güncellenir. İzin formu gerekiyorsa ana menüde gösterilir. Ayarlarda **Privacy choices / Конфиденциальность** seçeneği UMP gerekli gördüğünde görünür. SDK yalnızca UMP reklam isteğine izin verdiğinde yükleme yapar. [Google'ın UMP kılavuzu](https://developers.google.com/admob/android/privacy) izin mesajı kurulumu ve testini açıklar.
+İlk açılışta altı yaş aralığı eşit seçeneklerle sunulur. 18 yaşından küçük oyuncular ve soruyu atlayanlar için reklamlar, UMP ve yeni gerçek para işlemleri kapalıdır. Android yalnızca yetişkin seçimi yapılıp yapılmadığını uygulamanın yedeklenmeyen alanına yazar. Google Play önceki satın alımları geri yükleyebilir. **Junior / Малышам** modunda 3×3 tahtada şekil ve renk eşleştirilir. Süre, puan cezası ve reklam yoktur.
+
+İlk menü karesi çizildikten sonra Play aboneliği kontrol edilir. Yalnızca 18+ seçimi yapan ve reklamsız kullanım hakkı bulunmayan oyuncularda UMP izin durumu güncellenir. Reklamlar kişiselleştirilmez, en yüksek içerik derecesi G olur. Reklam kimliği izinleri ve reklam SDK'sının otomatik başlangıç sağlayıcısı paket birleştirmesinde kaldırılır. İzin formu gerekiyorsa ana menüde gösterilir. Ayarlarda **Privacy choices / Конфиденциальность** seçeneği UMP gerekli gördüğünde görünür. SDK yalnızca UMP reklam isteğine izin verdiğinde yükleme yapar. [Google'ın UMP kılavuzu](https://developers.google.com/admob/android/privacy) izin mesajı kurulumu ve testini açıklar.
 
 - **Banner** ana menünün altındadır. Sabit alan ve dokunulmayan bir boşluk ayrılır. Tur sırasında gizlenir.
 - **Tam ekran** yalnızca yeni bir ana bölüm kazanıldığında **Next Level** ile geçişte gösterilebilir. Oturumun ilk gösterimi en az 3 yeni bölüm ve 90 saniye aktif oyun ister. Sonrakiler en az 3 bölüm ve 90 saniye ya da 2 bölüm ve 150 saniye ister. Son 10 aktif dakikada en çok 3 gösterim olur. Hazır reklam yoksa oyun beklemez ve sonradan bölümü kesmez. Menü, duraklatma, arka plan, eski bölümler, antrenman ve günlük parkur süreye dahil edilmez.
@@ -120,7 +122,7 @@ Yayın derlemesinde yukarıdaki AdMob kimliklerine ek olarak Unity sürecinin or
 | `HUEHOP_UPLOAD_ALIAS` | Yükleme anahtarının takma adı |
 | `HUEHOP_UPLOAD_STORE_PASSWORD` | Depo parolası |
 | `HUEHOP_UPLOAD_KEY_PASSWORD` | Yükleme anahtarı parolası |
-| `HUEHOP_PRIVACY_EMAIL` | Oyuncuların erişebildiği gizlilik ve destek adresi |
+| `HUEHOP_PRIVACY_EMAIL` | İsteğe bağlı değişiklik. Varsayılan adres `mcankirkgoz@gmail.com`. Değişirse Play ve web sayfasını da güncelle. |
 
 Üretim çıktısı `Builds/HuehopAtlas.aab` olur. Komut satırında Unity'yi `-batchmode -buildTarget Android -projectPath <proje> -executeMethod RenkYolu.Editor.RoadBuild.AndroidBundle -quit` argümanlarıyla başlatabilirsin. Her Play yüklemesinden önce sürüm kodunun yeni olduğuna ve sertifikanın [Play App Signing](https://developer.android.com/studio/publish/app-signing) yükleme sertifikasıyla eşleştiğine bak.
 
@@ -135,14 +137,14 @@ Android ödeme köprüsü için `pwsh -NoProfile -File Native/Tests/Test-Billing
 
 ### Google Play incelemesi için erişim
 
-Ana ekrandaki dişli simgesi → **Settings → Premium demo → Start demo** yolu herkes için çevrimdışı çalışır. Hesap, ödeme veya süre sınırlaması yoktur. Shop ekranında her sekmenin üçüncü ve dördüncü eşyalarını **Equip** ile kullan. Damga ödülünü ve bir bölümü ilk kez bitirince gelen kristalleri video izlemeden alabilirsin. **Exit demo** önceki kaydı geri getirir. Demo ilerlemesi, seçilen eşyalar ve ödüller ana kayda eklenmez. Demo gerçek abonelik başlatmaz veya satın alma hakkı tanımlamaz.
+İlk açılışta yaş aralığını seç veya **Skip** ile geç. Ana ekrandaki dişli simgesi → **Settings → Premium demo → Start demo** yolu herkes için çevrimdışı çalışır. Hesap, ödeme veya süre sınırlaması yoktur. Shop ekranında her sekmenin üçüncü ve dördüncü eşyalarını **Equip** ile kullan. Damga ödülünü ve bir bölümü ilk kez bitirince gelen kristalleri video izlemeden alabilirsin. **Exit demo** önceki kaydı geri getirir. Demo ilerlemesi, seçilen eşyalar ve ödüller ana kayda eklenmez. Demo gerçek abonelik başlatmaz veya satın alma hakkı tanımlamaz.
 
 [Play erişim beyanındaki](https://support.google.com/googleplay/android-developer/answer/15748846?hl=en) yolu yükleyeceğin imzalı pakette de dene. Demo eklenmeden önce alınmış paketleri bu beyanla gönderme.
 
 ### Play Console öncesi kontrol
 
-1. [Gizlilik sayfası taslağında](Docs/privacy.html) yayıncı adını doğrula ve `{{PRIVACY_EMAIL}}` alanlarını doldur. Uygulama içindeki metinle iletişim ve saklama koşullarının tutarlı olduğunu doğrula. Sayfayı herkese açık bir HTTPS adresinde yayımla ve [veri politikasına](https://support.google.com/googleplay/android-developer/answer/10144311?hl=en) göre mağazaya ekle.
-2. [AdMob veri açıklamaları](https://developers.google.com/admob/android/privacy/play-data-disclosure), UMP, Google Play ödemeleri ve gerçek veri kullanımını dikkate alarak veri güvenliği, reklam, hedef kitle ve yaş derecelendirmesi formlarını doldur. Hedef kitle çocukları kapsıyorsa reklam ve onay ayarlarını ayrıca değerlendir.
+1. [Yayındaki gizlilik politikasını](https://huehop-atlas-privacy.vercel.app/) ve [yerel kaynağı](Docs/privacy.html) güncel tut. Vercel projesi `huehop-atlas-privacy` yalnızca bu HTML dosyasını `index.html` olarak sunar.
+2. [AdMob veri açıklamaları](https://developers.google.com/admob/android/privacy/play-data-disclosure), UMP, Google Play ödemeleri ve gerçek veri kullanımını dikkate alarak veri güvenliği, reklam, hedef kitle ve yaş derecelendirmesi formlarını doldur. Yaş doğrultusundaki reklam kısıtlamalarını `pwsh -NoProfile -File Native/Tests/Test-Ads.ps1` ve imzalı pakette test et. [Aileler şartlarını](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) yeniden denetle.
 3. Dahili test kanalında iki dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
 
 ## Derleme ve test
