@@ -295,6 +295,7 @@ namespace RenkYolu.Mobile
             theme.Scenery(page, -extraHeight - 40, 620 + 2 * extraHeight, true);
             float top = 18 - shift;
             string header = CurrentRound.Mode == RoadMode.Campaign ? ChapterTitle((Difficulty.Level - 1) / 12) : Application.productName;
+            if (InDemo) header = T("Demo  ·  Progress not saved", "Демо  ·  Игра не сохраняется");
             Label(page, header.ToUpper(numberCulture), 30, top, 354, 23, 16, RoadTheme.Sky, theme.Bold);
             FitNumber(Label(page, RoundTitle, 29, top + 22, 304, 52, 37, RoadTheme.Cream, theme.Display), 20);
             companion = Companion(page, 44);
@@ -768,7 +769,10 @@ namespace RenkYolu.Mobile
             return fresh;
         }
 
-        private void SaveProgress() => WriteProgress(progress);
+        private void SaveProgress()
+        {
+            if (!InDemo) WriteProgress(progress);
+        }
 
         private static void WriteProgress(RoadProgress save)
         {

@@ -33,7 +33,7 @@ namespace RenkYolu.Mobile
         private void ShowSettings()
         {
             string title = T("Settings", "Настройки");
-            RectTransform card = OpenModal(title, privacyRequired ? 631 : 560);
+            RectTransform card = OpenModal(title, privacyRequired ? 702 : 631);
             Label(card, title, 27, 24, 350, 53, 42, RoadTheme.Cream, theme.Display);
             Label(card, T("Interface language", "Язык интерфейса"), 28, 99, 411, 35, 22, RoadTheme.Muted, theme.Bold);
             LanguageOption(RoadLanguage.English, "English", 147);
@@ -41,10 +41,12 @@ namespace RenkYolu.Mobile
             UpdateSoundButton(card, 28, 330, 412);
             theme.Button(card, T("Ad-free pass", "Без рекламы"), 28, 401, 412, 56,
                 RoadTheme.Lilac, RoadTheme.Ink, ShowMembership, "crown");
-            theme.Button(card, T("Privacy policy", "Политика конфиденциальности"), 28, 472, 412, 56,
+            theme.Button(card, InDemo ? ExitDemoLabel : T("Premium demo", "Премиум-демо"), 28, 472, 412, 56,
+                RoadTheme.Raised, RoadTheme.Mint, () => { if (InDemo) ExitDemo(); else ShowDemo(); });
+            theme.Button(card, T("Privacy policy", "Политика конфиденциальности"), 28, 543, 412, 56,
                 RoadTheme.Raised, RoadTheme.Cream, ShowPrivacy);
             if (privacyRequired)
-                theme.Button(card, T("Privacy choices", "Конфиденциальность"), 28, 543, 412, 56,
+                theme.Button(card, T("Privacy choices", "Конфиденциальность"), 28, 614, 412, 56,
                     RoadTheme.Raised, RoadTheme.Cream, () => OpenAd("privacy", _ => ShowSettings()));
 
             void LanguageOption(RoadLanguage option, string name, float y)
@@ -56,7 +58,7 @@ namespace RenkYolu.Mobile
                         if (option == language)
                             return;
 
-                        RoadLocale.Save(option);
+                        if (!InDemo) RoadLocale.Save(option);
                         UseLanguage(option);
                         ShowHome();
                         ShowSettings();
@@ -299,7 +301,8 @@ namespace RenkYolu.Mobile
             string heading = !run.Won ? T("Try again", "Попробуй снова") :
                 daily ? T("Trail complete!", "Тропа пройдена!") : IsPractice ? T("Nice route!", "Отличный путь!") :
                 T("Level complete!", "Уровень пройден!");
-            Label(card, RoundTitle, 20, 21, 428, 27, 18, RoadTheme.Sky, theme.Bold, TextAnchor.MiddleCenter);
+            Label(card, InDemo ? T("DEMO", "ДЕМО") + "  ·  " + RoundTitle : RoundTitle,
+                20, 21, 428, 27, 18, RoadTheme.Sky, theme.Bold, TextAnchor.MiddleCenter);
             FitNumber(Label(card, heading, 12, 52, 444, 56, 39, RoadTheme.Cream, theme.Display, TextAnchor.MiddleCenter), 26);
             if (!run.Won)
                 Label(card, FailureText(run.Failure), 26, 114, 416, 84, 20, RoadTheme.Pink, theme.Bold, TextAnchor.MiddleCenter);

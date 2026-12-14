@@ -348,6 +348,111 @@ namespace RenkYolu.Tests
         }
 
         [UnityTest]
+        public IEnumerator PremiumDemoTriesBothSetsAndRewardsWithoutCheckoutOrSaving()
+        {
+            var app = Object.FindAnyObjectByType<RoadApp>();
+            string original = PlayerPrefs.GetString(Key);
+            app.BillingCommand = action => Assert.Fail("Unexpected billing command " + action);
+            app.OnBillingEvent("price:huehop_no_ads:₺59,00");
+            Click("Settings");
+            Click("Premium demo");
+            Click("Start demo");
+            Assert.IsTrue(Exists("Exit demo"));
+            app.AdCommand = (action, _, _) => Assert.Fail("Unexpected ad " + action);
+            Click("Shop");
+            Click("Buy  ·  50");
+            Assert.AreEqual(50, SavedGame().Coins);
+            Click("pet_2");
+            Click("Stamp  0/3");
+            Assert.IsTrue(Exists("Stamp  1/3"));
+            foreach (string pet in new[] { "pet_3", "pet_4" })
+            {
+                Click(pet);
+                Click("Equip");
+                Assert.IsTrue(Exists("Equipped"));
+            }
+            Click("Ad-free");
+            Assert.IsTrue(Exists("Demo mode"));
+            Assert.IsFalse(Exists("Subscribe  ·  ₺59,00 / month"));
+            Assert.IsFalse(Exists("Manage in Google Play"));
+            Assert.IsFalse(Exists("Restore purchases"));
+            CloseModal();
+
+            Click("Play");
+            Click("Ready");
+            Click("Draw now");
+            foreach (int cell in app.CurrentRound.Level.Solution.ShortRoute)
+                Drag(cell, cell);
+            Click("Confirm Route");
+            yield return WaitForResult("Level complete!");
+            Click("Collect   +3 crystals");
+            Assert.IsTrue(Exists("+3 crystals collected!"));
+            Click("Main Menu");
+            Assert.AreEqual(original, PlayerPrefs.GetString(Key));
+            app.AdCommand = null;
+            app.BillingCommand = null;
+            Click("Exit demo");
+            yield return null;
+            Assert.IsFalse(Exists("Exit demo"));
+            Assert.IsTrue(Exists("Play"));
+            Assert.AreEqual(original, PlayerPrefs.GetString(Key));
+            Click("Shop");
+            Assert.IsTrue(ButtonNamed("Buy  ·  50").interactable);
+            Click("pet_2");
+            Assert.IsTrue(Exists("Watch ad  0/3"));
+            Click("pet_3");
+            Assert.IsTrue(Exists("View set"));
+            Click("pet_4");
+            Assert.IsTrue(Exists("View set"));
+        }
+
+        [UnityTest]
+        public IEnumerator LeavingPremiumDemoRestoresTheRealLookWithLatestPlayOwnership()
+        {
+            var app = Object.FindAnyObjectByType<RoadApp>();
+            Click("Shop");
+            Click("Buy  ·  50");
+            CloseModal();
+            string original = PlayerPrefs.GetString(Key);
+            app.OnBillingEvent("owned:huehop_starlight:1");
+            app.OnBillingEvent("owned:huehop_no_ads:1");
+            yield return null;
+            Click("Settings");
+            Click("Premium demo");
+            Click("Start demo");
+            app.OnBillingEvent("owned:huehop_starlight:0");
+            app.OnBillingEvent("owned:huehop_woodland:1");
+            app.OnBillingEvent("owned:huehop_no_ads:0");
+            yield return null;
+            Click("Shop");
+            Assert.IsTrue(ButtonNamed("Buy  ·  50").interactable);
+            Click("pet_3");
+            Click("Equip");
+            Click("pet_2");
+            Assert.IsTrue(ButtonNamed("Stamp  0/3").interactable);
+            CloseModal();
+            Click("Settings");
+            // The home screen behind the settings panel has its own exit button.
+            Button exit = ButtonNamed("Privacy policy").transform.parent.GetComponentsInChildren<Button>()
+                .Single(button => button.name == "Exit demo");
+            Assert.IsTrue(exit.interactable);
+            exit.onClick.Invoke();
+            yield return null;
+            Assert.AreEqual(original, PlayerPrefs.GetString(Key));
+            Assert.AreEqual(0, SavedGame().Coins);
+            Click("Shop");
+            Assert.IsTrue(Exists("Bunny"));
+            Assert.IsTrue(Exists("Equipped"));
+            Click("pet_2");
+            Assert.IsTrue(Exists("Watch ad  0/3"));
+            Click("pet_3");
+            Assert.IsTrue(Exists("View set"));
+            Click("pet_4");
+            Click("Equip");
+            Assert.IsTrue(Exists("Equipped"));
+        }
+
+        [UnityTest]
         public IEnumerator PrivacyPolicyIsScrollableAndLocalized()
         {
             Click("Settings");

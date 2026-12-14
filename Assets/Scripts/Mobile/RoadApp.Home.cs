@@ -45,9 +45,17 @@ namespace RenkYolu.Mobile
 
             float titleY = top + 74 + extraHeight * .22f;
             Logo("Huehop", titleY, 75, 94, RoadTheme.Cream);
-            Logo("A T L A S", titleY + 92, 30, 37, RoadTheme.Amber);
-            theme.Icon(page, "spark", 164, titleY + 101, 18, RoadTheme.Amber);
-            theme.Icon(page, "spark", 358, titleY + 101, 18, RoadTheme.Amber);
+            if (InDemo)
+            {
+                theme.Button(page, ExitDemoLabel, 153, titleY + 98, 234, 50,
+                    RoadTheme.Amber, RoadTheme.Ink, ExitDemo);
+            }
+            else
+            {
+                Logo("A T L A S", titleY + 92, 30, 37, RoadTheme.Amber);
+                theme.Icon(page, "spark", 164, titleY + 101, 18, RoadTheme.Amber);
+                theme.Icon(page, "spark", 358, titleY + 101, 18, RoadTheme.Amber);
+            }
             float cubeSize = 105 + extraHeight * .13f;
             perch = new Vector2(270 - art * .011f, top - 8 + art * .688f - cubeSize * .38f);
             RectTransform animated = RoadTheme.Place(page, "Animated cube", 0, 0, Width, Height);

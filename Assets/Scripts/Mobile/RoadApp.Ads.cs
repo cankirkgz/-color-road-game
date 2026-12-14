@@ -94,7 +94,7 @@ namespace RenkYolu.Mobile
                     FinishAd();
                 return true;
             }
-            if (needsConsent && phase == Phase.Home && modal == null)
+            if (!InDemo && needsConsent && phase == Phase.Home && modal == null)
             {
                 needsConsent = false;
                 OpenAd("consent", null);
@@ -135,7 +135,7 @@ namespace RenkYolu.Mobile
         [Preserve]
         public void OnAdEvent(string message)
         {
-            if (AdFree && activeAd == null) return;
+            if (packs.Contains(RoadShop.AdFree) && activeAd == null) return;
             int split = message.IndexOf(':');
             if (split < 1 || !int.TryParse(message.Substring(split + 1), out int value)) return;
             string kind = message.Substring(0, split);
@@ -194,7 +194,7 @@ namespace RenkYolu.Mobile
                 if (activeAd != null || !watch.interactable) return;
                 watch.interactable = false;
                 waiveBreak();
-                Cadence.ResetBreak();
+                if (!InDemo) Cadence.ResetBreak();
                 if (AdFree)
                 {
                     bool claimed = progress.ClaimVideo();

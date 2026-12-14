@@ -12,11 +12,63 @@ namespace RenkYolu.Mobile
         private readonly HashSet<string> packs = new HashSet<string>();
         private readonly HashSet<string> pending = new HashSet<string>();
         private readonly Dictionary<string, string> prices = new Dictionary<string, string>();
-        private bool AdFree => packs.Contains(RoadShop.AdFree);
+        // Keep Play callbacks live. A demo never writes to the verified inventory.
+        private readonly HashSet<string> demoPacks = new HashSet<string> { RoadShop.Starlight, RoadShop.Woodland };
+        private RoadProgress regularProgress;
+        private RoadLanguage regularLanguage;
+        private bool regularTutorialShown;
+        private bool InDemo => regularProgress != null;
+        private ISet<string> WardrobePacks => InDemo ? demoPacks : packs;
+        private bool AdFree => InDemo || packs.Contains(RoadShop.AdFree);
         private bool adsAllowed;
         private bool billingBusy;
         private string billingState, checkoutItem;
         internal Action<string> BillingCommand;
+
+        private string ExitDemoLabel => T("Exit demo", "Выйти из демо");
+
+        private void ShowDemo()
+        {
+            string title = T("Premium demo", "Премиум-демо");
+            var card = OpenModal(title, 483);
+            FitNumber(Label(card, title, 26, 21, 350, 55, 37, Cream, theme.Display), 22);
+            theme.Icon(card, "crown", 196, 87, 76, Amber);
+            Label(card, T("Play without ads, collect rewards without videos and equip both premium sets in the Shop.",
+                "Играй без рекламы, получай награды без видео и примеряй оба набора в магазине."),
+                28, 170, 412, 105, 22, Cream, theme.Body, TextAnchor.MiddleCenter);
+            Label(card, T("No purchases. Demo progress disappears when you exit. Your saved game stays safe.",
+                "Без покупок. Прогресс демо исчезнет при выходе. Твоя основная игра сохранится."),
+                28, 279, 412, 90, 19, Muted, theme.Body, TextAnchor.MiddleCenter);
+            theme.Primary(card, T("Start demo", "Начать демо"), 24, 390, 420, 64, StartDemo, "play");
+        }
+
+        private void StartDemo()
+        {
+            if (InDemo || activeAd != null || phase != Phase.Home) return;
+            regularProgress = progress;
+            regularLanguage = language;
+            regularTutorialShown = tutorialShown;
+            progress = new RoadProgress(Guid.NewGuid().GetHashCode()) { muted = progress.muted };
+            tutorialShown = false;
+            selected = "pet_1";
+            ShowHome();
+        }
+
+        private void ExitDemo()
+        {
+            if (!InDemo || activeAd != null || phase != Phase.Home) return;
+            progress = regularProgress;
+            regularProgress = null;
+            UseLanguage(regularLanguage);
+            sounds.Muted = progress.muted;
+            tutorialShown = regularTutorialShown;
+            selected = "pet_1";
+            ShowHome();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // Billing may have finished its initial query while the demo was open.
+            if (adsAllowed) StartAds();
+#endif
+        }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         private AndroidJavaObject store;
@@ -135,19 +187,28 @@ namespace RenkYolu.Mobile
 
         private void ShowMembership()
         {
-            string title = T("Ad-free pass", "Без рекламы");
-            var card = OpenModal(title, 821);
+            string title = InDemo ? T("Premium demo", "Премиум-демо") : T("Ad-free pass", "Без рекламы");
+            var card = OpenModal(title, InDemo ? 640 : 821);
             refreshShop = ShowMembership;
             FitNumber(Label(card, title, 26, 21, 350, 55, 37, Cream, theme.Display), 22);
             theme.Box(card, "Pass", 22, 93, 424, 166, Hex(0x403770), 26);
             theme.Icon(card, "spark", 124, 139, 33, Lilac);
             theme.Icon(card, "spark", 317, 119, 25, Mint);
             theme.Icon(card, "crown", 190, 105, 88, Amber);
-            Center(card, AdFree ? T("Active", "Подписка активна") : T("Monthly subscription", "Ежемесячная подписка"),
+            Center(card, InDemo ? T("Demo mode", "Деморежим") :
+                AdFree ? T("Active", "Подписка активна") : T("Monthly subscription", "Ежемесячная подписка"),
                 35, 193, 398, 49, 26, Cream);
             Benefit(280, T("No banners or ad breaks", "Без баннеров и рекламных пауз"));
             Benefit(333, T("Claim rewards without videos", "Награды без просмотра видео"));
             Benefit(386, T("Same daily reward limits", "Дневные лимиты не меняются"));
+            if (InDemo)
+            {
+                Label(card, T("Both sets are available in the Shop. Items and rewards stay in this demo only.",
+                    "Оба набора доступны в магазине. Предметы и награды действуют только в демо."),
+                    27, 439, 414, 92, 20, Muted, theme.Body, TextAnchor.MiddleCenter);
+                theme.Button(card, T("Wardrobe", "Гардероб"), 22, 548, 424, 61, Raised, Mint, ShowShop, "left");
+                return;
+            }
             Label(card, T("Playing is free. This pass renews monthly until cancelled in Google Play. Benefits last until the end of the paid period.",
                 "Играть можно бесплатно. Автопродление каждый месяц до отмены в Google Play. Бонусы действуют до конца оплаченного периода."),
                 27, 441, 414, 103, 18, Muted, theme.Body, TextAnchor.MiddleCenter);
@@ -162,6 +223,7 @@ namespace RenkYolu.Mobile
 
         private void Checkout(RectTransform card, string id, int y)
         {
+            if (InDemo) return;
             bool sub = id == RoadShop.AdFree;
             bool owned = packs.Contains(id);
             bool waitingForPayment = !owned && pending.Contains(id);
@@ -198,7 +260,7 @@ namespace RenkYolu.Mobile
 
             void Request(string action)
             {
-                if (billingBusy || BillingCommand == null || (action != "restore" &&
+                if (InDemo || billingBusy || BillingCommand == null || (action != "restore" &&
                     (!available || !prices.ContainsKey(id) || packs.Contains(id) || pending.Contains(id)))) return;
                 checkoutItem = id;
                 billingBusy = true;

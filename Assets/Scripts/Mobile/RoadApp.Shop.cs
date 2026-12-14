@@ -16,7 +16,7 @@ namespace RenkYolu.Mobile
         private string selected = "pet_1";
         private string stampTarget;
 
-        private string Wearing(WearSlot slot) => progress.Equipped(slot, packs);
+        private string Wearing(WearSlot slot) => progress.Equipped(slot, WardrobePacks);
 
         private RoadPet Companion(RectTransform parent, float size)
         {
@@ -87,9 +87,9 @@ namespace RenkYolu.Mobile
             FitNumber(Label(card, title, 26, 22, 218, 52, 37, Cream, theme.Display), 22);
             Balance(card, 255, 33, 123);
             FittingRoom(card, item);
-            bool owned = progress.Owns(item, packs);
+            bool owned = progress.Owns(item, WardrobePacks);
             bool equipped = Wearing(item.Slot) == item.Id;
-            string tag = equipped ? T("Equipped", "Надето") : owned ? T("Owned", "Куплено") :
+            string tag = equipped ? T("Equipped", "Надето") : owned && InDemo && item.Pack != null ? T("Demo", "Демо") : owned ? T("Owned", "Куплено") :
                 item.Pack != null ? PackName(item.Pack) : T("Preview", "Примерка");
             FitNumber(Label(card, ItemName(item), 26, 320, 258, 52, 27, Cream, theme.Display), 16);
             FitNumber(Label(card, tag, 286, 320, 154, 52, 18, owned ? Mint : Lilac, theme.Bold, TextAnchor.MiddleRight), 14);
@@ -110,7 +110,7 @@ namespace RenkYolu.Mobile
                 theme.Button(card, equipped ? T("Take off", "Снять") : T("Equip", "Надеть"),
                     22, 627, 424, 62, equipped ? Raised : Mint, equipped ? Cream : Ink, () =>
                 {
-                    if (progress.ToggleWear(item.Id, packs)) SaveLook();
+                    if (progress.ToggleWear(item.Id, WardrobePacks)) SaveLook();
                 }, equipped ? "undo" : "check");
             }
             else if (item.Pack != null)
@@ -125,7 +125,7 @@ namespace RenkYolu.Mobile
             row.name = "Ad-free";
             var strip = (RectTransform)row.transform;
             theme.Icon(strip, "crown", 16, 17, 36, Amber);
-            FitNumber(Label(strip, AdFree ? T("Ad-free is active", "Реклама отключена") : T("Play without ads", "Игра без рекламы"),
+            FitNumber(Label(strip, InDemo ? T("Premium demo", "Премиум-демо") : AdFree ? T("Ad-free is active", "Реклама отключена") : T("Play without ads", "Игра без рекламы"),
                 70, 8, 306, 55, 24, Cream, theme.Display), 17);
             theme.Icon(strip, "right", 373, 22, 26, Lilac);
             Center(card, T("Earn coins from levels, stars and crystals.", "Монеты за уровни, звёзды и кристаллы."),
@@ -167,7 +167,7 @@ namespace RenkYolu.Mobile
             else
                 new RoadPet(theme, tile, 55, option.Slot == WearSlot.Pet ? option.Id : Wearing(WearSlot.Pet) ?? "pet_1",
                     option.Slot == WearSlot.Charm ? option.Id : null).Show(new Vector2(50, 54), 0);
-            if (progress.Owns(option, packs))
+            if (progress.Owns(option, WardrobePacks))
                 theme.Icon(tile, "check", 36, 96, 28, Wearing(option.Slot) == option.Id ? Mint : Muted);
             else if (option.Pack != null)
                 theme.Icon(tile, "crown", 36, 94, 29, Lilac);
@@ -204,7 +204,7 @@ namespace RenkYolu.Mobile
             theme.Button(card, buy, 22, 627, alternate ? 195 : 424, 62, Amber, Ink, () =>
             {
                 if (!progress.BuyWithCoins(item.Id)) return;
-                progress.ToggleWear(item.Id, packs);
+                progress.ToggleWear(item.Id, WardrobePacks);
                 SaveLook();
             }, "spark").interactable = enough;
             if (!alternate) return;
@@ -226,7 +226,7 @@ namespace RenkYolu.Mobile
             void Complete(bool earned)
             {
                 stampTarget = null;
-                if (earned && progress.Owns(item, packs)) progress.ToggleWear(item.Id, packs);
+                if (earned && progress.Owns(item, WardrobePacks)) progress.ToggleWear(item.Id, WardrobePacks);
                 if (earned) SaveLook();
                 else ShowShop();
             }
