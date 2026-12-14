@@ -137,6 +137,12 @@ PowerShell 7.3 ve üzeriyle paket doğrulaması çalıştırılabilir. İlk komu
 
 Android ödeme köprüsü için `pwsh -NoProfile -File Native/Tests/Test-Billing.ps1` komutu gerçek Billing sınıfları ve geçici, bellekte üretilen bir anahtarla imza denetimlerini, bekleyen ödemeleri, geri yüklemeyi, eşzamanlı fiyat sorgularını ve işlem onaylarını sınar. Bağımlılıkları ilk çalıştırmada indirip SHA-256 değerlerini denetler. Play hesabı kullanmaz.
 
+### Play için hata raporları
+
+Sürüm kodu 8 ile birlikte `closed` ve `1` modlarında Unity, R8 eşleme dosyasını ve yerel sembol tablolarını aynı imzalı AAB içine yerleştirir. Google Play bu dosyaları yüklenen paketten alır. Ayrı sürümlerin eşleme dosyalarını birbirinin yerine kullanma.
+
+`Test-AndroidBundle.ps1` betiği `-ClosedTest` veya `-Production` seçildiğinde R8 eşlemesini, Unity tarafından çağrılan iki Java sınıfının adlarını ve her mimaride `libmain`, `libunity` ve `libil2cpp` sembollerinin derleme kimliklerini denetler. Yerel APK üretmek için yapılan standart derlemeler önceki Unity ayarlarını kullanır.
+
 ### Kapalı test
 
 `HUEHOP_PLAY_RELEASE=closed` ve `HUEHOP_ADMOB_LIVE=0` kullan. `HUEHOP_PLAY_PUBLIC_KEY` boş olmalı. Aynı uygulamanın yükleme anahtarına ait dört `HUEHOP_UPLOAD_*` değişkenini güvenli bir süreçte sağla. Üretim için ayrı olan reklam ve ödeme bilgilerini bu sürece aktarma. `RoadBuild.AndroidBundle` bu modda varsayılan olarak `Builds/HuehopAtlas-closed.aab` yazar. Yerel deneme APK’sı veya debug sertifikasıyla imzalanmış bir paket Play’e yüklenemez.

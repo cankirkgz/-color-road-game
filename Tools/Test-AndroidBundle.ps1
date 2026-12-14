@@ -16,6 +16,7 @@ $java = Join-Path $env:JAVA_HOME 'bin\java.exe'
 $bundletool = (Get-ChildItem "$player\Tools\bundletool-all-*.jar" | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $buildTools = (Get-ChildItem "$player\SDK\build-tools" -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
 $elf = Join-Path $player 'NDK\toolchains\llvm\prebuilt\windows-x86_64\bin\llvm-objdump.exe'
+$readelf = Join-Path (Split-Path $elf) 'llvm-readelf.exe'
 $Bundle = (Resolve-Path -LiteralPath $Bundle).Path
 if (!$bundletool -or [IO.Path]::GetExtension($Bundle) -ne '.aab') { throw 'Expected Unity Android tools and a .aab file.' }
 
@@ -27,6 +28,14 @@ function Invoke-AndroidCheck([string]$Tool, [string[]]$Arguments) {
 
 function Invoke-BundleTool([string]$Command, [string[]]$Options = @()) {
     Invoke-AndroidCheck $java (@('-Xmx768m', '-jar', $bundletool, $Command) + $Options + @("--bundle=$Bundle"))
+}
+
+function Get-NativeBuildId([string]$Path) {
+    # Symbol-only ELF files have no dynamic table. Only the GNU build-id note is needed.
+    $notes = (& $readelf --notes $Path 2>$null) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw "Could not read native notes for $Path" }
+    if ($notes -notmatch 'Build ID:\s*([a-f0-9]+)') { throw "Missing native build ID in $Path" }
+    return $Matches[1]
 }
 
 Invoke-BundleTool 'validate' | Out-Null
@@ -76,9 +85,34 @@ try {
         }
         $libs = @($archive.Entries | Where-Object FullName -Like 'base/lib/*/*.so')
         if (!($libs.FullName -like 'base/lib/arm64-v8a/libil2cpp.so')) { throw 'Missing ARM64 IL2CPP library.' }
+        $playBuild = $Production -or $ClosedTest
+        if ($playBuild) {
+            $map = $archive.GetEntry('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map')
+            if (!$map -or !$map.Length) { throw 'Missing R8 mapping in Play bundle.' }
+            $reader = [IO.StreamReader]::new($map.Open())
+            try { $mapping = $reader.ReadToEnd() } finally { $reader.Dispose() }
+            if ($mapping -notmatch '(?m)^# compiler: R8') { throw 'Invalid R8 mapping.' }
+            foreach ($bridge in 'HuehopAds','HuehopBilling') {
+                $class = "com.cankirkgz.huehop.$bridge"
+                if (!$mapping.Contains("$class -> ${class}:")) { throw "JNI bridge removed or renamed: $class" }
+            }
+            Write-Output 'R8 mapping found and Android bridge class names preserved.'
+        }
+        $verifiedSymbols = 0
         foreach ($lib in $libs) {
             $path = Join-Path $temp 'check.so'
             [IO.Compression.ZipFileExtensions]::ExtractToFile($lib, $path, $true)
+            if ($playBuild -and $lib.Name -in 'libunity.so','libil2cpp.so','libmain.so') {
+                $relative = $lib.FullName.Substring('base/lib/'.Length)
+                $symbol = $archive.GetEntry("BUNDLE-METADATA/com.android.tools.build.debugsymbols/$relative.sym")
+                if (!$symbol -or !$symbol.Length) { throw "Missing symbol table for $relative" }
+                $symPath = Join-Path $temp 'check.sym'
+                [IO.Compression.ZipFileExtensions]::ExtractToFile($symbol, $symPath, $true)
+                if ((Get-NativeBuildId $path) -ne (Get-NativeBuildId $symPath)) {
+                    throw "Mismatched native symbols for $relative"
+                }
+                $verifiedSymbols++
+            }
             $segments = Invoke-AndroidCheck $elf @('-p', $path) | Where-Object { $_ -match '^\s*LOAD\s' }
             if (!$segments) { throw "No LOAD segments in $($lib.FullName)" }
             foreach ($line in $segments) {
@@ -88,6 +122,7 @@ try {
             }
         }
         Write-Output "$($libs.Count) native libraries passed 16 KB LOAD checks."
+        if ($playBuild) { Write-Output "$verifiedSymbols native symbol tables matched their libraries." }
     }
     finally { $archive.Dispose() }
 
@@ -111,7 +146,7 @@ try {
     }
 }
 finally {
-    foreach ($file in 'check.so', 'local.apks', 'universal.apk') {
+    foreach ($file in 'check.so', 'check.sym', 'local.apks', 'universal.apk') {
         $path = Join-Path $temp $file
         if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path }
     }
