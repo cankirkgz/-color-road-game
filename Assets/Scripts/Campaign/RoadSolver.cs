@@ -114,6 +114,7 @@ namespace RenkYolu.Campaign
 
             void Record(long score, int length, ulong used)
             {
+                if (score <= 0) return;
                 winningTiles |= used;
                 bestByLength[length] = System.Math.Max(bestByLength[length], score);
                 if (score > maximum || (score == maximum && length < best.Length))
@@ -122,8 +123,8 @@ namespace RenkYolu.Campaign
                     best = CopyRoute(length);
                 }
 
-                if (score > 0 && (shortest.Length == 0 || length < shortest.Length ||
-                    (length == shortest.Length && score > shortScore)))
+                if (shortest.Length == 0 || length < shortest.Length ||
+                    (length == shortest.Length && score > shortScore))
                 {
                     shortScore = score;
                     shortest = CopyRoute(length);

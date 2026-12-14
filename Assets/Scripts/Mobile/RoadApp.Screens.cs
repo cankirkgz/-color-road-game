@@ -512,6 +512,7 @@ namespace RenkYolu.Mobile
 
         private string FailureText(RoadFailure failure) => failure switch
         {
+            RoadFailure.NonPositiveScore => T("Finish with at least 1 point to win.", "Для победы набери хотя бы 1 очко.", "Du brauchst am Ziel mindestens 1 Punkt.", "Termina con al menos 1 punto para ganar."),
             RoadFailure.InvalidPath => T("Time's up.", "Время вышло.", "Zeit abgelaufen.", "Se acabó el tiempo."),
             RoadFailure.MissedBeacon => T("Light every gold sun before finishing.", "Зажги все золотые солнца до финиша.", "Sammle vor dem Ziel alle goldenen Sonnen.", "Enciende todos los soles dorados antes de terminar."),
             RoadFailure.WrongColor => T("The cube finished on the wrong color.", "Куб финишировал на клетке другого цвета.", "Der Würfel ist auf der falschen Farbe gelandet.", "El cubo acabó en el color equivocado."),

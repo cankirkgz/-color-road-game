@@ -33,11 +33,43 @@ namespace RenkYolu.Tests
         {
             RoadBoard board = Board((2, Spike), (5, Finish()));
             RoadRun result = RoadRules.Play(board, new[] { 0, 1, 2, 5 });
-            Assert.That(result.Won, Is.True);
+            Assert.That(result.Failure, Is.EqualTo(RoadFailure.NonPositiveScore));
             Assert.That(result.Score, Is.EqualTo(-50));
             Assert.That(result.Steps[2].Combo, Is.Zero);
             Assert.That(result.Steps[2].Score, Is.EqualTo(-35));
             Assert.That(RoadRules.Play(board, new[] { 0, 1, 2 }).Failure, Is.EqualTo(RoadFailure.ObstacleFinish));
+        }
+
+        [TestCase(-70)]
+        [TestCase(0)]
+        public void NonPositiveFinishCannotUnlockLevelsOrGiveRewards(int score)
+        {
+            var route = score == 0 ? new[] { 0, 1 } : new[] { 0, 1, 2 };
+            var board = score == 0 ? Board((1, Finish(TileOperationType.MinusFive, true))) :
+                Board((1, Spike), (2, Finish(shard: true)));
+            var run = RoadRules.Play(board, route);
+            Assert.That(run.Score, Is.EqualTo(score));
+            Assert.That(run.Failure, Is.EqualTo(RoadFailure.NonPositiveScore));
+            Assert.That(run.Won, Is.False);
+            var progress = new RoadProgress(42);
+            var round = RoadRound.Campaign(progress.seed, 1);
+            long coins = progress.Coins;
+            Assert.That(round.Level.Stars(score), Is.Zero);
+            progress.Complete(round, run, false);
+            progress.RecordWin(1, score, 1, run.ShardMask);
+            Assert.That(progress.unlocked, Is.EqualTo(1));
+            Assert.That(progress.Find(1), Is.Null);
+            Assert.That(progress.Coins, Is.EqualTo(coins));
+            Assert.That(progress.TotalShards, Is.Zero);
+        }
+
+        [Test]
+        public void OnlyTheFinalScoreMustBePositive()
+        {
+            var board = Board((1, Finish(TileOperationType.MinusFive)), (2, Finish()));
+            Assert.That(RoadRules.Play(board, new[] { 0, 1, 2 }).Won, Is.True);
+            var blocked = Board((1, Finish(TileOperationType.MinusFive)), (3, Wall));
+            Assert.That(RoadSolver.Solve(blocked).IsSolvable, Is.False);
         }
 
         [TestCase(new[] { 0 })]
@@ -172,7 +204,7 @@ namespace RenkYolu.Tests
                     Assert.That(best.Score, Is.EqualTo(level.Solution.Maximum).And.Positive, label);
                     Assert.That(shortRun.Won, Is.True, label);
                     Assert.That(shortRun.Score, Is.Positive, label);
-                    Assert.That(level.Stars(0), Is.EqualTo(1), label);
+                    Assert.That(level.Stars(0), Is.Zero, label);
                     Assert.That(level.Stars(level.TwoStarScore), Is.EqualTo(2), label);
                     Assert.That(level.Stars(level.ThreeStarScore), Is.EqualTo(3), label);
                     Assert.That(level.ThreeStarScore, Is.LessThanOrEqualTo(best.Score), label);

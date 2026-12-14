@@ -14,7 +14,8 @@ namespace RenkYolu.Campaign
         LauncherBlocked,
         LauncherMissedPath,
         LauncherRevisit,
-        MissedBeacon
+        MissedBeacon,
+        NonPositiveScore
     }
 
     public enum RoadStepKind
@@ -166,6 +167,8 @@ namespace RenkYolu.Campaign
 
             if (result == RoadFailure.None && (walked & required) != required)
                 result = RoadFailure.MissedBeacon;
+            if (result == RoadFailure.None && score <= 0)
+                result = RoadFailure.NonPositiveScore;
             return new RoadRun(steps, result, score, shards, walked);
 
             void AddTile(int cell, RoadStepKind kind)

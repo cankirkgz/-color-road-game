@@ -182,7 +182,7 @@ namespace RenkYolu.Campaign
 
         public void RecordWin(int level, long score, int stars, long shardMask)
         {
-            if (level < 1 || level > unlocked)
+            if (score <= 0 || level < 1 || level > unlocked)
                 return;
 
             RoadLevelRecord record = Find(level);

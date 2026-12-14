@@ -59,7 +59,7 @@ namespace RenkYolu.Campaign
         public long TwoStarScore { get; }
         public long ThreeStarScore { get; }
 
-        public int Stars(long score) => score >= ThreeStarScore ? 3 : score >= TwoStarScore ? 2 : 1;
+        public int Stars(long score) => score <= 0 ? 0 : score >= ThreeStarScore ? 3 : score >= TwoStarScore ? 2 : 1;
 
         private long PercentOfMaximum(int percent) =>
             Math.Max(1, (Solution.Maximum * percent + 99) / 100);
