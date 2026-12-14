@@ -1,0 +1,6 @@
+<en-US>
+Memorize the colors and draw a path for your cube. Explore larger boards, collect golden suns on the Daily Trail and dress up your cube and pet. In Settings, open Premium demo to try both cosmetic sets and ad-free play without a purchase. Demo progress is separate and disappears when you exit.
+</en-US>
+<ru-RU>
+Запоминай цвета и рисуй путь для кубика. Открывай поля побольше, собирай золотые солнца на «Тропе дня» и подбирай наряды для кубика и питомца. В настройках открой «Премиум-демо», чтобы примерить оба набора и поиграть без рекламы и покупок. Прогресс демо исчезнет при выходе.
+</ru-RU>

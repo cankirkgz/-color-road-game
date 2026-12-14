@@ -1,0 +1,28 @@
+# Huehop Atlas · Google Play ürün taslakları
+
+Ürün kimliklerini Android ödeme koduyla aynı tut. Ürün metinlerini Play Console'a her dil için ayrı gir. Fiyatları açıklamaya yazma. Oyun kullanıcıya Google Play'in döndürdüğü yerel fiyatı gösterir.
+
+## Aylık abonelik
+
+`huehop_no_ads` için temel plan kimliği `monthly`. Türkiye hedef fiyatı 59,00 TL. Aylık otomatik yenileme kullan. Bu sürüm tek fiyat dönemli, denemesiz ve taksitsiz planı destekler.
+
+| Alan | en-US | ru-RU |
+| --- | --- | --- |
+| Ad | Huehop Atlas Ad-free Pass | Huehop Atlas без рекламы |
+| Avantaj 1 | No banners or ad breaks | Без баннеров и рекламных пауз |
+| Avantaj 2 | Collect rewards without watching ads | Награды без просмотра рекламы |
+| Avantaj 3 | Earn wardrobe stamps without videos | Марки для гардероба без видео |
+| Açıklama | Play without ads. Daily reward and stamp limits still apply. Cosmetic sets are sold separately. Renews monthly until canceled in Google Play. | Играй без рекламы. Дневные лимиты наград и марок сохраняются. Наборы продаются отдельно. Подписка продлевается каждый месяц до отмены в Google Play. |
+
+## Kalıcı kozmetik setler
+
+İkisi de tek seferlik, tüketilmeyen ürünlerdir. Oyuncu parçaları ayrı ayrı kullanabilir. Satış fiyatları henüz belirlenmedi.
+
+| Ürün | Dil | Ad | Açıklama |
+| --- | --- | --- | --- |
+| `huehop_starlight` | en-US | Starlight Set | Dress your cube in a star cape and crown. Bring along a star dragon with a halo. One purchase unlocks all four pieces permanently. |
+| `huehop_starlight` | ru-RU | Звёздный свет | Примерь звёздный плащ и корону. Возьми с собой дракончика с нимбом. Одна покупка навсегда открывает все четыре предмета. |
+| `huehop_woodland` | en-US | Woodland Set | Wear a leaf cloak and antlers. Take a fox along and give it a tiny sprout. One purchase unlocks all four pieces permanently. |
+| `huehop_woodland` | ru-RU | Лесные друзья | Надень плащ из листьев и оленьи рожки. Возьми с собой лисёнка и укрась его ростком. Одна покупка навсегда открывает все четыре предмета. |
+
+Alan sınırları için Google Play'in [abonelik](https://support.google.com/googleplay/android-developer/answer/140504?hl=en) ve [tek seferlik ürün](https://support.google.com/googleplay/android-developer/answer/1153481?hl=en) kılavuzlarına bak.
