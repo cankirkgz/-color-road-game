@@ -20,8 +20,9 @@ namespace RenkYolu.Editor
 
         public void OnPreprocessBuild(BuildReport report)
         {
+            string mode = Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE");
             if (report.summary.platform == BuildTarget.Android &&
-                Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE") == "1" && !RoadBuild.SigningPlayBundle)
+                (mode == "1" || mode == "closed") && !RoadBuild.SigningPlayBundle)
                 throw new BuildFailedException("Use Huehop Atlas > Build Android App Bundle to sign a Play release.");
         }
     }
@@ -35,14 +36,22 @@ namespace RenkYolu.Editor
         private readonly string storeOptions;
         private readonly string alias;
 
-        internal RoadPlaySigning()
+        internal RoadPlaySigning(bool closed)
         {
-            Required("HUEHOP_PLAY_PUBLIC_KEY");
-            if (Required("HUEHOP_ADMOB_LIVE") != "1")
-                throw new BuildFailedException("A Play release requires HUEHOP_ADMOB_LIVE=1.");
-            // The Gradle hooks check the public key and reject sample or mismatched units.
-            foreach (string id in new[] { "APP", "BANNER", "INTERSTITIAL", "REWARDED" })
-                Required("HUEHOP_ADMOB_" + id);
+            if (closed)
+            {
+                if (Required("HUEHOP_ADMOB_LIVE") != "0" ||
+                    !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("HUEHOP_PLAY_PUBLIC_KEY")))
+                    throw new BuildFailedException("Closed tests require sample ads and purchases disabled.");
+            }
+            else
+            {
+                Required("HUEHOP_PLAY_PUBLIC_KEY");
+                if (Required("HUEHOP_ADMOB_LIVE") != "1")
+                    throw new BuildFailedException("A Play release requires HUEHOP_ADMOB_LIVE=1.");
+                foreach (string id in new[] { "APP", "BANNER", "INTERSTITIAL", "REWARDED" })
+                    Required("HUEHOP_ADMOB_" + id);
+            }
 
             int target = (int)PlayerSettings.Android.targetSdkVersion;
             if (target == (int)AndroidSdkVersions.AndroidApiLevelAuto)

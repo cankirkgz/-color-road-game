@@ -25,14 +25,16 @@ namespace RenkYolu.Editor
         {
 #if UNITY_ANDROID
             string mode = Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE");
-            if (!string.IsNullOrEmpty(mode) && mode != "0" && mode != "1")
-                throw new BuildFailedException("HUEHOP_PLAY_RELEASE must be 0 or 1.");
-            bool release = mode == "1";
+            if (!string.IsNullOrEmpty(mode) && mode != "0" && mode != "1" && mode != "closed")
+                throw new BuildFailedException("HUEHOP_PLAY_RELEASE must be 0, closed or 1.");
+            bool closed = mode == "closed";
+            bool release = mode == "1" || closed;
             if (release && !bundle)
                 throw new BuildFailedException("Use RoadBuild.AndroidBundle for a Google Play release.");
 
-            var signer = release ? new RoadPlaySigning() : null;
+            var signer = release ? new RoadPlaySigning(closed) : null;
             string location = OutputPath(!bundle ? "Builds/HuehopAtlas.apk" :
+                closed ? "Builds/HuehopAtlas-closed.aab" :
                 release ? "Builds/HuehopAtlas.aab" : "Builds/HuehopAtlas-test.aab");
             // A failed signing attempt must never leave a debug bundle at the release path.
             string staging = release ? Path.Combine(Path.GetDirectoryName(location),

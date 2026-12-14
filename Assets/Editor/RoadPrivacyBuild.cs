@@ -18,7 +18,7 @@ namespace RenkYolu.Editor
         {
             const string key = "com.cankirkgz.huehop.PRIVACY_EMAIL";
             string email = Environment.GetEnvironmentVariable("HUEHOP_PRIVACY_EMAIL")?.Trim() ?? "mcankirkgoz@gmail.com";
-            bool release = Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE") == "1";
+            bool release = Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE") is "1" or "closed";
             if ((release || email.Length > 0) && !ValidEmail(email))
                 throw new BuildFailedException("Supply a public support email address in HUEHOP_PRIVACY_EMAIL.");
 

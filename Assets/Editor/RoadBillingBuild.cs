@@ -34,8 +34,9 @@ namespace RenkYolu.Editor
         private static string PlayPublicKey()
         {
             string release = Environment.GetEnvironmentVariable("HUEHOP_PLAY_RELEASE");
+            if (release == "closed") return "";
             if (!string.IsNullOrEmpty(release) && release != "0" && release != "1")
-                throw new BuildFailedException("HUEHOP_PLAY_RELEASE must be 0 or 1.");
+                throw new BuildFailedException("HUEHOP_PLAY_RELEASE must be 0, closed or 1.");
 
             const string variable = "HUEHOP_PLAY_PUBLIC_KEY";
             string raw = Environment.GetEnvironmentVariable(variable);
