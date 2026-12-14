@@ -1,6 +1,6 @@
 Las casillas están a punto de ocultarse. ¿Recuerdas dónde estaban los colores y los números?
 
-Empieza en la esquina inferior izquierda. Desliza el dedo para trazar una ruta o toca las casillas vecinas una a una. Después, mira cómo tu cubo avanza a saltitos. Para superar el nivel, termina en una casilla del mismo color que la de salida. Si se te olvida dónde estaba una casilla, toca el ojo para echar un vistazo.
+Empieza en la esquina inferior izquierda. Desliza el dedo para trazar una ruta o toca las casillas vecinas una a una. Después, mira cómo tu cubo avanza a saltitos. Para superar el nivel, termina en el color de salida con al menos 1 punto. Si se te olvida dónde estaba una casilla, toca el ojo para echar un vistazo.
 
 Un atajo puede llevarte a la meta, pero un desvío podría darte las tres estrellas. Cada casilla numérica del color de salida duplica tu puntuación después de aplicar su operación. Revisa la ruta paso a paso y descubre dónde ganaste o perdiste puntos.
 

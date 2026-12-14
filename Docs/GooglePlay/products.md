@@ -56,3 +56,18 @@ Alan sınırları için Google Play'in [abonelik](https://support.google.com/goo
 | --- | --- | --- | --- |
 | `huehop_starlight` | es-ES | Conjunto Luz estelar | Luce una capa y una corona de estrellas junto a un dragón con aureola. Un solo pago desbloquea las cuatro piezas para siempre. |
 | `huehop_woodland` | es-ES | Conjunto Bosque | Ponte una capa de hojas y astas de ciervo. Lleva un zorrito con un brote en la cabeza. Un solo pago desbloquea las cuatro piezas para siempre. |
+
+## Türkçe
+
+| Alan | tr-TR |
+| --- | --- |
+| Ad | Huehop Atlas Reklamsız Üyelik |
+| Avantaj 1 | Banner ve reklam arası yok |
+| Avantaj 2 | Ödülleri reklam izlemeden al |
+| Avantaj 3 | Gardırop pullarını video izlemeden kazan |
+| Açıklama | Günlük ödül ve pul sınırları geçerlidir. Setler ayrı satılır. Google Play'den iptal edene kadar her ay yenilenir. |
+
+| Ürün | Dil | Ad | Açıklama |
+| --- | --- | --- | --- |
+| `huehop_starlight` | tr-TR | Yıldız Işığı seti | Yıldız pelerini ve tacını tak. Başında hale olan yıldız ejderi sana eşlik etsin. Tek satın alımla dört parçanın da kilidi kalıcı olarak açılır. |
+| `huehop_woodland` | tr-TR | Orman seti | Yaprak pelerini ve geyik boynuzunu tak. Başında filiz taşıyan tilkiyle oyna. Tek satın alımla dört parçanın da kilidi kalıcı olarak açılır. |

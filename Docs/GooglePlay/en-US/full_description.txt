@@ -1,6 +1,6 @@
 The tiles are about to go dark. Can you remember where the colors and numbers were?
 
-Start in the bottom left. Drag a path or tap neighboring tiles one by one, then watch your cube hop along your route. Finish on a tile that matches your starting color to clear the level. Lost track of a tile? Tap the eye for one quick peek.
+Start in the bottom left. Drag a path or tap neighboring tiles one by one, then watch your cube hop along your route. Finish on your starting color with at least 1 point to clear the level. Lost track of a tile? Tap the eye for one quick peek.
 
 A shortcut can get you to the finish, but a detour might earn you three stars. Each number tile that matches your starting color doubles your score after its own operation. Review your route step by step to see where you gained or lost points.
 

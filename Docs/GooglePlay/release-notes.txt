@@ -1,12 +1,15 @@
 <en-US>
-Memorize the colors and draw a path for your cube. Explore larger boards, collect golden suns on the Daily Trail and dress up your cube and pet. In Settings, open Premium demo to try both cosmetic sets and ad-free play without a purchase. Demo progress is separate and disappears when you exit.
+Play in Turkish and let the game select a language by country. You can still choose a language in Settings. Finishing with zero or a negative score no longer awards stars or unlocks the next level.
 </en-US>
 <ru-RU>
-Запоминай цвета и рисуй путь для кубика. Открывай поля побольше, собирай золотые солнца на «Тропе дня» и подбирай наряды для кубика и питомца. В настройках открой «Премиум-демо», чтобы примерить оба набора и поиграть без рекламы и покупок. Прогресс демо исчезнет при выходе.
+Добавлен турецкий язык. Игра автоматически выбирает язык по стране. Его можно изменить в настройках. При нулевом или отрицательном результате звёзды не начисляются и следующий уровень не открывается.
 </ru-RU>
 <de-DE>
-Merk dir die Farben und zeichne den Weg für deinen Würfel. Entdecke größere Spielfelder, sammle goldene Sonnen auf dem Tagespfad und kleide deinen Würfel und sein Tier ein. In den Einstellungen kannst du mit der Premium-Demo beide Sets und das werbefreie Spielen ohne Kauf ausprobieren. Der separate Demo-Fortschritt wird beim Beenden gelöscht.
+Du kannst jetzt auf Türkisch spielen. Das Spiel wählt die Sprache passend zum Land. Du kannst sie in den Einstellungen ändern. Mit null oder weniger Punkten erhältst du keine Sterne und schaltest das nächste Level nicht frei.
 </de-DE>
 <es-ES>
-Memoriza los colores y traza una ruta para tu cubo. Explora tableros más grandes, recoge soles dorados en la ruta diaria y viste a tu cubo y a tu mascota. En Ajustes, abre la demo prémium para probar los dos conjuntos y jugar sin anuncios ni compras. El progreso de la demo va por separado y se borra al salir.
+Ya puedes jugar en turco. El juego elige el idioma según el país y puedes cambiarlo en Ajustes. Si terminas con cero puntos o una puntuación negativa, no recibes estrellas ni desbloqueas el siguiente nivel.
 </es-ES>
+<tr-TR>
+Artık Türkçe oynayabilirsin. Oyun dili ülkeye göre otomatik seçilir. İstersen Ayarlar'dan değiştirebilirsin. Turu sıfır veya eksi puanla bitirdiğinde yıldız verilmesine ve sonraki bölümün açılmasına neden olan hatayı düzelttik.
+</tr-TR>

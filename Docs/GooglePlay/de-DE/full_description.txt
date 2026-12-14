@@ -1,6 +1,6 @@
 Gleich verschwinden die Zahlen und Farben. Weißt du noch, wo das blaue Feld mit +10 war? Und auf welchem Weg holst du dir alle drei Sterne?
 
-Starte links unten. Zeichne deinen Weg mit dem Finger oder tippe ein Feld nach dem anderen an. Dann hüpft dein Würfel los. Landest du auf deiner Startfarbe, hast du das Level geschafft. Ein Feld vergessen? Tippe aufs Auge, um einmal pro Runde kurz zu spicken.
+Starte links unten. Zeichne deinen Weg mit dem Finger oder tippe ein Feld nach dem anderen an. Dann hüpft dein Würfel los. Du schaffst das Level, wenn du mit mindestens 1 Punkt auf deiner Startfarbe landest. Ein Feld vergessen? Tippe aufs Auge, um einmal pro Runde kurz zu spicken.
 
 Der kürzeste Weg führt zwar schnell ans Ziel, aber ein Umweg kann sich lohnen. Auf jedem Zahlenfeld in deiner Startfarbe wird erst gerechnet und dann dein Punktestand verdoppelt. Schau dir deinen Weg nach der Runde Schritt für Schritt an. Wo hast du die meisten Punkte geholt?
 
