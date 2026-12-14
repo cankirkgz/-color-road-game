@@ -5,6 +5,10 @@ using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
+#if UNITY_ANDROID
+using Unity.Android.Types;
+using DebugSymbols = UnityEditor.Android.UserBuildSettings.DebugSymbols;
+#endif
 
 namespace RenkYolu.Editor
 {
@@ -42,11 +46,21 @@ namespace RenkYolu.Editor
             bool previousBundle = EditorUserBuildSettings.buildAppBundle;
             bool previousExport = EditorUserBuildSettings.exportAsGoogleAndroidProject;
             bool previousKeystore = PlayerSettings.Android.useCustomKeystore;
+            bool previousMinify = PlayerSettings.Android.minifyRelease;
+            var previousSymbols = DebugSymbols.level;
+            var previousFormat = DebugSymbols.format;
             try
             {
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
                 EditorUserBuildSettings.buildAppBundle = bundle;
                 PlayerSettings.Android.useCustomKeystore = false;
+                if (release)
+                {
+                    // Ship the exact R8 and native symbol data with each signed Play build.
+                    PlayerSettings.Android.minifyRelease = true;
+                    DebugSymbols.level = DebugSymbolLevel.SymbolTable;
+                    DebugSymbols.format = DebugSymbolFormat.IncludeInBundle;
+                }
                 SigningPlayBundle = release;
                 RoadPlaySigning.WithoutPasswords(() => Build(BuildTarget.Android, staging));
                 if (release)
@@ -64,6 +78,9 @@ namespace RenkYolu.Editor
             finally
             {
                 SigningPlayBundle = false;
+                DebugSymbols.format = previousFormat;
+                DebugSymbols.level = previousSymbols;
+                PlayerSettings.Android.minifyRelease = previousMinify;
                 PlayerSettings.Android.useCustomKeystore = previousKeystore;
                 EditorUserBuildSettings.buildAppBundle = previousBundle;
                 EditorUserBuildSettings.exportAsGoogleAndroidProject = previousExport;
