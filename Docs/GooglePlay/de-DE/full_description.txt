@@ -4,6 +4,8 @@ Starte links unten. Zeichne deinen Weg mit dem Finger oder tippe ein Feld nach d
 
 Der kürzeste Weg führt zwar schnell ans Ziel, aber ein Umweg kann sich lohnen. Auf jedem Zahlenfeld in deiner Startfarbe wird erst gerechnet und dann dein Punktestand verdoppelt. Schau dir deinen Weg nach der Runde Schritt für Schritt an. Wo hast du die meisten Punkte geholt?
 
+Erreiche alle sechs Level das Sternziel der Region, um weiterzukommen. Pro Level zählt dein bestes Ergebnis. Spiele ein markiertes Level erneut, um fehlende Sterne zu holen.
+
 • Die Spielfelder wachsen von 4 × 4 auf 7 × 7 Felder. Weiche Stacheln aus, umgehe Mauern und nutze Pfeile als Sprungbrett.
 • Sammle auf dem Tagespfad alle goldenen Sonnen und verlängere deine Siegesserie.
 • Löse täglich drei neue Aufgaben oder übe ohne Zeitlimit mit sichtbaren Feldern.

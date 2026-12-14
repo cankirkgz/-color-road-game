@@ -4,6 +4,8 @@ Sol alttan başla. Parmağınla bir rota çiz veya komşu karelere tek tek dokun
 
 Kısa yoldan bitişe ulaşabilirsin ama biraz dolaşmak sana üç yıldız kazandırabilir. Başlangıç rengindeki her sayı karesi, üzerindeki işlemden sonra puanını ikiye katlar. Turun sonunda rotanı adım adım inceleyerek nerede puan kazandığını veya kaybettiğini görebilirsin.
 
+Her altı bölümde bir, ilerlemek için bölgenin yıldız hedefini tamamla. Her bölümdeki en iyi yıldız sayın geçerli. Eksik yıldızları kazanmak için haritada sarı çerçeveli bir bölümü tekrar oyna.
+
 • 4×4'ten 7×7'ye büyüyen tahtaları keşfet. Dikenlere dikkat et, duvarları aşmak için yeni yollar bul ve oklarla ileri atla.
 • Günlük rotada tüm altın güneşleri topla ve galibiyet serini sürdür.
 • Her gün üç yeni göreve katıl veya kareler açıkken süresiz alıştırma yap.

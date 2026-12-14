@@ -4,6 +4,8 @@ Empieza en la esquina inferior izquierda. Desliza el dedo para trazar una ruta o
 
 Un atajo puede llevarte a la meta, pero un desvío podría darte las tres estrellas. Cada casilla numérica del color de salida duplica tu puntuación después de aplicar su operación. Revisa la ruta paso a paso y descubre dónde ganaste o perdiste puntos.
 
+Cada seis niveles, alcanza la meta de estrellas de la zona para avanzar. Solo cuenta tu mejor resultado en cada nivel. Repite un nivel marcado para ganar las estrellas que te faltan.
+
 • Explora tableros que crecen de 4×4 a 7×7. Esquiva las púas, rodea los muros y aprovecha las flechas para saltar.
 • Recoge todos los soles dorados de la ruta diaria y mantén tu racha.
 • Cumple tres misiones nuevas cada día o practica sin reloj y con todas las casillas a la vista.

@@ -1,15 +1,20 @@
 <en-US>
 Play in Turkish and let the game select a language by country. You can still choose a language in Settings. Finishing with zero or a negative score no longer awards stars or unlocks the next level.
+Every six levels, reach the star goal for your region to move on. Only your best star rating per level counts. Replay a highlighted level to earn the stars you need.
 </en-US>
 <ru-RU>
 Добавлен турецкий язык. Игра автоматически выбирает язык по стране. Его можно изменить в настройках. При нулевом или отрицательном результате звёзды не начисляются и следующий уровень не открывается.
+Каждые шесть уровней для продвижения нужно собрать достаточно звёзд в текущей области. Учитывается лучший результат каждого уровня. Чтобы добрать звёзды, переиграй выделенный уровень.
 </ru-RU>
 <de-DE>
 Du kannst jetzt auf Türkisch spielen. Das Spiel wählt die Sprache passend zum Land. Du kannst sie in den Einstellungen ändern. Mit null oder weniger Punkten erhältst du keine Sterne und schaltest das nächste Level nicht frei.
+Erreiche alle sechs Level das Sternziel der Region, um weiterzukommen. Pro Level zählt dein bestes Ergebnis. Spiele ein markiertes Level erneut, um fehlende Sterne zu holen.
 </de-DE>
 <es-ES>
 Ya puedes jugar en turco. El juego elige el idioma según el país y puedes cambiarlo en Ajustes. Si terminas con cero puntos o una puntuación negativa, no recibes estrellas ni desbloqueas el siguiente nivel.
+Cada seis niveles, alcanza la meta de estrellas de la zona para avanzar. Solo cuenta tu mejor resultado en cada nivel. Repite un nivel marcado para ganar las estrellas que te faltan.
 </es-ES>
 <tr-TR>
 Artık Türkçe oynayabilirsin. Oyun dili ülkeye göre otomatik seçilir. İstersen Ayarlar'dan değiştirebilirsin. Turu sıfır veya eksi puanla bitirdiğinde yıldız verilmesine ve sonraki bölümün açılmasına neden olan hatayı düzelttik.
+Her altı bölümde bir, ilerlemek için bölgenin yıldız hedefini tamamla. Her bölümdeki en iyi yıldız sayın geçerli. Eksik yıldızları kazanmak için haritada sarı çerçeveli bir bölümü tekrar oyna.
 </tr-TR>

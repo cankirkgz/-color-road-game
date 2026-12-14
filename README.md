@@ -8,13 +8,13 @@ Otomatik dil seçiminde oyun önce mobil şebekenin ülkesine, bu bilgi yoksa ci
 
 - Renkleri ve puan işlemlerini ezberle. Aynı renkteki karelerin köşesinde aynı şekil bulunur. Erken hazırsan **Draw now** ile çizime geç.
 - Sol alttaki **START** karesinden başlayarak yatay veya dikey bir yol çiz. Sürükleyebilir veya komşu karelere tek tek dokunabilirsin. Son kareye dokunarak veya geri al düğmesiyle rotayı kısalt. Göz simgesine dokunursan tahta o turda bir kez 1,8 saniyeliğine açılır. Bu sırada süre işlemeye devam eder.
-- **Confirm Route** ile küpü harekete geçir. Çizim süresi dolduğunda en az iki karelik rota varsa oyun onu yürütür. Sonraki bölümü açmak için başlangıç renginde en az 1 puanla bitir. Puanın rota boyunca sıfıra veya altına düşebilir. Bitişte puanın sıfır veya altındaysa yıldız ya da ödül alamazsın. Başlangıç rengindeki her normal kare kendi işleminden sonra puanı ikiye katlar.
+- **Confirm Route** ile küpü harekete geçir. Çizim süresi dolduğunda en az iki karelik rota varsa oyun onu yürütür. Turu kazanmak için başlangıç renginde en az 1 puanla bitir. Her altı bölümde bir ilerlemek için bölgenin yıldız hedefini de tamamla. Puanın rota boyunca sıfıra veya altına düşebilir. Bitişte puanın sıfır veya altındaysa yıldız ya da ödül alamazsın. Başlangıç rengindeki her normal kare kendi işleminden sonra puanı ikiye katlar.
 - Duvarlar geçişi engeller. Dikenler 50 puan götürür. Fırlatıcılar ok yönündeki komşuya iter. Rota bir fırlatıcı üzerinde bitiyorsa gerçek bitiş iniş karesidir. Fırlatıcı, rotandaki daha ilerideki bir kareye kısayol yaparsa atlanan karelerin puan etkileri ve 50 ek puan inişten önce işlenir.
 - Tur sonunda **Review route** ile hamleler arasında ileri ve geri git. Aritmetik işlemi ve o andaki puanı görebilirsin.
 
 ## Oyun modları ve ödüller
 
-- **Levels** haritasında her sayfada 12 bölüm var. Her beşinci bölümde tüm güneşleri toplayarak kazanmak bir defaya mahsus 2 ek kristal verir. Güneşlerden geçmeden de sonraki bölüm açılır. Toplam puan her bölümün en yüksek puanını kullanır.
+- **Levels** haritasında her sayfada 12 bölüm var. Her beşinci bölümde tüm güneşleri toplayarak kazanmak bir defaya mahsus 2 ek kristal verir. Güneşler bölüm geçişi için zorunlu değildir. Toplam puan her bölümün en yüksek puanını kullanır.
 - **Daily Trail** her oyuncuya o gün aynı tahtayı verir. Kazanmak için tüm altın güneşlerden geçip başlangıç renginde en az 1 puanla bitir. Günün ilk zaferi 2 kristal, her yeni yıldız 1 kristal kazandırır. Üst üste günlerde kazanarak serini uzatabilirsin. Tekrar oynamak aynı ödülü ikinci kez vermez.
 - **Quests** her gün 3 görev sunar. Bölümlerde ve günlük parkurda kazandığın turlar sayılır. Her tamamlanan görev otomatik olarak 2 kristal verir. Görevler ve günlük tahta UTC'ye göre gece yarısında yenilenir.
 - **Practice** ile 4×4, 5×5, 6×6 veya 7×7 tahta seçebilirsin. Kareler açık kalır, süre sınırı yoktur ve rota puanı çizim sırasında değişir. Bu mod kayıtlı puanı, görevleri ve ödülleri etkilemez.
@@ -32,6 +32,19 @@ Otomatik dil seçiminde oyun önce mobil şebekenin ülkesine, bu bilgi yoksa ci
 Bölüm numarası ve kayıt tohumu tahtayı belirler. Tekrar denemelerde aynı tahta açılır. 7×7 boyutundan sonra yeni tahtalar üretilmeye devam eder. Üretici puan getiren en az bir geçerli rota ayırır ve tam aramayı hızlı tutmak için büyük tahtalarda bölgeleri sınırlı geçitlerle bağlar.
 
 Çözücü, çizilebilir rotaları ve fırlatıcı inişlerini tarayarak her tahta için gerçek maksimum puanı hesaplar. Günlük parkurun güneşleri ve kristalleri tam puanlı bir rotaya yerleştirilir. İlk bölümde iki yıldız için maksimum puanın en az %12'si, üç yıldız için en az %25'i gerekir. Eşikler yukarı yuvarlanır. Örneğin maksimum puan 1.728 ise 20 puanla kazanan oyuncu bir yıldız alır. İki yıldız 208, üç yıldız 432 puandan başlar. Üç yıldız eşiği ilerleyen bölümlerde %64'e kadar yükselir. İlk sekiz bölümdeki kayıtlı yıldızlar bölüm rekoru üzerinden güncellenir.
+
+### Bölge hedefleri
+
+Her harita sayfası 12 bölümlük bir bölgedir. Bölümleri sırayla kazan. Altıncı ve on ikinci bölümün ardından o bölgedeki en iyi yıldızlarını toplarız. İkinci hedef ilk altı bölümün yıldızlarını da içerir. Yeni bölgeye geçtiğinde hedef için ayrı bir toplam başlar. Kazandığın yıldızlar ve altınlar sende kalır.
+
+| Bölümler | İlk 6 bölümde gereken yıldız | 12 bölümün tamamında gereken yıldız |
+| --- | ---: | ---: |
+| 1–12 | 8 | 18 |
+| 13–24 | 10 | 20 |
+| 25–36 | 11 | 22 |
+| 37 ve sonrası | 12 | 24 |
+
+Örneğin 6. bölümü bitirdiğinde 7 yıldızın varsa 7. bölüm için 1 yıldız daha gerekir. **Bölüm seç** düğmesiyle haritaya dönüp sarı çerçeveli bölümlerden birini tekrar oyna. Bir yıldızlık sonucu iki yıldıza çıkarman yeterli. Yeni bölüm açıldığında sonuç ekranından doğrudan oraya geçebilirsin. Daha düşük sonuçlar rekorunu silmez ve aynı sonuç tekrar sayılmaz. Günlük rota, alıştırma, reklamlar ve satın alımlar bu hedefe yıldız eklemez. Güncelleme önceden açılmış bölümleri kilitlemez.
 
 ## Gardırop ve jetonlar
 
@@ -63,7 +76,7 @@ Android derlemesi Google Mobile Ads 25.5.0 ve User Messaging Platform 4.0.0 kull
 - **Banner** ana menünün altındadır. Sabit alan ve dokunulmayan bir boşluk ayrılır. Tur sırasında gizlenir. 18 yaş altında ayrıca bir ana bölüm veya günlük parkur ilk kez kazanıldığında sonuç ekranında tek banner gösterilebilir. Rota inceleme, tekrar, kayıp ve antrenman sonuçlarında görünmez.
 - **18 yaş altında** UMP isteğinde `setTagForUnderAgeOfConsent(true)`, Mobile Ads başlatılmadan önce `AgeRestrictedTreatment.CHILD` ve `G` kullanılır. Tam ekran reklam ve ödüllü video yüklenmez. UMP kontrolü başarısızsa veya ek onay gerekiyorsa reklam istenmez. AdMob hesabında [Aileler için uygun reklam kaynaklarını](https://support.google.com/admob/answer/6223431?hl=en) ve içerik derecesini doğrula. Canlı yapılandırmada arabulucu ağlar ve özel etkinlikler kullanma.
 - **Yetişkinlerde** aşağıdaki iki ek biçim kullanılabilir.
-- **Tam ekran** yalnızca yeni bir ana bölüm kazanıldığında **Next Level** ile geçişte gösterilebilir. Oturumun ilk gösterimi en az 3 yeni bölüm ve 90 saniye aktif oyun ister. Sonrakiler en az 3 bölüm ve 90 saniye ya da 2 bölüm ve 150 saniye ister. Son 10 aktif dakikada en çok 3 gösterim olur. Hazır reklam yoksa oyun beklemez ve sonradan bölümü kesmez. Menü, duraklatma, arka plan, eski bölümler, antrenman ve günlük parkur süreye dahil edilmez.
+- **Tam ekran** yalnızca yeni bir ana bölüm kazanıldığında **Sonraki bölüm** düğmesiyle veya yeni açılan bölüme geçerken gösterilebilir. Yıldız eksiği nedeniyle haritaya dönüldüğünde veya bir bölüm tekrar oynandığında tam ekran reklam gösterilmez. Oturumun ilk gösterimi en az 3 yeni bölüm ve 90 saniye aktif oyun ister. Sonrakiler en az 3 bölüm ve 90 saniye ya da 2 bölüm ve 150 saniye ister. Son 10 aktif dakikada en çok 3 gösterim olur. Hazır reklam yoksa oyun beklemez ve sonradan bölümü kesmez. Menü, duraklatma, arka plan, eski bölümler, antrenman ve günlük parkur süreye dahil edilmez.
 - **Ödüllü video** her ana bölümün veya o günün parkurunun ilk kazanımında hazırsa isteğe bağlı sunulur. İzlemeyi seçmek o geçişteki tam ekran reklamı iptal eder. Yalnızca SDK'nın ödül onayıyla 3 kristal ve bir sonraki süreli tahtaya 5 saniye eklenir. Günlük sınır UTC gününe göre 3 ödüldür. Kullanılmayan bonus kayıtta saklanır. Antrenman hakkı tüketmez. Yıldızlar ve rekorlar değişmez.
 
 ### Reklam sıklığının kontrolü
