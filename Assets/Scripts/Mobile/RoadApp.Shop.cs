@@ -74,14 +74,14 @@ namespace RenkYolu.Mobile
             }
         }
 
-        private string ItemName(WearItem item) => T(item.English, item.Russian, item.German, item.Spanish);
-        private string PackName(string id) => id == RoadShop.Starlight ? T("Starlight", "Звёздный свет", "Sternenlicht", "Luz estelar") : T("Woodland", "Лесные друзья", "Waldfreunde", "Bosque");
+        private string ItemName(WearItem item) => T(item.English, item.Russian, item.German, item.Spanish, item.Turkish);
+        private string PackName(string id) => id == RoadShop.Starlight ? T("Starlight", "Звёздный свет", "Sternenlicht", "Luz estelar", "Yıldız Işığı") : T("Woodland", "Лесные друзья", "Waldfreunde", "Bosque", "Orman");
 
         private void ShowShop()
         {
             RefreshDay();
             WearItem item = RoadShop.Get(selected);
-            string title = T("Wardrobe", "Гардероб", "Garderobe", "Vestuario");
+            string title = T("Wardrobe", "Гардероб", "Garderobe", "Vestuario", "Gardırop");
             var card = OpenModal(title, 862);
             refreshShop = ShowShop;
             FitNumber(Label(card, title, 26, 22, 218, 52, 37, Cream, theme.Display), 22);
@@ -89,15 +89,15 @@ namespace RenkYolu.Mobile
             FittingRoom(card, item);
             bool owned = progress.Owns(item, WardrobePacks);
             bool equipped = Wearing(item.Slot) == item.Id;
-            string tag = equipped ? T("Equipped", "Надето", "Angelegt", "Equipado") : owned && InDemo && item.Pack != null ? T("Demo", "Демо", "Demo", "Demo") : owned ? T("Owned", "Куплено", "Im Besitz", "En propiedad") :
-                item.Pack != null ? PackName(item.Pack) : T("Preview", "Примерка", "Vorschau", "Vista previa");
+            string tag = equipped ? T("Equipped", "Надето", "Angelegt", "Equipado", "Takılı") : owned && InDemo && item.Pack != null ? T("Demo", "Демо", "Demo", "Demo", "Demo") : owned ? T("Owned", "Куплено", "Im Besitz", "En propiedad", "Sende var") :
+                item.Pack != null ? PackName(item.Pack) : T("Preview", "Примерка", "Vorschau", "Vista previa", "Ön izleme");
             FitNumber(Label(card, ItemName(item), 26, 320, 258, 52, 27, Cream, theme.Display), 16);
             FitNumber(Label(card, tag, 286, 320, 154, 52, 18, owned ? Mint : Lilac, theme.Bold, TextAnchor.MiddleRight), 14);
 
-            Tab(WearSlot.Outfit, T("Outfits", "Костюмы", "Outfits", "Trajes"));
-            Tab(WearSlot.Accessory, T("Hats", "Шапки", "Hüte", "Gorros"));
-            Tab(WearSlot.Pet, T("Pets", "Питомцы", "Tiere", "Mascotas"));
-            Tab(WearSlot.Charm, T("Pet gear", "Декор", "Zubehör", "Adornos"));
+            Tab(WearSlot.Outfit, T("Outfits", "Костюмы", "Outfits", "Trajes", "Kıyafetler"));
+            Tab(WearSlot.Accessory, T("Hats", "Шапки", "Hüte", "Gorros", "Şapkalar"));
+            Tab(WearSlot.Pet, T("Pets", "Питомцы", "Tiere", "Mascotas", "Dostlar"));
+            Tab(WearSlot.Charm, T("Pet gear", "Декор", "Zubehör", "Adornos", "Aksesuar"));
             int i = 0;
             foreach (WearItem option in RoadShop.Items)
                 if (option.Slot == item.Slot) Thumbnail(card, option, 22 + 108 * i++);
@@ -105,12 +105,12 @@ namespace RenkYolu.Mobile
             if (owned)
             {
                 bool needsPet = item.Slot == WearSlot.Charm && Wearing(WearSlot.Pet) == null;
-                Center(card, needsPet ? T("Equip a pet to see this accessory.", "Выбери питомца для украшения.", "Wähle ein Tier für dieses Zubehör.", "Equipa una mascota para ver este accesorio.") :
+                Center(card, needsPet ? T("Equip a pet to see this accessory.", "Выбери питомца для украшения.", "Wähle ein Tier für dieses Zubehör.", "Equipa una mascota para ver este accesorio.", "Bu aksesuarı görmek için bir dost seç.") :
                     T("Your look travels with you on every board.",
                         "Твой образ сохранится на всех уровнях.",
                         "Dein Look begleitet dich auf jedem Spielfeld.",
-                        "Tu estilo te acompaña en cada tablero."), 20, 583, 428, 35, 18, Muted);
-                theme.Button(card, equipped ? T("Take off", "Снять", "Ablegen", "Quitar") : T("Equip", "Надеть", "Anlegen", "Equipar"),
+                        "Tu estilo te acompaña en cada tablero.", "Seçtiğin görünüm her tahtada seninle."), 20, 583, 428, 35, 18, Muted);
+                theme.Button(card, equipped ? T("Take off", "Снять", "Ablegen", "Quitar", "Çıkar") : T("Equip", "Надеть", "Anlegen", "Equipar", "Tak"),
                     22, 627, 424, 62, equipped ? Raised : Mint, equipped ? Cream : Ink, () =>
                 {
                     if (progress.ToggleWear(item.Id, WardrobePacks)) SaveLook();
@@ -118,25 +118,25 @@ namespace RenkYolu.Mobile
             }
             else if (item.Pack != null && !AdultPlayer)
             {
-                Center(card, T("Try this look in a separate game.", "Примерь этот образ в отдельной игре.", "Probiere den Look in einem separaten Spiel aus.", "Prueba este estilo en una partida aparte."),
+                Center(card, T("Try this look in a separate game.", "Примерь этот образ в отдельной игре.", "Probiere den Look in einem separaten Spiel aus.", "Prueba este estilo en una partida aparte.", "Bu görünümü ayrı bir oyunda dene."),
                     20, 583, 428, 35, 18, Muted);
-                theme.Primary(card, T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium"), 22, 627, 424, 62, ShowDemo);
+                theme.Primary(card, T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium", "Premium deneme"), 22, 627, 424, 62, ShowDemo);
             }
             else if (item.Pack != null)
             {
-                Center(card, T("One purchase unlocks all four pieces.", "Одна покупка откроет все четыре предмета.", "Ein Kauf schaltet alle vier Teile frei.", "Una compra desbloquea las cuatro piezas."),
+                Center(card, T("One purchase unlocks all four pieces.", "Одна покупка откроет все четыре предмета.", "Ein Kauf schaltet alle vier Teile frei.", "Una compra desbloquea las cuatro piezas.", "Tek satın alımla dört parça da açılır."),
                     20, 583, 428, 35, 18, Muted);
-                theme.Primary(card, T("View set", "Смотреть набор", "Set ansehen", "Ver conjunto"), 22, 627, 424, 62, () => ShowBundle(item.Pack));
+                theme.Primary(card, T("View set", "Смотреть набор", "Set ansehen", "Ver conjunto", "Seti gör"), 22, 627, 424, 62, () => ShowBundle(item.Pack));
             }
             else CoinOffer(card, item);
 
             if (!AdultPlayer && !InDemo)
             {
-                theme.Button(card, T("Quests", "Задания", "Aufgaben", "Misiones"), 22, 719, 424, 71, Hex(0x403770), Cream, ShowQuests, "star");
+                theme.Button(card, T("Quests", "Задания", "Aufgaben", "Misiones", "Görevler"), 22, 719, 424, 71, Hex(0x403770), Cream, ShowQuests, "star");
                 Center(card, T("Earn coins from levels, stars and crystals.",
                     "Монеты за уровни, звёзды и кристаллы.",
                     "Level, Sterne und Kristalle bringen dir Münzen.",
-                    "Consigue monedas con niveles, estrellas y cristales."),
+                    "Consigue monedas con niveles, estrellas y cristales.", "Bölüm, yıldız ve kristallerden altın kazan."),
                     20, 797, 428, 43, 18, Muted);
                 return;
             }
@@ -144,13 +144,13 @@ namespace RenkYolu.Mobile
             row.name = "Ad-free";
             var strip = (RectTransform)row.transform;
             theme.Icon(strip, "crown", 16, 17, 36, Amber);
-            FitNumber(Label(strip, InDemo ? T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium") : AdFree ? T("Ad-free is active", "Реклама отключена", "Werbefrei-Abo aktiv", "Pase sin anuncios activo") : T("Play without ads", "Игра без рекламы", "Ohne Werbung spielen", "Jugar sin anuncios"),
+            FitNumber(Label(strip, InDemo ? T("Premium demo", "Премиум-демо", "Premium-Demo", "Demo prémium", "Premium deneme") : AdFree ? T("Ad-free is active", "Реклама отключена", "Werbefrei-Abo aktiv", "Pase sin anuncios activo", "Reklamsız üyelik etkin") : T("Play without ads", "Игра без рекламы", "Ohne Werbung spielen", "Jugar sin anuncios", "Reklamsız oyna"),
                 70, 8, 306, 55, 24, Cream, theme.Display), 17);
             theme.Icon(strip, "right", 373, 22, 26, Lilac);
             Center(card, T("Earn coins from levels, stars and crystals.",
                 "Монеты за уровни, звёзды и кристаллы.",
                 "Level, Sterne und Kristalle bringen dir Münzen.",
-                "Consigue monedas con niveles, estrellas y cristales."),
+                "Consigue monedas con niveles, estrellas y cristales.", "Bölüm, yıldız ve kristallerden altın kazan."),
                 20, 797, 428, 43, 18, Muted);
 
             void Tab(WearSlot slot, string name)
@@ -212,20 +212,20 @@ namespace RenkYolu.Mobile
         {
             bool alternate = item.Stamps > 0 && (AdultPlayer || AdFree);
             bool enough = progress.Coins >= item.Price;
-            string info = enough ? T("Buy once and keep it.", "Предмет останется у тебя.", "Einmal kaufen, für immer behalten.", "Lo compras una vez y es tuyo para siempre.") :
-                T("Coins needed: ", "Не хватает монет: ", "Fehlende Münzen ", "Monedas que faltan ") + Format(item.Price - progress.Coins);
+            string info = enough ? T("Buy once and keep it.", "Предмет останется у тебя.", "Einmal kaufen, für immer behalten.", "Lo compras una vez y es tuyo para siempre.", "Bir kez al, hep sende kalsın.") :
+                T("Coins needed: ", "Не хватает монет: ", "Fehlende Münzen ", "Monedas que faltan ", "Gereken altın: ") + Format(item.Price - progress.Coins);
             if (alternate)
             {
                 int remaining = RoadShop.DailyStamps - progress.journal.shopVideos;
-                info = remaining < 1 ? T("Daily limit reached. Come back tomorrow!", "Лимит на сегодня исчерпан. До завтра!", "Tageslimit erreicht. Bis morgen!", "Has llegado al límite diario. ¡Vuelve mañana!") :
-                    !videoReady && !AdFree ? T("No ad available right now.", "Реклама пока недоступна.", "Zurzeit ist keine Werbung verfügbar.", "Ahora no hay anuncios disponibles.") :
+                info = remaining < 1 ? T("Daily limit reached. Come back tomorrow!", "Лимит на сегодня исчерпан. До завтра!", "Tageslimit erreicht. Bis morgen!", "Has llegado al límite diario. ¡Vuelve mañana!", "Günlük sınıra ulaştın. Yarın tekrar gel!") :
+                    !videoReady && !AdFree ? T("No ad available right now.", "Реклама пока недоступна.", "Zurzeit ist keine Werbung verfügbar.", "Ahora no hay anuncios disponibles.", "Şu an reklam yok.") :
                     T("Unlock with coins or stamps. Left today: ",
                         "Купи за монеты или собери марки. Осталось: ",
                         "Mit Münzen oder Stempeln. Heute übrig ",
-                        "Usa monedas o sellos. Sellos para hoy ") + remaining;
+                        "Usa monedas o sellos. Sellos para hoy ", "Altın veya pulla aç. Bugün kalan pul: ") + remaining;
             }
             Center(card, info, 20, 583, 428, 35, 18, Muted);
-            string buy = T("Buy", "Купить", "Kaufen", "Comprar") + "  ·  " + Format(item.Price);
+            string buy = T("Buy", "Купить", "Kaufen", "Comprar", "Satın al") + "  ·  " + Format(item.Price);
             theme.Button(card, buy, 22, 627, alternate ? 195 : 424, 62, Amber, Ink, () =>
             {
                 if (!progress.BuyWithCoins(item.Id)) return;
@@ -233,7 +233,7 @@ namespace RenkYolu.Mobile
                 SaveLook();
             }, "spark").interactable = enough;
             if (!alternate) return;
-            string earn = (AdFree ? T("Stamp", "Марка", "Stempel", "Sello") : T("Watch ad", "Реклама", "Werbespot", "Ver anuncio")) +
+            string earn = (AdFree ? T("Stamp", "Марка", "Stempel", "Sello", "Pul") : T("Watch ad", "Реклама", "Werbespot", "Ver anuncio", "Reklam izle")) +
                 "  " + progress.StampCount(item.Id) + "/" + item.Stamps;
             var reward = theme.Button(card, earn, 227, 627, 219, 62, Mint, Ink, () =>
             {

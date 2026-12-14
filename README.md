@@ -2,20 +2,20 @@
 
 Huehop Atlas 1.5.0, Unity 6.4 ile geliştirilmiş iki boyutlu bir hafıza ve rota oyunu. Ana sahneyi `Assets/Scenes/MainScene.unity` yolundan açıp Play'e basarak başlayabilirsin. Oyun çevrimdışı çalışır ve ilerlemeyi cihazda saklar.
 
-İlk açılışta Android, bağlı mobil şebekenin ülkesini kullanır. Şebeke ülkesi yoksa cihazın bölge ayarına bakar. Rusya için Rusça açılır. Diğer ülkelerde cihaz dili Almanca veya İspanyolcaysa oyun bu dilde, aksi durumda İngilizce açılır. **Settings / Настройки / Einstellungen / Ajustes** ekranında dili istediğin zaman değiştirebilirsin. Oyun güncellendiğinde kayıtlı dil korunur.
+Otomatik dil seçiminde oyun önce mobil şebekenin ülkesine, bu bilgi yoksa cihazın bölgesine bakar. Türkiye’de Türkçe, Rusya’da Rusça, Almanya’da Almanca, İspanya ve diğer İspanyolca konuşulan ülkelerde İspanyolca, diğer yerlerde İngilizce açılır. **Ayarlar** ekranında beş dilden birini seçebilir veya **Otomatik** seçeneğine dönebilirsin. Sürüm kodu 8 ve öncesinde otomatik ve elle yapılan seçimler aynı ayara yazıldığı için sürüm 9 ilk kez açıldığında dili yeniden belirler. Bundan sonra elle seçilen dil korunur.
 
 ## Oynanış
 
 - Renkleri ve puan işlemlerini ezberle. Aynı renkteki karelerin köşesinde aynı şekil bulunur. Erken hazırsan **Draw now** ile çizime geç.
 - Sol alttaki **START** karesinden başlayarak yatay veya dikey bir yol çiz. Sürükleyebilir veya komşu karelere tek tek dokunabilirsin. Son kareye dokunarak veya geri al düğmesiyle rotayı kısalt. Göz simgesine dokunursan tahta o turda bir kez 1,8 saniyeliğine açılır. Bu sırada süre işlemeye devam eder.
-- **Confirm Route** ile küpü harekete geçir. Çizim süresi dolduğunda en az iki karelik rota varsa oyun onu yürütür. Başlangıç renginde bitmek sonraki bölümü açar ve her aynı renkli normal kare, kendi işleminden sonra puanı ikiye katlar.
+- **Confirm Route** ile küpü harekete geçir. Çizim süresi dolduğunda en az iki karelik rota varsa oyun onu yürütür. Sonraki bölümü açmak için başlangıç renginde en az 1 puanla bitir. Puanın rota boyunca sıfıra veya altına düşebilir. Bitişte puanın sıfır veya altındaysa yıldız ya da ödül alamazsın. Başlangıç rengindeki her normal kare kendi işleminden sonra puanı ikiye katlar.
 - Duvarlar geçişi engeller. Dikenler 50 puan götürür. Fırlatıcılar ok yönündeki komşuya iter. Rota bir fırlatıcı üzerinde bitiyorsa gerçek bitiş iniş karesidir. Fırlatıcı, rotandaki daha ilerideki bir kareye kısayol yaparsa atlanan karelerin puan etkileri ve 50 ek puan inişten önce işlenir.
 - Tur sonunda **Review route** ile hamleler arasında ileri ve geri git. Aritmetik işlemi ve o andaki puanı görebilirsin.
 
 ## Oyun modları ve ödüller
 
 - **Levels** haritasında her sayfada 12 bölüm var. Her beşinci bölümde tüm güneşleri toplayarak kazanmak bir defaya mahsus 2 ek kristal verir. Güneşlerden geçmeden de sonraki bölüm açılır. Toplam puan her bölümün en yüksek puanını kullanır.
-- **Daily Trail** her oyuncuya o gün aynı tahtayı verir. Kazanmak için tüm altın güneşlerden geçip başlangıç renginde bitir. Günün ilk zaferi 2 kristal, her yeni yıldız 1 kristal kazandırır. Üst üste günlerde kazanarak serini uzatabilirsin. Tekrar oynamak aynı ödülü ikinci kez vermez.
+- **Daily Trail** her oyuncuya o gün aynı tahtayı verir. Kazanmak için tüm altın güneşlerden geçip başlangıç renginde en az 1 puanla bitir. Günün ilk zaferi 2 kristal, her yeni yıldız 1 kristal kazandırır. Üst üste günlerde kazanarak serini uzatabilirsin. Tekrar oynamak aynı ödülü ikinci kez vermez.
 - **Quests** her gün 3 görev sunar. Bölümlerde ve günlük parkurda kazandığın turlar sayılır. Her tamamlanan görev otomatik olarak 2 kristal verir. Görevler ve günlük tahta UTC'ye göre gece yarısında yenilenir.
 - **Practice** ile 4×4, 5×5, 6×6 veya 7×7 tahta seçebilirsin. Kareler açık kalır, süre sınırı yoktur ve rota puanı çizim sırasında değişir. Bu mod kayıtlı puanı, görevleri ve ödülleri etkilemez.
 - **Cubes** albümünde 12 görünüm var. İlk küp ücretsizdir. Diğerleri 5, 10, 15, 25, 40, 60, 85, 115, 150, 190 ve 240 kristalde kalıcı olarak açılır. Görünüm seçmek kristal harcamaz. Bir tahtadaki her kristal ancak ilk başarılı toplamada bakiyeye eklenir.
@@ -165,7 +165,7 @@ Yüklemeden önce derleme günlüğünde `Huehop AdMob build TEST`, `Huehop Play
 
 1. [Yayındaki gizlilik politikasını](https://huehop-atlas-privacy.vercel.app/) ve [yerel kaynağı](Docs/privacy.html) güncel tut. Vercel projesi `huehop-atlas-privacy` yalnızca bu HTML dosyasını `index.html` olarak sunar.
 2. [AdMob veri açıklamaları](https://developers.google.com/admob/android/privacy/play-data-disclosure), UMP, Google Play ödemeleri ve gerçek veri kullanımını dikkate alarak veri güvenliği, reklam, hedef kitle ve yaş derecelendirmesi formlarını doldur. Yaş doğrultusundaki reklam kısıtlamalarını `pwsh -NoProfile -File Native/Tests/Test-Ads.ps1` ve imzalı pakette test et. [Aileler şartlarını](https://support.google.com/googleplay/android-developer/answer/9893335?hl=en) yeniden denetle.
-3. Dahili test kanalında dört dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
+3. Dahili test kanalında beş dilde fiyatı, satın alma iptalini, bekleyen ödeme onayını, uygulamayı kapatıp açmayı, yeniden yüklemeyi, abonelik iptalini ve süre sonunda reklamların dönüşünü doğrula. Başarılı alışverişten sonra Play'de onay durumunu kontrol et. Gerçek hesapla ücretli işlem yapma.
 
 ## Derleme ve test
 
@@ -173,6 +173,6 @@ Unity Hub'da `6000.4.3f1` kullan. Android için Android Build Support ve beraber
 
 Unity Test Runner'da **EditMode** ve **PlayMode** testleri vardır. EditMode testleri puanlamayı, özel kareleri, 365 günlük parkuru, kayıt geçişini ve 200 bölümlük bir oyun akışını kontrol eder. PlayMode testleri ana sahnede dil seçimini, bölüm haritasını, düşük ve yüksek puanlı tekrarları, duraklatmayı, süre aşımını, günlük parkuru, hamle incelemeyi, antrenmanı, gardırobu, aboneliği, geri yüklemeyi ve reklam geri çağrılarını sınar.
 
-`LocalizedJourney` testi her iki yeni dilde de ayarları kaydeder, oyunu yeniden açar, bir evcil hayvan alır, ilk bölümü 1.728 puanla tamamlar ve görevleri doğrular. `HUEHOP_CAPTURE_STORE=1` ile grafik desteği açık bir PlayMode çalıştırmasında aynı test, Almanca ve İspanyolca için yedişer 1080 × 1920 mağaza görselini `Builds/PlayStore-1.5` altına kaydeder. Ayarlar, gizlilik, abonelik ve eğitim ekranları ayrıca `Builds/Previews` altına yazılır. Normal test çalıştırmaları dosya üretmez.
+`LocalizedJourney` testi Almanca, İspanyolca ve Türkçede ayarları kaydeder, oyunu yeniden açar, bir evcil hayvan alır, ilk bölümü 1.728 puanla tamamlar ve görevleri doğrular. `HUEHOP_CAPTURE_STORE=1` ile grafik desteği açık bir PlayMode çalıştırmasında aynı test, Almanca, İspanyolca ve Türkçe için yedişer 1080 × 1920 mağaza görselini `Builds/PlayStore-1.5` altına kaydeder. Ayarlar, gizlilik, abonelik ve eğitim ekranları ayrıca `Builds/Previews` altına yazılır. Sadece Türkçe görselleri yenilemek için `HUEHOP_CAPTURE_STORE=tr-TR` kullan. Normal test çalıştırmaları dosya üretmez.
 
 Yazı tipi Inter. SIL Open Font License metni `Assets/Resources/RenkYolu/Fonts` klasöründedir.

@@ -735,15 +735,22 @@ namespace RenkYolu.Tests
             Assert.That(Exists(title), Is.True);
         }
 
-        [TestCase("ru", "US", true)]
-        [TestCase("DE", "RU", false)]
-        [TestCase("", "RU", true)]
-        [TestCase(null, "KZ", false)]
-        [TestCase(" ", null, false)]
-        public void RegionSelectionUsesTheCurrentNetworkFirst(string network, string region, bool expectRussian)
+        [TestCase("ru", "US", "Russian")]
+        [TestCase("DE", "RU", "German")]
+        [TestCase("", "RU", "Russian")]
+        [TestCase("tr,", "US", "Turkish")]
+        [TestCase(", tr ,de", "DE", "Turkish")]
+        [TestCase("unknown", "TR", "Turkish")]
+        [TestCase(null, "KZ", "English")]
+        [TestCase(" ", null, "English")]
+        [TestCase("US", "TR", "English")]
+        [TestCase("AT", "DE", "English")]
+        [TestCase("BR", "ES", "English")]
+        [TestCase(null, "DE", "German")]
+        [TestCase("mx", "DE", "Spanish")]
+        public void RegionSelectionUsesTheCurrentNetworkFirst(string network, string region, string expected)
         {
-            Assert.That(RoadLocale.ForCountries(network, region),
-                Is.EqualTo(expectRussian ? RoadLanguage.Russian : RoadLanguage.English));
+            Assert.That(RoadLocale.ForCountries(network, region).ToString(), Is.EqualTo(expected));
         }
 
         [Test]

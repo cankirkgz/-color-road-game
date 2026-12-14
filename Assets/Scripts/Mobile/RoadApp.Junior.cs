@@ -8,14 +8,14 @@ namespace RenkYolu.Mobile
 {
     public sealed partial class RoadApp
     {
-        private string JuniorTitle => T("Junior", "Малышам", "Junior", "Júnior");
+        private string JuniorTitle => T("Junior", "Малышам", "Junior", "Júnior", "Minikler");
 
         // All state belongs to this modal. No campaign turn, timer, rewards or save.
         private void ShowJunior()
         {
             var card = OpenModal(JuniorTitle, 830);
             Label(card, JuniorTitle, 25, 17, 340, 57, 38, Cream, theme.Display);
-            string prompt = T("Find the matching shapes", "Найди такие же фигуры", "Finde die passenden Formen", "Busca las figuras iguales");
+            string prompt = T("Find the matching shapes", "Найди такие же фигуры", "Finde die passenden Formen", "Busca las figuras iguales", "Aynı şekilleri bul");
             Text instruction = Label(card, prompt, 20, 74, 428, 38, 24, Cream, theme.Bold, TextAnchor.MiddleCenter);
             FitNumber(instruction, 18);
 
@@ -66,10 +66,10 @@ namespace RenkYolu.Mobile
                 checks[i].enabled = false;
             }
 
-            Text tip = Label(card, T("Tap or slide at your own pace", "Касайся фигур или веди пальцем", "Tippe oder wische in deinem Tempo", "Toca o desliza el dedo a tu ritmo"),
+            Text tip = Label(card, T("Tap or slide at your own pace", "Касайся фигур или веди пальцем", "Tippe oder wische in deinem Tempo", "Toca o desliza el dedo a tu ritmo", "Dilediğin hızda dokun veya kaydır"),
                 18, 682, 432, 41, 21, Muted, theme.Bold, TextAnchor.MiddleCenter);
             FitNumber(tip, 16);
-            theme.Primary(card, T("New shapes", "Ещё раз", "Neue Formen", "Nuevas figuras"), 24, 738, 420, 62, ShowJunior, "undo");
+            theme.Primary(card, T("New shapes", "Ещё раз", "Neue Formen", "Nuevas figuras", "Yeni şekiller"), 24, 738, 420, 62, ShowJunior, "undo");
             int lastCell = -1;
             Vector2 previous = default;
             board.gameObject.AddComponent<RoadGesture>().Callback = Touch;
@@ -117,8 +117,8 @@ namespace RenkYolu.Mobile
                     jump = 1;
                     if (found == 9)
                     {
-                        instruction.text = T("You found them all!", "Все фигуры найдены!", "Du hast alle gefunden!", "¡Las has encontrado todas!");
-                        tip.text = T("Great job!", "Отлично!", "Klasse!", "¡Muy bien!");
+                        instruction.text = T("You found them all!", "Все фигуры найдены!", "Du hast alle gefunden!", "¡Las has encontrado todas!", "Hepsini buldun!");
+                        tip.text = T("Great job!", "Отлично!", "Klasse!", "¡Muy bien!", "Harika!");
                         sounds.Result(true);
                     }
                     else if (found % 3 == 0)

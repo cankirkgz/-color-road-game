@@ -4,58 +4,74 @@ using UnityEngine;
 
 namespace RenkYolu.Mobile
 {
-    internal enum RoadLanguage { English, Russian, German, Spanish }
+    internal enum RoadLanguage { English, Russian, German, Spanish, Turkish }
 
     internal static class RoadLocale
     {
-        internal const string PreferenceKey = "RenkYolu.Language";
+        // Older builds stored automatic and manual choices under the same key.
+        // Only a deliberate choice overrides country detection from this version on.
+        internal const string PreferenceKey = "RenkYolu.LanguageOverride";
 
-        internal static RoadLanguage Load()
+        internal static RoadLanguage? Override => PlayerPrefs.GetString(PreferenceKey) switch
         {
-            string saved = PlayerPrefs.GetString(PreferenceKey);
-            if (saved == "en")
-                return RoadLanguage.English;
-            if (saved == "ru")
-                return RoadLanguage.Russian;
-            if (saved == "de")
-                return RoadLanguage.German;
-            if (saved == "es")
-                return RoadLanguage.Spanish;
+            "en" => RoadLanguage.English,
+            "ru" => RoadLanguage.Russian,
+            "de" => RoadLanguage.German,
+            "es" => RoadLanguage.Spanish,
+            "tr" => RoadLanguage.Turkish,
+            _ => null
+        };
 
+        internal static RoadLanguage Load() => Override ?? Detect();
+
+        internal static RoadLanguage Detect()
+        {
 #if UNITY_ANDROID && !UNITY_EDITOR
-            string networkCountry = ReadAndroidNetworkCountry();
-            string deviceCountry = string.IsNullOrWhiteSpace(networkCountry) ? ReadAndroidDeviceCountry() : "";
-            RoadLanguage chosen = ForCountries(networkCountry, deviceCountry, Application.systemLanguage);
+            string network = CountryCode(ReadAndroidNetworkCountry());
+            return ForCountries(network, network == null ? ReadAndroidDeviceCountry() : null);
 #else
-            RoadLanguage chosen = ForCountries(null, RegionInfo.CurrentRegion.TwoLetterISORegionName, Application.systemLanguage);
+            return ForCountries(null, RegionInfo.CurrentRegion.TwoLetterISORegionName);
 #endif
-            Save(chosen);
-            return chosen;
         }
 
-        internal static RoadLanguage ForCountries(string networkCountry, string deviceCountry,
-            SystemLanguage systemLanguage = SystemLanguage.Unknown)
+        private static string CountryCode(string countries)
         {
-            string country = string.IsNullOrWhiteSpace(networkCountry) ? deviceCountry : networkCountry;
-            if (string.Equals(country?.Trim(), "RU", StringComparison.OrdinalIgnoreCase))
-                return RoadLanguage.Russian;
-            return systemLanguage switch
+            if (string.IsNullOrWhiteSpace(countries)) return null;
+            foreach (string entry in countries.Split(','))
             {
-                SystemLanguage.German => RoadLanguage.German,
-                SystemLanguage.Spanish => RoadLanguage.Spanish,
+                string code = entry.Trim().ToUpperInvariant();
+                if (code.Length == 2 && code[0] >= 'A' && code[0] <= 'Z' &&
+                    code[1] >= 'A' && code[1] <= 'Z' && code != "ZZ")
+                    return code;
+            }
+            return null;
+        }
+
+        internal static RoadLanguage ForCountries(string networkCountry, string deviceCountry) =>
+            (CountryCode(networkCountry) ?? CountryCode(deviceCountry)) switch
+            {
+                "TR" => RoadLanguage.Turkish,
+                "RU" => RoadLanguage.Russian,
+                "DE" => RoadLanguage.German,
+                "ES" or "AR" or "BO" or "CL" or "CO" or "CR" or "CU" or "DO" or "EC" or "GQ" or
+                "GT" or "HN" or "MX" or "NI" or "PA" or "PE" or "PR" or "PY" or "SV" or "UY" or
+                "VE" => RoadLanguage.Spanish,
                 _ => RoadLanguage.English
             };
-        }
 
-        internal static void Save(RoadLanguage language)
+        internal static void Save(RoadLanguage? language)
         {
-            PlayerPrefs.SetString(PreferenceKey, language switch
-            {
-                RoadLanguage.Russian => "ru",
-                RoadLanguage.German => "de",
-                RoadLanguage.Spanish => "es",
-                _ => "en"
-            });
+            if (!language.HasValue)
+                PlayerPrefs.DeleteKey(PreferenceKey);
+            else
+                PlayerPrefs.SetString(PreferenceKey, language.Value switch
+                {
+                    RoadLanguage.Russian => "ru",
+                    RoadLanguage.German => "de",
+                    RoadLanguage.Spanish => "es",
+                    RoadLanguage.Turkish => "tr",
+                    _ => "en"
+                });
             PlayerPrefs.Save();
         }
 

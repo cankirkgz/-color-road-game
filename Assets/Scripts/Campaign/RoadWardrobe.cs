@@ -8,10 +8,10 @@ namespace RenkYolu.Campaign
     public sealed class WearItem
     {
         public readonly WearSlot Slot;
-        public readonly string Id, English, Russian, German, Spanish, Pack;
+        public readonly string Id, English, Russian, German, Spanish, Turkish, Pack;
         public readonly int Price, Stamps;
 
-        internal WearItem(WearSlot slot, string id, string english, string russian, string german, string spanish,
+        internal WearItem(WearSlot slot, string id, string english, string russian, string german, string spanish, string turkish,
             int coins = 0, int stamps = 0, string pack = null)
         {
             Slot = slot;
@@ -20,6 +20,7 @@ namespace RenkYolu.Campaign
             Russian = russian;
             German = german;
             Spanish = spanish;
+            Turkish = turkish;
             Price = coins;
             Stamps = stamps;
             Pack = pack;
@@ -34,22 +35,22 @@ namespace RenkYolu.Campaign
         public const int DailyStamps = 3;
         public static readonly IReadOnlyList<WearItem> Items = Array.AsReadOnly(new[]
         {
-            new WearItem(WearSlot.Outfit, "outfit_1", "Sailor suit", "Матроска", "Matrosenanzug", "Traje marinero", 75),
-            new WearItem(WearSlot.Outfit, "outfit_2", "Coral hoodie", "Коралловое худи", "Korallenhoodie", "Sudadera coral", 145, 2),
-            new WearItem(WearSlot.Outfit, "outfit_3", "Star cape", "Звёздный плащ", "Sternenumhang", "Capa estelar", pack: Starlight),
-            new WearItem(WearSlot.Outfit, "outfit_4", "Leaf cloak", "Плащ из листьев", "Blättermantel", "Capa de hojas", pack: Woodland),
-            new WearItem(WearSlot.Accessory, "accessory_1", "Headphones", "Наушники", "Kopfhörer", "Auriculares", 95),
-            new WearItem(WearSlot.Accessory, "accessory_2", "Daisy", "Ромашка", "Margerite", "Margarita", 115, 1),
-            new WearItem(WearSlot.Accessory, "accessory_3", "Star crown", "Звёздная корона", "Sternenkrone", "Corona estelar", pack: Starlight),
-            new WearItem(WearSlot.Accessory, "accessory_4", "Antlers", "Оленьи рожки", "Geweih", "Astas de ciervo", pack: Woodland),
-            new WearItem(WearSlot.Pet, "pet_1", "Bunny", "Зайка", "Häschen", "Conejito", 50),
-            new WearItem(WearSlot.Pet, "pet_2", "Bumble", "Шмель", "Hummel", "Abejorro", 225, 3),
-            new WearItem(WearSlot.Pet, "pet_3", "Star dragon", "Дракончик", "Sternendrache", "Dragón estelar", pack: Starlight),
-            new WearItem(WearSlot.Pet, "pet_4", "Fox", "Лисёнок", "Fuchs", "Zorrito", pack: Woodland),
-            new WearItem(WearSlot.Charm, "charm_1", "Ruby bow", "Алый бант", "Rubinschleife", "Lazo rubí", 65),
-            new WearItem(WearSlot.Charm, "charm_2", "Cozy scarf", "Тёплый шарф", "Kuschelschal", "Bufanda de lana", 120, 2),
-            new WearItem(WearSlot.Charm, "charm_3", "Halo", "Нимб", "Heiligenschein", "Aureola", pack: Starlight),
-            new WearItem(WearSlot.Charm, "charm_4", "Sprout", "Росток", "Spross", "Brote", pack: Woodland)
+            new WearItem(WearSlot.Outfit, "outfit_1", "Sailor suit", "Матроска", "Matrosenanzug", "Traje marinero", "Denizci takımı", 75),
+            new WearItem(WearSlot.Outfit, "outfit_2", "Coral hoodie", "Коралловое худи", "Korallenhoodie", "Sudadera coral", "Mercan kapüşonlu", 145, 2),
+            new WearItem(WearSlot.Outfit, "outfit_3", "Star cape", "Звёздный плащ", "Sternenumhang", "Capa estelar", "Yıldız pelerini", pack: Starlight),
+            new WearItem(WearSlot.Outfit, "outfit_4", "Leaf cloak", "Плащ из листьев", "Blättermantel", "Capa de hojas", "Yaprak pelerini", pack: Woodland),
+            new WearItem(WearSlot.Accessory, "accessory_1", "Headphones", "Наушники", "Kopfhörer", "Auriculares", "Kulaklık", 95),
+            new WearItem(WearSlot.Accessory, "accessory_2", "Daisy", "Ромашка", "Margerite", "Margarita", "Papatya", 115, 1),
+            new WearItem(WearSlot.Accessory, "accessory_3", "Star crown", "Звёздная корона", "Sternenkrone", "Corona estelar", "Yıldız tacı", pack: Starlight),
+            new WearItem(WearSlot.Accessory, "accessory_4", "Antlers", "Оленьи рожки", "Geweih", "Astas de ciervo", "Geyik boynuzu", pack: Woodland),
+            new WearItem(WearSlot.Pet, "pet_1", "Bunny", "Зайка", "Häschen", "Conejito", "Tavşan", 50),
+            new WearItem(WearSlot.Pet, "pet_2", "Bumble", "Шмель", "Hummel", "Abejorro", "Bombus", 225, 3),
+            new WearItem(WearSlot.Pet, "pet_3", "Star dragon", "Дракончик", "Sternendrache", "Dragón estelar", "Yıldız ejderi", pack: Starlight),
+            new WearItem(WearSlot.Pet, "pet_4", "Fox", "Лисёнок", "Fuchs", "Zorrito", "Tilki", pack: Woodland),
+            new WearItem(WearSlot.Charm, "charm_1", "Ruby bow", "Алый бант", "Rubinschleife", "Lazo rubí", "Yakut fiyonk", 65),
+            new WearItem(WearSlot.Charm, "charm_2", "Cozy scarf", "Тёплый шарф", "Kuschelschal", "Bufanda de lana", "Yün atkı", 120, 2),
+            new WearItem(WearSlot.Charm, "charm_3", "Halo", "Нимб", "Heiligenschein", "Aureola", "Hale", pack: Starlight),
+            new WearItem(WearSlot.Charm, "charm_4", "Sprout", "Росток", "Spross", "Brote", "Filiz", pack: Woodland)
         });
 
         public static WearItem Get(string id)

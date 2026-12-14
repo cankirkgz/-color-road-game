@@ -58,23 +58,23 @@ namespace RenkYolu.Mobile
         private void ShowAgePrompt()
         {
             agePrompt = true;
-            string title = T("Your age group", "Твой возраст", "Deine Altersgruppe", "Tu edad");
+            string title = T("Your age group", "Твой возраст", "Deine Altersgruppe", "Tu edad", "Yaş grubun");
             var card = OpenModal(title, 653, false);
             theme.Icon(card, "spark", 203, 26, 62, Amber);
             FitNumber(Label(card, title, 22, 96, 424, 52, 37, Cream, theme.Display, TextAnchor.MiddleCenter), 23);
             Label(card, T("Choose your age range. We use it to set ad and purchase options.",
                 "Выбери свой возраст. От него зависят настройки рекламы и покупок.",
                 "Wähle deine Altersgruppe für passende Werbe- und Kaufoptionen.",
-                "Elige tu grupo de edad para ajustar los anuncios y las compras."),
+                "Elige tu grupo de edad para ajustar los anuncios y las compras.", "Yaş aralığını seç. Reklam ve satın alma seçeneklerini buna göre ayarlarız."),
                 28, 154, 412, 82, 21, Muted, theme.Body, TextAnchor.MiddleCenter);
-            string[] choices = { T("5 or under", "До 5 включ.", "Bis 5 Jahre", "5 o menos"), "6–8", "9–12", "13–15", "16–17", "18+" };
+            string[] choices = { T("5 or under", "До 5 включ.", "Bis 5 Jahre", "5 o menos", "5 yaş ve altı"), "6–8", "9–12", "13–15", "16–17", "18+" };
             for (int i = 0; i < choices.Length; i++)
             {
                 Audience choice = i == choices.Length - 1 ? Audience.Adult : Audience.Family;
                 theme.Button(card, choices[i], 24 + 218 * (i % 2), 256 + 93 * (i / 2), 202, 76,
                     Raised, Cream, () => SelectAudience(choice));
             }
-            theme.Button(card, T("Skip", "Пропустить", "Überspringen", "Omitir"), 24, 558, 420, 62, Background, Mint, () => SelectAudience(Audience.Skipped));
+            theme.Button(card, T("Skip", "Пропустить", "Überspringen", "Omitir", "Atla"), 24, 558, 420, 62, Background, Mint, () => SelectAudience(Audience.Skipped));
         }
 
         private void SelectAudience(Audience choice)

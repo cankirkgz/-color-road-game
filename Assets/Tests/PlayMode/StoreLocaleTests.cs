@@ -13,67 +13,74 @@ namespace RenkYolu.Tests
     public sealed partial class RoadMainSceneTests
     {
         [Test]
-        public void SystemLocaleRespectsRegionAndSupportsLatinAmerica()
+        public void SpanishRegionsIncludeLatinAmericaAndEquatorialGuinea()
         {
-            Assert.AreEqual(RoadLanguage.Spanish, RoadLocale.ForCountries("MX", "US", SystemLanguage.Spanish));
-            Assert.AreEqual(RoadLanguage.German, RoadLocale.ForCountries("AT", "DE", SystemLanguage.German));
-            Assert.AreEqual(RoadLanguage.Russian, RoadLocale.ForCountries("RU", "DE", SystemLanguage.German));
-            Assert.AreEqual(RoadLanguage.English, RoadLocale.ForCountries("US", "DE", SystemLanguage.French));
+            foreach (string code in "ES MX CO AR PE VE CL EC GT CU BO DO HN PY SV NI CR PA UY GQ PR".Split(' '))
+                Assert.AreEqual(RoadLanguage.Spanish, RoadLocale.ForCountries(null, code), code);
+        }
+
+        [Test]
+        public void ManualLanguageCanBeClearedWithoutSavingAutomaticDetection()
+        {
+            RoadLocale.Save(RoadLanguage.Turkish);
+            Assert.AreEqual(RoadLanguage.Turkish, RoadLocale.Load());
+            RoadLocale.Save(null);
+            Assert.AreEqual(RoadLocale.Detect(), RoadLocale.Load());
+            Assert.IsFalse(PlayerPrefs.HasKey(RoadLocale.PreferenceKey));
         }
 
         [UnityTest]
         public IEnumerator LocalizedJourney()
         {
-            foreach (bool german in new[] { true, false })
+            foreach (string locale in new[] { "de-DE", "es-ES", "tr-TR" })
             {
-                string L(string de, string es) => german ? de : es;
-                string locale = L("de-DE", "es-ES");
+                string L(string de, string es, string tr) => locale == "tr-TR" ? tr : locale == "de-DE" ? de : es;
                 void Capture(string name) => RenderStoreScreen(locale, name);
                 RoadLocale.Save(RoadLanguage.English);
                 PlayerPrefs.SetString(Key, JsonUtility.ToJson(new RoadProgress(86421116) { muted = true }));
                 yield return SceneManager.LoadSceneAsync("MainScene");
                 yield return null;
                 Click("Settings");
-                Click(L("Deutsch", "Español"));
-                Assert.IsTrue(Exists(L("Sprache", "Idioma del juego")));
+                Click(L("Deutsch", "Español", "Türkçe"));
+                Assert.IsTrue(Exists(L("Sprache", "Idioma del juego", "Oyun dili")));
                 Capture("Settings");
-                Click(L("Datenschutz", "Política de privacidad"));
-                Assert.IsTrue(Exists(L("Kinder und Familien", "Menores y familias")));
+                Click(L("Datenschutz", "Política de privacidad", "Gizlilik politikası"));
+                Assert.IsTrue(Exists(L("Kinder und Familien", "Menores y familias", "Çocuklar ve aileler")));
                 Capture("Privacy");
                 yield return SceneManager.LoadSceneAsync("MainScene");
                 yield return null;
-                Assert.AreEqual(L("de", "es"), PlayerPrefs.GetString(RoadLocale.PreferenceKey));
+                Assert.AreEqual(L("de", "es", "tr"), PlayerPrefs.GetString(RoadLocale.PreferenceKey));
                 Capture("04-Home");
-                Click(L("Shop", "Tienda"));
-                Assert.IsTrue(Exists(L("Häschen", "Conejito")));
+                Click(L("Shop", "Tienda", "Mağaza"));
+                Assert.IsTrue(Exists(L("Häschen", "Conejito", "Tavşan")));
                 Capture("05-Pets");
                 Click("Ad-free");
                 Capture("Pass");
                 CloseModal();
-                Click(L("Junior", "Júnior"));
+                Click(L("Junior", "Júnior", "Minikler"));
                 Capture("07-Junior");
                 CloseModal();
-                Click(L("Shop", "Tienda"));
-                Click(L("Kaufen  ·  50", "Comprar  ·  50"));
+                Click(L("Shop", "Tienda", "Mağaza"));
+                Click(L("Kaufen  ·  50", "Comprar  ·  50", "Satın al  ·  50"));
                 CloseModal();
-                Click(L("Spielen", "Jugar"));
+                Click(L("Spielen", "Jugar", "Oyna"));
                 Capture("Tutorial");
-                Click(L("Bereit", "¡Listo!"));
+                Click(L("Bereit", "¡Listo!", "Hazırım"));
                 Capture("01-Memory");
-                Click(L("Jetzt zeichnen", "Trazar ahora"));
+                Click(L("Jetzt zeichnen", "Trazar ahora", "Çizime başla"));
                 var app = Object.FindAnyObjectByType<RoadApp>();
                 foreach (int cell in app.CurrentRound.Level.Solution.BestRoute)
                     Drag(cell, cell);
                 Capture("02-Path");
-                Click(L("Weg bestätigen", "Confirmar ruta"));
-                yield return WaitForResult(L("Level geschafft!", "¡Nivel superado!"));
+                Click(L("Weg bestätigen", "Confirmar ruta", "Rotayı onayla"));
+                yield return WaitForResult(L("Level geschafft!", "¡Nivel superado!", "Bölüm tamamlandı!"));
                 yield return new WaitForSecondsRealtime(.7f);
                 Assert.AreEqual(1728, SavedGame().TotalScore);
                 Capture("03-Win");
-                Click(L("Hauptmenü", "Menú principal"));
-                Click(L("Aufgaben", "Misiones"));
+                Click(L("Hauptmenü", "Menú principal", "Ana menü"));
+                Click(L("Aufgaben", "Misiones", "Görevler"));
                 Capture("06-Quests");
-                Assert.IsTrue(Exists(L("Tagesaufgaben", "Misiones diarias")));
+                Assert.IsTrue(Exists(L("Tagesaufgaben", "Misiones diarias", "Günlük görevler")));
             }
         }
 
@@ -81,7 +88,8 @@ namespace RenkYolu.Tests
         // at phone resolution, then restore overlay mode for normal pointer input.
         private static void RenderStoreScreen(string locale, string name)
         {
-            if (System.Environment.GetEnvironmentVariable("HUEHOP_CAPTURE_STORE") != "1") return;
+            string capture = System.Environment.GetEnvironmentVariable("HUEHOP_CAPTURE_STORE");
+            if (capture != "1" && capture != locale) return;
             string path = Path.Combine(Application.dataPath, "..", "Builds",
                 char.IsDigit(name[0]) ? "PlayStore-1.5" : "Previews", locale);
             Directory.CreateDirectory(path);
