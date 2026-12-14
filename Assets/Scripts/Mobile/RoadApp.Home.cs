@@ -19,8 +19,7 @@ namespace RenkYolu.Mobile
             homeDirty = false;
             Application.targetFrameRate = 30;
             phase = Phase.Home;
-            reserveBanner = AdultPlayer && adsAllowed && !AdFree && Application.platform == RuntimePlatform.Android &&
-                Application.internetReachability != NetworkReachability.NotReachable;
+            reserveBanner = CanReserveBanner;
             FitCanvas(false);
             RefreshDay();
             float top = -extraHeight;

@@ -18,6 +18,12 @@ namespace RenkYolu.Mobile
         private string activeAd;
         private Action<bool> onFinished;
         private int memorySeconds;
+        private bool CanRequestAds => (AdultPlayer || FamilyPlayer) && adsAllowed && !AdFree;
+        private bool CanReserveBanner => CanRequestAds && (Application.platform == RuntimePlatform.Android
+            ? Application.internetReachability != NetworkReachability.NotReachable : AdCommand != null);
+        // The only modal with its own reserved banner area is a first win for a family player.
+        private int VisibleBannerRoom => CanRequestAds && (modal == null ||
+            (FamilyPlayer && phase == Phase.Result && returnToResult == null)) ? bannerRoom : 0;
 
 #if UNITY_ANDROID && !UNITY_EDITOR
         private AndroidJavaObject platform;
@@ -32,15 +38,16 @@ namespace RenkYolu.Mobile
 
         private void StartAds()
         {
-            if (!AdultPlayer || platform != null || !adsAllowed || AdFree) return;
+            if (!CanRequestAds || platform != null) return;
             try
             {
                 using var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer");
                 using var activity = unity.GetStatic<AndroidJavaObject>("currentActivity");
-                platform = new AndroidJavaObject("com.cankirkgz.huehop.HuehopAds", activity, gameObject.name, AdultPlayer);
+                platform = new AndroidJavaObject("com.cankirkgz.huehop.HuehopAds", activity, gameObject.name,
+                    FamilyPlayer ? "family" : "adult");
                 AdCommand = (command, value, extra) => platform.Call("command", command, value, extra);
                 SendAdCommand("start");
-                SendAdCommand("banner", modal == null ? bannerRoom : 0, bannerInset);
+                SendAdCommand("banner", VisibleBannerRoom, bannerInset);
             }
             catch (AndroidJavaException error)
             {
@@ -60,7 +67,9 @@ namespace RenkYolu.Mobile
 
         private bool SendAdCommand(string command, int value = 0, int extra = 0)
         {
-            if (!AdultPlayer || AdCommand == null) return false;
+            if (AdCommand == null || (!AdultPlayer && !FamilyPlayer)) return false;
+            if (FamilyPlayer && command != "start" && command != "banner" && command != "pause" &&
+                command != "dispose") return false;
             try
             {
                 AdCommand(command, value, extra);
@@ -81,7 +90,7 @@ namespace RenkYolu.Mobile
             if (bannerRoom == room && bannerInset == inset) return;
             bannerRoom = room;
             bannerInset = inset;
-            SendAdCommand("banner", modal == null ? room : 0, inset);
+            SendAdCommand("banner", VisibleBannerRoom, inset);
         }
 
         private bool UpdateAds()

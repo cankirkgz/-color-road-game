@@ -19,7 +19,7 @@ namespace RenkYolu.Tests
         private bool hadSave;
         private string oldLanguage;
         private bool hadLanguage;
-        private const string Audience = "Huehop.Audience.1";
+        private const string Audience = RoadApp.AudienceKey;
         private int previousAudience;
 
         [UnitySetUp]
@@ -459,7 +459,7 @@ namespace RenkYolu.Tests
         }
 
         [UnityTest]
-        public IEnumerator FirstRunKeepsChildrenAndUnknownPlayersAwayFromAdsAndRealPurchases()
+        public IEnumerator FirstRunAllowsOnlyFamilyBannersForMinorsAndNoAdsForSkips()
         {
             string firstRun = PlayerPrefs.GetString(Key);
             foreach (string response in new[] { "5 or under", "6–8", "9–12", "13–15", "16–17", "Skip" })
@@ -471,16 +471,32 @@ namespace RenkYolu.Tests
                 yield return null;
                 Assert.IsTrue(Exists("Your age group"));
                 var app = Object.FindAnyObjectByType<RoadApp>();
-                app.AdCommand = (_, _, _) => Assert.Fail("Unexpected ad or consent command");
+                int room = 0;
+                app.AdCommand = (action, value, _) =>
+                {
+                    Assert.AreNotEqual("Skip", response);
+                    Assert.AreEqual("banner", action);
+                    room = value;
+                };
                 app.BillingCommand = action => Assert.AreEqual("restore", action);
                 app.OnBillingEvent("owned:huehop_no_ads:0");
                 app.OnBillingEvent("price:huehop_woodland:€1.99");
                 app.OnAdEvent("consent:1");
+                Assert.Zero(room);
                 Click(response);
+                app.OnAdEvent("privacy:1");
+                app.OnAdEvent("video:1");
                 yield return null;
-                Assert.AreEqual(0, PlayerPrefs.GetInt(Audience));
+                Assert.AreEqual(response == "Skip" ? 0 : 2, PlayerPrefs.GetInt(Audience));
+                Assert.AreEqual(response != "Skip", room > 0);
                 Assert.IsFalse(Exists("Your age group"));
+                Click("Junior");
+                Assert.Zero(room);
+                CloseModal();
+                Assert.AreEqual(response != "Skip", room > 0);
                 Click("Settings");
+                Assert.Zero(room);
+                Assert.IsFalse(Exists("Privacy choices"));
                 Assert.IsFalse(Exists("Ad-free pass"));
                 Click("Restore purchases");
                 CloseModal();
@@ -495,7 +511,48 @@ namespace RenkYolu.Tests
                 Click("Equip");
                 Assert.IsTrue(Exists("Equipped"));
                 app.BillingCommand = null;
+                app.AdCommand = null;
             }
+        }
+
+        [UnityTest]
+        public IEnumerator FamilyBannersOnlyOnHomeAndFirstWinAndDisappearForSubscribers()
+        {
+            PlayerPrefs.SetInt(Audience, 2);
+            yield return SceneManager.LoadSceneAsync("MainScene");
+            yield return null;
+            var app = AtBreak();
+            int room = 0;
+            app.AdCommand = (action, value, _) =>
+            {
+                if (action == "dispose") { room = 0; return; }
+                Assert.AreEqual("banner", action);
+                room = value;
+            };
+            app.OnAdEvent("video:1");
+            app.OnAdEvent("consent:1");
+            app.OnBillingEvent("owned:huehop_no_ads:0");
+            yield return null;
+            Assert.Positive(room);
+            Click("Play");
+            Assert.Zero(room);
+            Click("Ready");
+            Click("Draw now");
+            Drag(0, RoadGenerator.Generate(Seed, 1).Solution.ShortRoute[1]);
+            Click("Confirm Route");
+            Assert.Zero(room);
+            yield return WaitForResult("Level complete!");
+            Assert.Positive(room);
+            Assert.IsFalse(Exists("Watch ad   +3 crystals"));
+            Click("Review route");
+            Assert.Zero(room);
+            Click("Back to results");
+            Assert.Positive(room);
+            Click("Next Level");
+            Assert.Zero(room);
+            Assert.IsTrue(Exists("Level 2"));
+            app.OnBillingEvent("owned:huehop_no_ads:1");
+            Assert.Zero(room);
         }
 
         [UnityTest]

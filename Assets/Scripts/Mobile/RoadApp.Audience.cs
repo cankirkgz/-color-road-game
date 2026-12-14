@@ -6,11 +6,15 @@ namespace RenkYolu.Mobile
 {
     public sealed partial class RoadApp
     {
-        private const string AudienceKey = "Huehop.Audience.1";
-        private bool AdultPlayer { get; set; }
+        // Version 1 combined minors and skips. Ask again rather than turning a skip into ad eligibility.
+        internal const string AudienceKey = "Huehop.Audience.2";
+        private enum Audience { Unset = -1, Skipped = 0, Adult = 1, Family = 2 }
+        private Audience audience = Audience.Unset;
+        private bool AdultPlayer => audience == Audience.Adult;
+        private bool FamilyPlayer => audience == Audience.Family;
         private bool agePrompt;
 
-        // Keep only a local yes/no decision. Android backup must not carry an adult
+        // Keep only the treatment. Android backup must not carry an adult
         // selection across to another device. Missing or malformed data fails closed.
 #if UNITY_ANDROID && !UNITY_EDITOR
         private static string AudiencePath()
@@ -22,28 +26,32 @@ namespace RenkYolu.Mobile
         }
 #endif
 
-        private static int LocalAudience(int value = -1)
+        private static Audience LocalAudience(Audience value = Audience.Unset)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
                 string path = AudiencePath();
-                if (value >= 0) File.WriteAllText(path, value == 1 ? "1" : "0");
-                if (!File.Exists(path)) return -1;
-                return File.ReadAllText(path) switch { "1" => 1, "0" => 0, _ => -1 };
+                if (value != Audience.Unset) File.WriteAllText(path, ((int)value).ToString());
+                if (!File.Exists(path)) return Audience.Unset;
+                return File.ReadAllText(path) switch
+                {
+                    "1" => Audience.Adult, "2" => Audience.Family, "0" => Audience.Skipped, _ => Audience.Unset
+                };
             }
             catch (System.Exception e) when (e is IOException || e is System.UnauthorizedAccessException ||
                                             e is AndroidJavaException || e is System.ArgumentException)
             {
-                return -1;
+                return Audience.Unset;
             }
 #else
-            if (value >= 0)
+            if (value != Audience.Unset)
             {
-                PlayerPrefs.SetInt(AudienceKey, value);
+                PlayerPrefs.SetInt(AudienceKey, (int)value);
                 PlayerPrefs.Save();
             }
-            return PlayerPrefs.GetInt(AudienceKey, -1);
+            int saved = PlayerPrefs.GetInt(AudienceKey, -1);
+            return saved is >= 0 and <= 2 ? (Audience)saved : Audience.Unset;
 #endif
         }
 
@@ -54,27 +62,27 @@ namespace RenkYolu.Mobile
             var card = OpenModal(title, 653, false);
             theme.Icon(card, "spark", 203, 26, 62, Amber);
             FitNumber(Label(card, title, 22, 96, 424, 52, 37, Cream, theme.Display, TextAnchor.MiddleCenter), 23);
-            Label(card, T("Choose your age range. Your answer stays on this device.",
-                "Выбери свой возраст. Ответ останется на этом устройстве."),
+            Label(card, T("Choose your age range. We use it to set ad and purchase options.",
+                "Выбери свой возраст. От него зависят настройки рекламы и покупок."),
                 28, 154, 412, 82, 21, Muted, theme.Body, TextAnchor.MiddleCenter);
             string[] choices = { T("5 or under", "До 5 включ."), "6–8", "9–12", "13–15", "16–17", "18+" };
             for (int i = 0; i < choices.Length; i++)
             {
-                bool adult = i == choices.Length - 1;
+                Audience choice = i == choices.Length - 1 ? Audience.Adult : Audience.Family;
                 theme.Button(card, choices[i], 24 + 218 * (i % 2), 256 + 93 * (i / 2), 202, 76,
-                    Raised, Cream, () => SelectAudience(adult));
+                    Raised, Cream, () => SelectAudience(choice));
             }
-            theme.Button(card, T("Skip", "Пропустить"), 24, 558, 420, 62, Background, Mint, () => SelectAudience(false));
+            theme.Button(card, T("Skip", "Пропустить"), 24, 558, 420, 62, Background, Mint, () => SelectAudience(Audience.Skipped));
         }
 
-        private void SelectAudience(bool adult)
+        private void SelectAudience(Audience choice)
         {
             if (!agePrompt) return;
             agePrompt = false;
-            AdultPlayer = LocalAudience(adult ? 1 : 0) == 1 && adult;
+            audience = LocalAudience(choice) == choice ? choice : Audience.Unset;
             ShowHome();
 #if UNITY_ANDROID && !UNITY_EDITOR
-            if (AdultPlayer && adsAllowed) StartAds();
+            if (adsAllowed) StartAds();
 #endif
         }
     }

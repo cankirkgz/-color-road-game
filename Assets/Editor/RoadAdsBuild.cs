@@ -100,7 +100,7 @@ namespace RenkYolu.Editor
                 RemoveFromMerge(root, "uses-permission", permission);
 
             // No Mobile Ads provider should start when Android creates the process.
-            // HuehopAds explicitly initializes the SDK only for consent-eligible adults.
+            // HuehopAds applies the audience restrictions and checks UMP before SDK initialization.
             RemoveFromMerge(root.Element("application"), "provider", "com.google.android.gms.ads.MobileAdsInitProvider");
             // AGP reads the launcher manifest as text when resolving versionCode.
             // Write UTF-8 without a byte order mark so its XML parser sees '<' first.

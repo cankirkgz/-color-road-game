@@ -97,10 +97,9 @@ namespace RenkYolu.Mobile
             var input = new GameObject("Giriş", typeof(EventSystem), typeof(InputSystemUIInputModule));
             input.transform.SetParent(transform, false);
             BuildCanvas();
-            int audience = LocalAudience();
-            AdultPlayer = audience == 1;
+            audience = LocalAudience();
             ShowHome();
-            if (audience != 0 && audience != 1) ShowAgePrompt();
+            if (audience == Audience.Unset) ShowAgePrompt();
 #if UNITY_ANDROID && !UNITY_EDITOR
             Debug.Log($"Huehop home built in {(Time.realtimeSinceStartupAsDouble - start) * 1000:F0} ms from Awake");
 #endif
@@ -114,7 +113,7 @@ namespace RenkYolu.Mobile
             if (Keyboard.current?.escapeKey.wasPressedThisFrame == true)
             {
                 if (agePrompt)
-                    SelectAudience(false);
+                    SelectAudience(Audience.Skipped);
                 else if (returnToResult != null)
                     returnToResult.onClick.Invoke();
                 else if (phase == Phase.Result)

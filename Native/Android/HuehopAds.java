@@ -17,6 +17,7 @@ import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
+import com.google.android.gms.ads.AgeRestrictedTreatment;
 import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.LoadAdError;
 import com.google.android.gms.ads.MobileAds;
@@ -39,7 +40,7 @@ public final class HuehopAds {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final Activity activity;
     private final String target;
-    private final boolean adultConfirmed;
+    private final boolean adult, family;
     private ConsentInformation consent;
     private ConsentForm form;
     private volatile boolean disposed;
@@ -53,23 +54,30 @@ public final class HuehopAds {
     private final Slot videos = new Slot("video");
     private final Slot banners = new Slot("banner");
 
-    // Unity only creates this bridge after the local age screen and billing check.
-    // Never send the user's age or the result of the age screen to an ad service.
-    public HuehopAds(Activity activity, String target, boolean adultConfirmed) {
+    // Unity passes a treatment, never the selected age range. Unknown values fail closed.
+    public HuehopAds(Activity activity, String target, String treatment) {
         this.activity = activity;
         this.target = target;
-        this.adultConfirmed = adultConfirmed;
+        adult = "adult".equals(treatment);
+        family = "family".equals(treatment);
+    }
+
+    private boolean accepts(String action) {
+        return adult || "dispose".equals(action) || (family && ("start".equals(action) ||
+                "banner".equals(action) || "pause".equals(action)));
     }
 
     public void command(String action, int value, int extra) {
         main.post(() -> {
-            if (disposed || (!adultConfirmed && !"dispose".equals(action))) return;
+            if (disposed || !accepts(action)) return;
             try {
                 switch (action) {
                     case "start":
                         if (!alive() || consent != null) return;
                         consent = UserMessagingPlatform.getConsentInformation(activity);
-                        consent.requestConsentInfoUpdate(activity, new ConsentRequestParameters.Builder().build(),
+                        // UMP does not forward this flag to Mobile Ads. Also set CHILD before initialization.
+                        consent.requestConsentInfoUpdate(activity, new ConsentRequestParameters.Builder()
+                            .setTagForUnderAgeOfConsent(family).build(),
                             this::updateConsent, error -> {
                                 if (!alive()) return;
                                 // A previous session's consent is insufficient on a shared device.
@@ -113,7 +121,7 @@ public final class HuehopAds {
     }
 
     private boolean alive() {
-        return adultConfirmed && !disposed && !activity.isFinishing() && !activity.isDestroyed();
+        return (family || adult) && !disposed && !activity.isFinishing() && !activity.isDestroyed();
     }
 
     private void send(String message) {
@@ -121,6 +129,7 @@ public final class HuehopAds {
     }
 
     private void checkPrivacy() {
+        if (!adult) return;
         boolean required = consent.getPrivacyOptionsRequirementStatus()
             == ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
         send("privacy:" + (required ? 1 : 0));
@@ -128,6 +137,13 @@ public final class HuehopAds {
 
     private void updateConsent() {
         if (!alive()) return;
+        if (family) {
+            // Never ask minors for ad consent or reuse a previously obtained adult decision.
+            consentRefreshed = consent.getConsentStatus() == ConsentInformation.ConsentStatus.NOT_REQUIRED
+                && consent.getPrivacyOptionsRequirementStatus() != ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
+            prepare();
+            return;
+        }
         consentRefreshed = true;
         checkPrivacy();
         if (consent.getConsentStatus() == ConsentInformation.ConsentStatus.REQUIRED) {
@@ -171,12 +187,15 @@ public final class HuehopAds {
     private boolean allowed() {
         if (!alive() || paused || busy || !consentRefreshed || form != null || consent == null) return false;
         int state = consent.getConsentStatus();
+        if (family) return state == ConsentInformation.ConsentStatus.NOT_REQUIRED && consent.canRequestAds()
+            && consent.getPrivacyOptionsRequirementStatus() != ConsentInformation.PrivacyOptionsRequirementStatus.REQUIRED;
         return (state == ConsentInformation.ConsentStatus.OBTAINED ||
             state == ConsentInformation.ConsentStatus.NOT_REQUIRED) && consent.canRequestAds();
     }
 
-    static RequestConfiguration adConfiguration() {
+    RequestConfiguration adConfiguration() {
         return new RequestConfiguration.Builder()
+            .setAgeRestrictedTreatment(adult ? AgeRestrictedTreatment.UNSPECIFIED : AgeRestrictedTreatment.CHILD)
             .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
             .setPublisherPrivacyPersonalizationState(RequestConfiguration.PublisherPrivacyPersonalizationState.DISABLED)
             .build();
@@ -228,8 +247,10 @@ public final class HuehopAds {
             return;
         }
         updateBanner();
-        loadBreak();
-        loadVideo();
+        if (adult) {
+            loadBreak();
+            loadVideo();
+        }
     }
 
     private void clear() {
@@ -303,7 +324,11 @@ public final class HuehopAds {
         }
         float density = activity.getResources().getDisplayMetrics().density;
         int width = activity.getWindow().getDecorView().getWidth();
-        if (width / density < 320) return;
+        if (width / density < 320) {
+            removeBanner();
+            banners.reset();
+            return;
+        }
         AdSize size = AdSize.getLargeAnchoredAdaptiveBannerAdSize(activity, (int)(width / density));
         // Keep the space above the ad clear even on shorter phones.
         if (size.getHeightInPixels(activity) + Math.round(26 * density) > room)
@@ -389,6 +414,7 @@ public final class HuehopAds {
     }
 
     private void show(boolean video, int token) {
+        if (!adult) return;
         boolean available = video ? rewarded != null && videos.fresh() : interstitial != null && breaks.fresh();
         if (!allowed() || !available) {
             send("closed:" + token);

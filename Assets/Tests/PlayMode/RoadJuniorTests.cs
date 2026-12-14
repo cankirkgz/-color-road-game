@@ -14,7 +14,7 @@ namespace RenkYolu.Tests
     public sealed class RoadJuniorTests
     {
         private const string GameKey = "RenkYolu.Campaign.1";
-        private const string AgeKey = "Huehop.Audience.1";
+        private const string AgeKey = RoadApp.AudienceKey;
         private string oldGame, oldLanguage;
         private int? oldAge;
 

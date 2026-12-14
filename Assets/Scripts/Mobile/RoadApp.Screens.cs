@@ -303,6 +303,11 @@ namespace RenkYolu.Mobile
             int earned = progress.TotalShards - before;
             sounds.Result(run.Won);
             RectTransform card = OpenModal("Result", offer ? 810 : 690, false);
+            if (firstClear && FamilyPlayer && CanReserveBanner)
+            {
+                reserveBanner = true;
+                FitCanvas(false);
+            }
             string heading = !run.Won ? T("Try again", "Попробуй снова") :
                 daily ? T("Trail complete!", "Тропа пройдена!") : IsPractice ? T("Nice route!", "Отличный путь!") :
                 T("Level complete!", "Уровень пройден!");
@@ -365,6 +370,7 @@ namespace RenkYolu.Mobile
 
         private void Review(RoadRun run)
         {
+            if (bannerRoom > 0) SendAdCommand("banner", 0, bannerInset);
             modal.gameObject.SetActive(false);
             boardView.DrawPath(route);
             phaseTitle.text = T("Your route", "Твой маршрут");
@@ -386,6 +392,7 @@ namespace RenkYolu.Mobile
                 controls.gameObject.SetActive(false);
                 Destroy(controls.gameObject);
                 returnToResult = null;
+                if (VisibleBannerRoom > 0) SendAdCommand("banner", VisibleBannerRoom, bannerInset);
             });
             if (!hasSteps)
             {
@@ -521,8 +528,7 @@ namespace RenkYolu.Mobile
         private void CloseModal()
         {
             RemoveModal();
-            if (bannerRoom > 0 && AdultPlayer && !AdFree && adsAllowed)
-                SendAdCommand("banner", bannerRoom, bannerInset);
+            if (VisibleBannerRoom > 0) SendAdCommand("banner", VisibleBannerRoom, bannerInset);
         }
 
         private void RemoveModal()
